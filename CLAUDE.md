@@ -100,3 +100,13 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   (`match_list`, `match_url`, `match_page`). Tabs: Огляд (timeline: own goals on the benefiting side, subs ↑/↓, cards;
   news/preview, form, match numbers; for fixtures «На що звернути увагу»), Склади, Статистика (match + season before
   kick-off bars), Таблиця, Очні. Indexed only when a report exists. Home rows, `res_row` scores, news and previews link here.
+
+## Season analytics, young players, national teams (Dec 2026)
+- Season page «Таблиця» tab = compact two columns: table + home/away leaders | key numbers, league goal minutes, how matches
+  end (home/draw/away split, 3+ goals, both scored), comebacks / lost leads. Report-based cards only for `report_seasons()`.
+- /players/molodi/ (`young_page`): players under YOUNG_AGE=21 — minutes, scorers, youngest who played, youngest scorers
+  (age on the goal day from reports), share of club minutes given to the young.
+- «Збірні»: scripts/fetch_intl.py (daily) ← martj42/international_results (CC0) → data/intl.json, TEAMS=['Ukraine'],
+  FROM 1992. Names/slugs/flags + tournaments + Ukrainian scorer names in data/intl_names.json (add a country there before
+  adding it to TEAMS). Pages: /zbirni/, /zbirni/ukraina/ (Огляд · Матчі · Суперники · Бомбардири), /zbirni/ukraina-vs-<slug>/
+  (indexable at ≥3 meetings). Scorer data is partial for some 1990s friendlies — said on the page.
