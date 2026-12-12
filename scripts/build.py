@@ -2100,7 +2100,7 @@ def player_page(k):
           ('Громадянство', p.get('nat', '')), ('Зріст', p.get('h') or '—'), ('Вага', p.get('w') or '—'),
           ('Заявка', {'А': 'список А (основний)', 'Б': 'список Б (молодь до 21 року)'}.get(p.get('list'), p.get('list') or '—'))]
     if p.get('loan'):
-        kv.append(('Оренда', p['loan']))
+        kv.append(('Оренда', 'так' if p['loan'].strip() in ('+', 'Так', 'так') else p['loan']))
     card = '<div class="card"><h2 class="h">Профіль</h2>' + ''.join(f'<div class="kv"><span>{e(a)}</span><b>{e(b)}</b></div>' for a, b in kv) + '</div>'
     rows = ''
     for d, h, a, gh, ga, mm, gg, yy, rr in reversed(games):
@@ -2130,7 +2130,7 @@ def player_page(k):
     title = f'{nm} — {POS_ACC.get(pos, "футболіст")} «{name(club)}»: статистика {P_SEASON}, матчі, вік | WhatIfSpot'
     desc = (f'{nm} ({p["name"]}), {POS_ACC.get(pos, "футболіст")} «{name(club)}»' + (f', {age} {plural(age, "рік", "роки", "років")}' if age else '')
             + f'. Сезон {P_SEASON}: {apps} {plural(apps, "матч", "матчі", "матчів")}, {num(mins)} хв, ' + (f'{cs} «сухих»' if gk else f'{g} {plural(g, "гол", "голи", "голів")}') + '. Усі матчі й профіль.')
-    idx = apps >= 5
+    idx = apps >= 10          # open player pages to Google gradually (regulars first)
     pg = [head(title, desc, url, idx, ''.join(ld(x) for x in schema)), crumbs(('Команди', '/teams/'), (name(club), f'/team/{club}/#sklad'), (nm, None))]
     col = COLORS.get(club)
     pg.append(f'<section class="hero-team{" tinted" if col else ""}"{f" style=--club:{col}" if col else ""}><a href="/team/{club}/">{crest(club, 88)}</a><div><h1 class="h">{e(nm)}</h1>'
