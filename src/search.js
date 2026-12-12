@@ -8,7 +8,7 @@
   function load(cb) {
     if (data) return cb();
     fetch('/assets/teams.json').then(function (r) { return r.json(); }).then(function (d) {
-      data = d.map(function (r) { return { id: r[0], uk: r[1], city: r[2], key: norm(r[1] + ' ' + r[2] + ' ' + r[3]), n: r[4], cur: r[5] }; });
+      data = d.map(function (r) { return { id: r[0], uk: r[1], city: r[2], key: norm(r[1] + ' ' + r[2] + ' ' + r[3]), n: r[4], cur: r[5], pl: r[6] === 'p' }; });
       cb();
     });
   }
@@ -17,10 +17,11 @@
     if (q.length < 2) { res.hidden = true; return; }
     var words = q.split(/\s+/);
     var hits = data.filter(function (t) { return words.every(function (w) { return t.key.indexOf(w) >= 0; }); })
-      .sort(function (a, b) { return (norm(b.uk).indexOf(q) === 0) - (norm(a.uk).indexOf(q) === 0) || b.cur - a.cur || b.n - a.n; })
+      .sort(function (a, b) { return a.pl - b.pl || (norm(b.uk).indexOf(q) === 0) - (norm(a.uk).indexOf(q) === 0) || b.cur - a.cur || b.n - a.n; })
       .slice(0, 8);
     sel = -1;
     res.innerHTML = hits.length ? hits.map(function (t) {
+      if (t.pl) return '<a href="/player/' + t.id + '/"><b>' + t.uk + '</b><span>' + t.city + ' · ' + t.n + ' ' + pl(t.n) + ' у сезоні</span></a>';
       return '<a href="/team/' + t.id + '/"><b>' + t.uk + '</b><span>' + t.city + (t.cur ? ' · УПЛ' : '') + ' · ' + t.n.toLocaleString('uk') + ' ' + pl(t.n) + '</span></a>';
     }).join('') : '<div class="none">Нічого не знайдено</div>';
     res.hidden = false;
