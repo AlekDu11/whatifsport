@@ -11,7 +11,8 @@ Start with UKRAINE ONLY (≈335 indexable pages at full size), make every page r
 ## Architecture (same pattern as WhatIfStack)
 - data/matches.json from scripts/import_archive.py (archive: schochastics/football-data, ODC-By — credit it in the footer and /about/).
 - scripts/build.py — static site into dist/, Python stdlib only; Vercel runs it (vercel.json).
-- Fresh matches after 22.09.2025: to be added from an API (API-Football) by a GitHub Actions workflow.
+- Fresh matches after the archive: scripts/fetch_fresh.py (API-Football free plan, 100 req/day, key in GitHub secret APIFOOTBALL_KEY) → data/fresh.json, run daily by .github/workflows/fresh.yml (first run with backfill=true). build.py merges archive + fresh and recomputes everything.
+- New Ukrainian clubs the API names are listed in data/unmatched.json — add them to teams.json (api_names) by hand; their league matches wait until then.
 
 ## SEO rules (learned the hard way on WhatIfStack — never repeat)
 1. Grow the index slowly. INDEX_MIN in build.py: only teams with ≥ 200 matches are indexable now (23 pages); the rest are live but noindex,follow and out of the sitemap. Lower the threshold in steps, judge after 4–6 weeks.

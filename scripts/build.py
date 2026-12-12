@@ -21,6 +21,14 @@ INDEX_MIN = 200                      # a team page is indexable from this many m
 
 TEAMS = json.loads((ROOT / 'data/teams.json').read_text())
 DATA = json.loads((ROOT / 'data/matches.json').read_text())
+_fresh = ROOT / 'data/fresh.json'
+if _fresh.exists():                  # matches after the archive, added daily by scripts/fetch_fresh.py
+    FR = json.loads(_fresh.read_text())
+    _have = {(m[0], m[1], m[2]) for m in DATA['matches']}
+    DATA['matches'] += [m for m in FR['matches'] if (m[0], m[1], m[2]) not in _have]
+    DATA['matches'].sort(key=lambda m: m[0])
+    DATA['foreign'].update(FR.get('foreign', {}))
+    DATA['last_match'] = DATA['matches'][-1][0]
 NAMES = json.loads((ROOT / 'data/names_uk.json').read_text())
 T = {t['id']: t for t in TEAMS}
 F = DATA['foreign']
@@ -70,13 +78,14 @@ def country(tid):
     if tid in T:
         return 'Україна'
     c = F[tid][1]
-    return NAMES['countries'].get(c, c.replace('-', ' ').title())
+    return NAMES['countries'].get(c, c.replace('-', ' ').title()) if c else ''
 
 
 def link(tid):
     if tid in T:
         return f'<a href="/team/{tid}/">{e(name(tid))}</a>'
-    return e(name(tid)) + f' <span class="note">({e(country(tid))})</span>'
+    c = country(tid)
+    return e(name(tid)) + (f' <span class="note">({e(c)})</span>' if c else '')
 
 
 def season(dt, comp):
