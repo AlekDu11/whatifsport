@@ -428,6 +428,8 @@ def search_index(stats):
     for k, v in PLAYERS.items():
         if v.get('apps') or v.get('list') == 'А':
             out.append([p_slug(k, v), p_name(v), f'{v.get("pos", "")}, {name(v["club"])}', v['name'] + ' ' + translit(p_name(v)), v.get('apps') or 0, 0, 'p'])
+    for k in NT_TEAMS:                  # national teams: «Бразилія» → /zbirni/brazyliia/
+        out.append([cslug(k), f'Збірна {cgen(k)}', 'збірна', f'{cname(k)} {k}', len(NT_BY[k]), 1 if k == NT else 0, 'n'])
     out.sort(key=lambda r: (len(r) > 6, -r[5], -r[4]))
     return json.dumps(out, ensure_ascii=False, separators=(',', ':'))
 
@@ -3363,26 +3365,82 @@ def qa_block(qa):
 _IJ = load('intl.json', {})
 _IN = load('intl_names.json', {})
 INTL = _IJ.get('matches', [])
-INTL_SC = _IJ.get('scorers', [])
 INTL_SO = {(r[0], r[1], r[2]): r[3] for r in _IJ.get('shootouts', [])}
+INTL_SC = defaultdict(list)            # (date, home, away) -> [(team, scorer, minute, own goal, penalty)]
+for _r in _IJ.get('scorers', []):
+    INTL_SC[(_r[0], _r[1], _r[2])].append((_r[3], _r[4], _r[5], _r[6], _r[7]))
 NT = 'Ukraine'
+NTC = _IN.get('countries', {})
+NT_MIN = 40                            # a country page needs this many matches since 1992
+NT_PAIR = 8                            # a head-to-head page needs this many meetings (any pair with Ukraine gets one)
+NT_BY = defaultdict(list)
+for _m in INTL:
+    NT_BY[_m[1]].append(_m)
+    NT_BY[_m[2]].append(_m)
+NT_TEAMS = sorted((k for k in NTC if len(NT_BY.get(k, [])) >= NT_MIN or k == NT), key=lambda k: NTC[k][0])
 
 
 def cname(x):
-    return _IN.get('countries', {}).get(x, [x])[0]
+    return NTC.get(x, [x])[0]
+
+
+def cslug(x):
+    c = NTC.get(x)
+    return c[1] if c else re.sub(r'[^a-z0-9]+', '-', x.lower()).strip('-')
 
 
 def cflag(x, h=14):
     """Flag image (flag-icons, MIT, src/flags/) — emoji flags don't render on Windows."""
-    c = _IN.get('countries', {}).get(x)
+    c = NTC.get(x)
     if not c or not (ROOT / f'src/flags/{c[2]}.svg').exists():
         return f'<span class="flag nf" style="height:{h}px;width:{round(h * 4 / 3)}px"></span>'
     return f'<img class="flag" src="/flags/{c[2]}.svg" width="{round(h * 4 / 3)}" height="{h}" alt="" loading="lazy">'
 
 
-def cslug(x):
-    c = _IN.get('countries', {}).get(x)
-    return c[1] if c else re.sub(r'[^a-z0-9]+', '-', x.lower()).strip('-')
+GEN_OVR = {'Білорусь': 'Білорусі', 'Мальдіви': 'Мальдівів', 'Багами': 'Багамських островів', 'Бермуди': 'Бермудських островів',
+           'Сейшели': 'Сейшельських островів', 'Філіппіни': 'Філіппін', 'Нідерланди': 'Нідерландів', 'Гвінея-Бісау': 'Гвінеї-Бісау',
+           'Сент-Вінсент і Гренадини': 'Сент-Вінсенту і Гренадин', 'Сент-Кіттс і Невіс': 'Сент-Кіттсу і Невісу', 'Острови Кука': 'Островів Кука',
+           'Папуа Нова Гвінея': 'Папуа Нової Гвінеї', 'Антигуа і Барбуда': 'Антигуа і Барбуди', 'Ізраїль': 'Ізраїлю', 'Тайвань': 'Тайваню', 'Американське Самоа': 'Американського Самоа'}
+_INDECL_END = ('о', 'е', 'і', 'у', 'ї', 'и')
+
+
+def _gen_word(w, adj=False):
+    if not w or w.isupper() or w in ('і', 'ДР'):
+        return w
+    if '-' in w:                        # Коста-Рика → Коста-Рики, Шрі-Ланка → Шрі-Ланки: only the last part changes
+        head_, _, tail = w.rpartition('-')
+        return head_ + '-' + _gen_word(tail)
+    if adj:
+        for a, b in (('ська', 'ської'), ('цька', 'цької'), ('на', 'ної'), ('ова', 'ової'), ('а', 'ої'), ('ий', 'ого'), ('ій', 'ього'), ('е', 'ого'), ('і', 'их')):
+            if w.endswith(a):
+                return w[:-len(a)] + b
+        return w
+    if w.endswith(_INDECL_END) or w.endswith(('уа', 'оа')):      # Перу, Чилі, Того, Нікарагуа, Самоа
+        return w
+    if w.endswith('ія'):
+        return w[:-2] + 'ії'
+    if w.endswith('ея'):
+        return w[:-2] + 'еї'
+    if w.endswith('а'):
+        return w[:-1] + ('і' if w[-2:-1] in 'жчшщ' else 'и')
+    if w.endswith('й'):
+        return w[:-1] + 'ю'
+    if w.endswith('ь'):
+        return w[:-1] + 'ю'
+    return w + 'у'
+
+
+def cgen(x):
+    """Genitive of a country name in Ukrainian: «збірна Бразилії», «Північної Македонії», «Фарерських островів»."""
+    nm = cname(x)
+    if nm in GEN_OVR:
+        return GEN_OVR[nm]
+    w = nm.split(' ')
+    if len(w) == 2 and w[1] == 'острови':
+        return _gen_word(w[0], True).replace('их', 'их') + ' островів' if w[0].endswith('і') else nm
+    if len(w) == 2 and w[0][0].isupper() and w[0].endswith(('а', 'ий', 'е', 'ій')) and w[0] not in ('Нова',) or (len(w) == 2 and w[0] == 'Нова'):
+        return _gen_word(w[0], True) + ' ' + _gen_word(w[1])
+    return ' '.join(_gen_word(x_) for x_ in w)
 
 
 def tname(t):
@@ -3393,49 +3451,77 @@ def sname(s):
     return _IN.get('scorers', {}).get(s, s)
 
 
-def nt_url(x=NT):
-    return '/zbirni/ukraina/' if x == NT else None
+def nt_url(x):
+    return f'/zbirni/{cslug(x)}/' if x in NT_TEAMS else None
 
 
-def nt_h2h_url(x):
-    return f'/zbirni/ukraina-vs-{cslug(x)}/'
+def nt_link(x, h=14):
+    u = nt_url(x)
+    return f'{cflag(x, h)}&nbsp;<a href="{u}">{e(cname(x))}</a>' if u else f'{cflag(x, h)}&nbsp;{e(cname(x))}'
 
 
-def nt_side(m, t=NT):
+def nt_pair_ms(a, b):
+    return [m for m in NT_BY.get(a, []) if b in (m[1], m[2])]
+
+
+def nt_pair_ok(a, b):
+    if a not in NT_TEAMS or b not in NT_TEAMS or a == b:
+        return False
+    n = len(nt_pair_ms(a, b))
+    return n >= (1 if NT in (a, b) else NT_PAIR)
+
+
+def nt_pair_key(a, b):
+    """Ukraine always first (URLs /zbirni/ukraina-vs-…/ are permanent); otherwise alphabetical by slug."""
+    if b == NT or (a != NT and cslug(b) < cslug(a)):
+        a, b = b, a
+    return a, b
+
+
+def nt_h2h_url(a, b=None):
+    if b is None:
+        a, b = NT, a
+    if not nt_pair_ok(a, b):
+        return None
+    a, b = nt_pair_key(a, b)
+    return f'/zbirni/{cslug(a)}-vs-{cslug(b)}/'
+
+
+def nt_side(m, t):
     """(goals for, goals against, opponent, home?) from t's side."""
     return (m[3], m[4], m[2], True) if m[1] == t else (m[4], m[3], m[1], False)
 
 
-def nt_res(m, t=NT):
+def nt_res(m, t):
     gf, ga, _o, _h = nt_side(m, t)
-    if gf != ga:
-        return 'W' if gf > ga else 'L'
-    return 'D'          # a penalty shoot-out stays a draw in the record (shown as a note)
+    return 'W' if gf > ga else 'L' if gf < ga else 'D'      # a penalty shoot-out stays a draw in the record (shown as a note)
+
+
+def nt_date(d):
+    return f'{d[8:10]}.{d[5:7]}.{d[2:4]}'
 
 
 def nt_row(m, compact=False):
     so = INTL_SO.get((m[0], m[1], m[2]))
-    if compact:
-        return (f'<tr title="{e(tname(m[5]))}, {e(m[6])}"><td class="note nowrap">{e(day(m[0], False) if False else m[0][8:10] + "." + m[0][5:7] + "." + m[0][2:4])}</td>'
-                f'<td class="r">{e(cname(m[1]))}&nbsp;{cflag(m[1])}</td><td class="n score">{m[3]}:{m[4]}</td><td>{cflag(m[2])}&nbsp;{e(cname(m[2]))}</td>'
-                + (f'<td class="note hide-s">{e(tname(m[5]))}</td>' if compact == 2 else '') + '</tr>')
     extra = f' <small class="note">пен.: {e(cname(so))}</small>' if so else ''
-    where = f'{m[6]}' + ('' if m[7] in (m[1],) else f', {cname(m[7])}')
-    return (f'<tr><td class="note nowrap">{e(day(m[0]))}</td><td class="r">{e(cname(m[1]))} {cflag(m[1])}</td><td class="n score">{m[3]}:{m[4]}</td>'
-            f'<td>{cflag(m[2])} {e(cname(m[2]))}{extra}</td><td class="note hide-s">{e(tname(m[5]))} · {e(where)}</td></tr>')
+    u = nt_h2h_url(m[1], m[2])
+    sc = f'<a href="{u}">{m[3]}:{m[4]}</a>' if u else f'{m[3]}:{m[4]}'
+    tail = '' if compact == 1 else f'<td class="note hide-s">{e(tname(m[5]))}' + ('' if compact else f' · {e(m[6])}') + '</td>'
+    return (f'<tr title="{e(tname(m[5]))}, {e(m[6])}"><td class="note nowrap">{nt_date(m[0])}</td><td class="r">{e(cname(m[1]))}&nbsp;{cflag(m[1])}</td>'
+            f'<td class="n score">{sc}</td><td>{cflag(m[2])}&nbsp;{e(cname(m[2]))}{extra}</td>{tail}</tr>')
 
 
-def nt_scorers(ms=None, team=NT):
-    keys = {(m[0], m[1], m[2]) for m in (ms or INTL)}
+def nt_scorers(ms, team):
     out = defaultdict(lambda: [0, 0, None, None])
-    for d, h, a, t, s, mn, og, pen in INTL_SC:
-        if t != team or og or (d, h, a) not in keys:
-            continue
-        x = out[s]
-        x[0] += 1
-        x[1] += pen
-        x[2] = x[2] or d
-        x[3] = d
+    for m in ms:
+        for t, s, mn, og, pen in INTL_SC.get((m[0], m[1], m[2]), []):
+            if t != team or og:
+                continue
+            x = out[s]
+            x[0] += 1
+            x[1] += pen
+            x[2] = x[2] or m[0]
+            x[3] = m[0]
     return sorted(out.items(), key=lambda kv: (-kv[1][0], kv[1][2]))
 
 
@@ -3448,13 +3534,13 @@ def nt_scorers_table(sc, limit=100, page=0):
             f'<th class="n">Голи</th><th class="n">з пен.</th><th class="hide-s">Роки</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
-def nt_opponents():
+def nt_opponents(t):
     out = defaultdict(lambda: [0, 0, 0, 0, 0, 0, []])
-    for m in INTL:
-        gf, ga, o, _h = nt_side(m)
+    for m in NT_BY.get(t, []):
+        gf, ga, o, _h = nt_side(m, t)
         x = out[o]
         x[0] += 1
-        r = nt_res(m)
+        r = nt_res(m, t)
         x[1 if r == 'W' else 2 if r == 'D' else 3] += 1
         x[4] += gf
         x[5] += ga
@@ -3462,133 +3548,164 @@ def nt_opponents():
     return out
 
 
-def nt_form_html(ms):
-    items = []
-    for m in ms:
-        gf, ga, o, h = nt_side(m)
-        items.append((nt_res(m), f'{day(m[0])}: {cname(o)}, {gf}:{ga} ({tname(m[5])})', f'{gf}:{ga}'))
-    return form_html(items)
+def nt_form_html(ms, t):
+    return form_html([(nt_res(m, t), f'{day(m[0])}: {cname(nt_side(m, t)[2])}, {nt_side(m, t)[0]}:{nt_side(m, t)[1]} ({tname(m[5])})',
+                       f'{nt_side(m, t)[0]}:{nt_side(m, t)[1]}') for m in ms])
 
 
-NT_BIG = ('UEFA Euro', 'FIFA World Cup')
+NT_BIG = {'UEFA Euro': 'Євро', 'FIFA World Cup': 'ЧС', 'Copa America': 'Копа', 'Copa América': 'Копа', 'African Cup of Nations': 'КАН',
+          'AFC Asian Cup': 'Кубок Азії', 'Gold Cup': 'Золотий кубок', 'Oceania Nations Cup': 'Кубок ОФК', 'Confederations Cup': 'КК'}
 
 
-def nt_team_page():
-    ms = INTL
+def nt_tile(t, k, v):
+    n_ = v[0]
+    bar = ''.join(f'<i class="{c}" style="flex:{x}"></i>' for c, x in (('w', v[1]), ('d', v[2]), ('l', v[3])) if x)
+    u = nt_h2h_url(t, k)
+    tag = 'a' if u else 'div'
+    return (f'<{tag} class="nt-tile"' + (f' href="{u}"' if u else '') + f'>{cflag(k, 30)}<span class="nt-tn"><b>{e(cname(k))}</b>'
+            f'<small>{n_} {plural(n_, "матч", "матчі", "матчів")} · {v[1]}–{v[2]}–{v[3]}</small><span class="nt-bar">{bar}</span></span></{tag}>')
+
+
+def nt_team_page(t):
+    ms = NT_BY[t]
     n = len(ms)
-    W = sum(1 for m in ms if nt_res(m) == 'W')
-    D = sum(1 for m in ms if nt_res(m) == 'D')
+    W = sum(1 for m in ms if nt_res(m, t) == 'W')
+    D = sum(1 for m in ms if nt_res(m, t) == 'D')
     L = n - W - D
-    GF = sum(nt_side(m)[0] for m in ms)
-    GA = sum(nt_side(m)[1] for m in ms)
+    GF = sum(nt_side(m, t)[0] for m in ms)
+    GA = sum(nt_side(m, t)[1] for m in ms)
+    nm = cname(t)
     first = ms[0][0]
-    hero = (f'<div class="ch-top"><div class="nt-flag">{cflag(NT, 60)}</div><div class="ch-t"><h1 class="h">Збірна України з футболу</h1>'
+    conf = _IN.get('confederations', {}).get(NTC[t][3], '')
+    hero = (f'<div class="ch-top"><div class="nt-flag">{cflag(t, 60)}</div><div class="ch-t"><h1 class="h">Збірна {e(cgen(t))} з футболу</h1>'
+            f'<div class="sub">{e(conf)} · {n} {plural(n, "матч", "матчі", "матчів")} з {first[:4]} року · {W}–{D}–{L} · м’ячі {GF}:{GA}</div></div></div>') if t != NT else (
+            f'<div class="ch-top"><div class="nt-flag">{cflag(t, 60)}</div><div class="ch-t"><h1 class="h">Збірна України з футболу</h1>'
             f'<div class="sub">{n} {plural(n, "матч", "матчі", "матчів")} з {first[:4]} року · {W}–{D}–{L} · м’ячі {GF}:{GA}</div></div></div>')
-    last = ms[-10:]
-    bywin = max(ms, key=lambda m: (nt_side(m)[0] - nt_side(m)[1], nt_side(m)[0]))
-    byloss = min(ms, key=lambda m: (nt_side(m)[0] - nt_side(m)[1], -nt_side(m)[1]))
-    big = [m for m in ms if m[5] in NT_BIG]
+    title_nm = cgen(t)
+    bywin = max(ms, key=lambda m: (nt_side(m, t)[0] - nt_side(m, t)[1], nt_side(m, t)[0]))
+    byloss = min(ms, key=lambda m: (nt_side(m, t)[0] - nt_side(m, t)[1], -nt_side(m, t)[1]))
     years = defaultdict(list)
-    for m in big:
-        years[(m[5], m[0][:4])].append(m)
-    tours = ''.join(f'<li><b>{"Євро" if t == "UEFA Euro" else "ЧС"}-{y}</b> {nt_form_html(v)}<small class="note">{wdl_s([nt_res(x) for x in v])}</small></li>'
-                    for (t, y), v in sorted(years.items(), key=lambda kv: kv[0][1]))
+    for m in ms:
+        if m[5] in NT_BIG:
+            years[(m[5], m[0][:4])].append(m)
+    tours = ''.join(f'<li><b>{NT_BIG[tt]}-{y}</b> {nt_form_html(v, t)}<small class="note">{wdl_s([nt_res(x, t) for x in v])}</small></li>'
+                    for (tt, y), v in sorted(years.items(), key=lambda kv: kv[0][1], reverse=True))
     rec = defaultdict(list)
     for m in ms:
-        rec[m[5]].append(nt_res(m))
-    rec_rows = ''.join(f'<tr><td>{e(tname(t))}</td><td class="n">{len(v)}</td><td class="n">{v.count("W")}</td><td class="n">{v.count("D")}</td><td class="n">{v.count("L")}</td></tr>'
-                       for t, v in sorted(rec.items(), key=lambda kv: -len(kv[1])))
-    sc = nt_scorers()
-    opp = nt_opponents()
+        rec[m[5]].append(nt_res(m, t))
+    rec_rows = ''.join(f'<tr><td>{e(tname(tt))}</td><td class="n">{len(v)}</td><td class="n">{v.count("W")}</td><td class="n">{v.count("D")}</td><td class="n">{v.count("L")}</td></tr>'
+                       for tt, v in sorted(rec.items(), key=lambda kv: -len(kv[1]))[:10])
+    sc = nt_scorers(ms, t)
+    opp = nt_opponents(t)
     chips = ''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in (
-        (str(n), 'офіційних матчів'), (pct(W, n), 'перемог'), (dec(GF / n, 2), 'забитих за матч'), (str(len(years)), 'фінальних турнірів (Євро і ЧС)')))
+        (str(n), 'матчів з 1992 року'), (pct(W, n), 'перемог'), (dec(GF / n, 2), 'забитих за матч'), (str(len(years)), 'фінальних турнірів')))
+    gw, gl = nt_side(bywin, t), nt_side(byloss, t)
     o = lambda k, h: f'<div class="oi" style="order:{k}">{h}</div>' if h else ''
-    left = (o(1, f'<div class="card sm"><div class="k-acc">Останні матчі</div><div class="scroll"><table class="tbl res">{"".join(nt_row(m, True) for m in reversed(last))}</table></div>'
+    left = (o(1, f'<div class="card sm"><div class="k-acc">Останні матчі</div><div class="scroll"><table class="tbl res">{"".join(nt_row(m, 1) for m in reversed(ms[-10:]))}</table></div>'
                  f'<a href="#tab-matchi" data-tab-link="matchi">Усі {n} матчів →</a></div>')
             + o(4, f'<div class="card sm"><div class="k-acc">За турнірами</div><div class="scroll"><table class="tbl"><thead><tr><th>Турнір</th><th class="n">І</th><th class="n">В</th><th class="n">Н</th><th class="n">П</th></tr></thead><tbody>{rec_rows}</tbody></table></div></div>'))
-    gw, gl = nt_side(bywin), nt_side(byloss)
     right = (o(2, f'<div class="card sm"><div class="k-acc">Головне в цифрах</div><div class="chips sm">{chips}</div>'
-                  f'<div class="prow"><b class="good">{gw[0]}:{gw[1]}</b><div><p>Найбільша перемога: суперник — {e(cname(gw[2]))}, {e(day(bywin[0]))} ({e(tname(bywin[5]))}).</p></div></div>'
-                  f'<div class="prow"><b class="bad">{gl[0]}:{gl[1]}</b><div><p>Найбільша поразка: суперник — {e(cname(gl[2]))}, {e(day(byloss[0]))} ({e(tname(byloss[5]))}).</p></div></div></div>')
-             + o(3, f'<div class="card sm"><div class="k-acc">Євро і чемпіонати світу</div><ul class="nt-tours">{tours}</ul></div>' if tours else '')
+                  f'<div class="prow"><b class="good">{gw[0]}:{gw[1]}</b><div><p>Найбільша перемога: суперник — {nt_link(gw[2])}, {e(day(bywin[0]))} ({e(tname(bywin[5]))}).</p></div></div>'
+                  f'<div class="prow"><b class="bad">{gl[0]}:{gl[1]}</b><div><p>Найбільша поразка: суперник — {nt_link(gl[2])}, {e(day(byloss[0]))} ({e(tname(byloss[5]))}).</p></div></div></div>')
+             + o(3, f'<div class="card sm"><div class="k-acc">Фінальні турніри</div><ul class="nt-tours">{tours}</ul></div>' if tours else '')
              + o(5, f'<div class="card sm"><div class="k-acc">Бомбардири</div>{nt_scorers_table(sc, 10)}<a href="#tab-bombardyry" data-tab-link="bombardyry">Усі бомбардири →</a></div>' if sc else ''))
     overview = f'<section class="two ov-grid"><div class="col">{left}</div><div class="col">{right}</div></section>'
     allm = f'<section class="card"><h2 class="h">Усі матчі збірної</h2><div class="scroll"><table class="tbl res" data-page="20"><tbody>{"".join(nt_row(m) for m in reversed(ms))}</tbody></table></div></section>'
-    orow = ''.join(f'<tr><td>{cflag(k)} <a href="{nt_h2h_url(k)}">{e(cname(k))}</a></td><td class="n">{v[0]}</td><td class="n">{v[1]}</td><td class="n">{v[2]}</td><td class="n">{v[3]}</td>'
-                   f'<td class="n hide-s">{v[4]}:{v[5]}</td></tr>' for k, v in sorted(opp.items(), key=lambda kv: (-kv[1][0], cname(kv[0]))))
-    opps = (f'<section class="card"><h2 class="h">Суперники збірної України</h2><div class="scroll"><table class="tbl" data-page="25"><thead><tr><th>Збірна</th><th class="n">І</th><th class="n">В</th>'
-            f'<th class="n">Н</th><th class="n">П</th><th class="n hide-s">М’ячі</th></tr></thead><tbody>{orow}</tbody></table></div></section>')
-    scs = (f'<section class="card"><h2 class="h">Бомбардири збірної України</h2>{nt_scorers_table(sc, 200, 25)}'
-           '<p class="note">За відкритою базою авторів голів; для частини товариських матчів 1990-х автори голів не вказані, тож у деяких гравців реальна кількість може бути більшою.</p></section>') if sc else ''
+    tiles = ''.join(nt_tile(t, k, v) for k, v in sorted(opp.items(), key=lambda kv: (-kv[1][0], cname(kv[0]))))
+    opps = (f'<section class="card"><h2 class="h">Суперники збірної {e(title_nm)}</h2><p class="note">Смужка — перемоги, нічиї й поразки збірної {e(title_nm)}.</p>'
+            f'<div class="nt-grid" data-page="24">{tiles}</div></section>')
+    scs = (f'<section class="card"><h2 class="h">Бомбардири збірної {e(title_nm)}</h2>{nt_scorers_table(sc, 200, 25)}'
+           '<p class="note">За відкритою базою авторів голів; для частини матчів (переважно товариських 1990-х) автори голів не вказані, тож реальна кількість може бути більшою.</p></section>') if sc else ''
     tabs = [('ohliad', 'Огляд', overview), ('matchi', 'Матчі', allm), ('supernyky', 'Суперники', opps), ('bombardyry', 'Бомбардири', scs)]
     top = sc[0] if sc else None
-    faq = qa_block([('Скільки матчів зіграла збірна України?', f'{n} офіційних матчів з {first[:4]} року: {W} перемог, {D} нічиїх, {L} поразок, м’ячі {GF}:{GA}.'),
-                    ('Яка найбільша перемога збірної України?', f'{gw[0]}:{gw[1]}, суперник — {cname(gw[2])}, {day(bywin[0])}.'),
-                    ('Хто найкращий бомбардир збірної України?', f'{sname(top[0])} — {top[1][0]} голів за нашими даними.' if top else '—'),
-                    ('У скількох фінальних турнірах грала збірна України?', f'{len(years)}: ' + ', '.join(f'{"Євро" if t == "UEFA Euro" else "ЧС"}-{y}' for t, y in sorted(years, key=lambda k: k[1])) + '.')])
-    p = [head('Збірна України з футболу: усі матчі, суперники, бомбардири, статистика | WhatIfSpot',
-              f'Збірна України: {n} матчів з {first[:4]} року ({W}–{D}–{L}), останні результати, Євро і чемпіонати світу, найбільші перемоги, бомбардири і всі суперники.', '/zbirni/ukraina/'),
-         crumbs(('Збірні', '/zbirni/'), ('Україна', None)), tabbed(hero, tabs, '#1E5BB8'), faq, foot()]
-    return '\n'.join(p)
+    faq = qa_block([(f'Скільки матчів зіграла збірна {title_nm}?', f'{n} матчів з {first[:4]} року: {W} перемог, {D} нічиїх, {L} поразок, м’ячі {GF}:{GA}.'),
+                    (f'Яка найбільша перемога збірної {title_nm}?', f'{gw[0]}:{gw[1]}, суперник — {cname(gw[2])}, {day(bywin[0])}.'),
+                    (f'Хто найкращий бомбардир збірної {title_nm}?', f'{sname(top[0])} — {top[1][0]} голів за нашими даними (з 1992 року).' if top else 'Немає даних.')]
+                   + ([(f'У скількох фінальних турнірах грала збірна {title_nm}?', f'{len(years)}: ' + ', '.join(f'{NT_BIG[tt]}-{y}' for tt, y in sorted(years, key=lambda k: k[1])) + '.')] if years else []))
+    u = nt_url(t)
+    p = [head(f'Збірна {title_nm} з футболу: матчі, суперники, бомбардири, статистика | WhatIfSpot',
+              f'Збірна {title_nm}: {n} матчів з {first[:4]} року ({W}–{D}–{L}), останні результати, фінальні турніри, найбільші перемоги, бомбардири і всі суперники.', u, n >= 100),
+         crumbs(('Збірні', '/zbirni/'), (cname(t), None)), tabbed(hero, tabs, '#1E5BB8' if t == NT else None), faq, foot()]
+    return u, n >= 100, '\n'.join(p)
 
 
-def nt_h2h_page(o, v):
-    ms = v[6]
+def nt_h2h_page(a, b):
+    a, b = nt_pair_key(a, b)
+    ms = nt_pair_ms(a, b)
+    v = nt_opponents(a)[b]
     n, W, D, L, GF, GA = v[0], v[1], v[2], v[3], v[4], v[5]
-    on = cname(o)
-    hero = (f'<div class="ch-top nt-h2h"><div class="nt-flag">{cflag(NT, 48)}</div><div class="ch-t"><h1 class="h">Україна — {e(on)}: історія матчів</h1>'
-            f'<div class="sub">{n} {plural(n, "матч", "матчі", "матчів")} · {W}–{D}–{L} · м’ячі {GF}:{GA}</div></div><div class="nt-flag">{cflag(o, 48)}</div></div>')
+    an, bn = cname(a), cname(b)
+    hero = (f'<div class="ch-top nt-h2h"><div class="nt-flag">{cflag(a, 48)}</div><div class="ch-t"><h1 class="h">{e(an)} — {e(bn)}: історія матчів</h1>'
+            f'<div class="sub">{n} {plural(n, "матч", "матчі", "матчів")} з 1992 року · {W}–{D}–{L} · м’ячі {GF}:{GA}</div></div><div class="nt-flag">{cflag(b, 48)}</div></div>')
     first, last = ms[0], ms[-1]
-    wins = [m for m in ms if nt_res(m) == 'W']
-    loss = [m for m in ms if nt_res(m) == 'L']
-    lines = [f'Перша зустріч — {day(first[0])}: {cname(first[1])} {first[3]}:{first[4]} {cname(first[2])} ({tname(first[5])}).']
+    wins = [m for m in ms if nt_res(m, a) == 'W']
+    loss = [m for m in ms if nt_res(m, a) == 'L']
+    lines = [f'Перша зустріч з 1992 року — {day(first[0])}: {cname(first[1])} {first[3]}:{first[4]} {cname(first[2])} ({tname(first[5])}).']
     if n > 1:
         lines.append(f'Остання — {day(last[0])}: {cname(last[1])} {last[3]}:{last[4]} {cname(last[2])} ({tname(last[5])}).')
     if wins:
-        b = max(wins, key=lambda m: nt_side(m)[0] - nt_side(m)[1])
-        lines.append(f'Найбільша перемога України — {nt_side(b)[0]}:{nt_side(b)[1]}, {day(b[0])}.')
+        x = max(wins, key=lambda m: nt_side(m, a)[0] - nt_side(m, a)[1])
+        lines.append(f'Найбільша перемога збірної {cgen(a)}: {nt_side(x, a)[0]}:{nt_side(x, a)[1]}, {day(x[0])}.')
     if loss:
-        b = min(loss, key=lambda m: nt_side(m)[0] - nt_side(m)[1])
-        lines.append(f'Найбільша поразка — {nt_side(b)[0]}:{nt_side(b)[1]}, {day(b[0])}.')
+        x = max(loss, key=lambda m: nt_side(m, b)[0] - nt_side(m, b)[1])
+        lines.append(f'Найбільша перемога збірної {cgen(b)}: {nt_side(x, b)[0]}:{nt_side(x, b)[1]}, {day(x[0])}.')
     off = [m for m in ms if m[5] != 'Friendly']
     if off and len(off) != n:
-        lines.append(f'В офіційних турнірах — {wdl_s([nt_res(m) for m in off])} (перемоги, нічиї, поразки), у товариських — {wdl_s([nt_res(m) for m in ms if m[5] == "Friendly"])}.')
-    sc = nt_scorers(ms)
-    story = (f'<div class="card sm"><div class="k-acc">Коротко</div><div class="tri"><div><b class="w">{W}</b><span>перемог України</span></div><div><b>{D}</b><span>нічиїх</span></div>'
-             f'<div><b class="l">{L}</b><span>перемог суперника</span></div></div><ul class="sw">' + ''.join(f'<li>{e(x)}</li>' for x in lines) + '</ul></div>')
+        lines.append(f'В офіційних турнірах — {wdl_s([nt_res(m, a) for m in off])}, у товариських — {wdl_s([nt_res(m, a) for m in ms if m[5] == "Friendly"])} (з погляду збірної {cgen(a)}).')
+    sca, scb_ = nt_scorers(ms, a), nt_scorers(ms, b)
+    story = (f'<div class="card sm"><div class="k-acc">Коротко</div><div class="tri"><div><b class="w">{W}</b><span>перемог: {e(an)}</span></div><div><b>{D}</b><span>нічиїх</span></div>'
+             f'<div><b class="l">{L}</b><span>перемог: {e(bn)}</span></div></div><ul class="sw">' + ''.join(f'<li>{e(x)}</li>' for x in lines) + '</ul>'
+             f'<p class="note">Сторінки збірних: {nt_link(a)} · {nt_link(b)}</p></div>')
     allm = f'<div class="card sm"><div class="k-acc">Усі матчі</div><div class="scroll"><table class="tbl res" data-page="20"><tbody>{"".join(nt_row(m, 2) for m in reversed(ms))}</tbody></table></div></div>'
-    scb = f'<div class="card sm"><div class="k-acc">Хто забивав за Україну</div>{nt_scorers_table(sc, 20)}</div>' if sc else ''
-    faq = qa_block([(f'Скільки матчів зіграли Україна і {on}?', f'{n} {plural(n, "матч", "матчі", "матчів")}: {W} перемог України, {D} нічиїх, {L} поразок, м’ячі {GF}:{GA}.'),
-                    (f'Коли востаннє грали Україна і {on}?', f'{day(last[0])}: {cname(last[1])} {last[3]}:{last[4]} {cname(last[2])} ({tname(last[5])}).')]
-                   + ([(f'Хто забивав за Україну в матчах Україна — {on}?', ', '.join(f'{sname(s)} ({x[0]})' for s, x in sc[:5]) + '.')] if sc else []))
-    u = nt_h2h_url(o)
-    p = [head(f'Україна — {on}: історія матчів, рахунки, статистика | WhatIfSpot',
-              f'Україна — {on}: {n} {plural(n, "матч", "матчі", "матчів")} ({W}–{D}–{L}), перша й остання зустріч, найбільші перемоги, хто забивав, усі результати.', u, n >= 3),
-         crumbs(('Збірні', '/zbirni/'), ('Україна', '/zbirni/ukraina/'), (on, None)), tabbed(hero, [('x', '', f'<section class="two ov-grid"><div class="col"><div class="oi" style="order:1">{story}</div>'
-                                    f'<div class="oi" style="order:3">{scb}</div></div><div class="col"><div class="oi" style="order:2">{allm}</div></div></section>')]),
+    scb = ''.join(f'<div class="card sm"><div class="k-acc">Хто забивав за збірну {e(cgen(t_))}</div>{nt_scorers_table(s_, 15)}</div>' for t_, s_ in ((a, sca), (b, scb_)) if s_)
+    faq = qa_block([(f'Скільки матчів зіграли {an} і {bn}?', f'{n} {plural(n, "матч", "матчі", "матчів")} з 1992 року: {W} перемог — {an}, {D} нічиїх, {L} перемог — {bn}; м’ячі {GF}:{GA}.'),
+                    (f'Коли востаннє грали {an} і {bn}?', f'{day(last[0])}: {cname(last[1])} {last[3]}:{last[4]} {cname(last[2])} ({tname(last[5])}).')])
+    u = nt_h2h_url(a, b)
+    idx = n >= (3 if NT in (a, b) else 10)
+    p = [head(f'{an} — {bn}: історія матчів збірних, рахунки, статистика | WhatIfSpot',
+              f'{an} — {bn}: {n} {plural(n, "матч", "матчі", "матчів")} ({W}–{D}–{L}), перша й остання зустріч, найбільші перемоги, хто забивав, усі результати.', u, idx),
+         crumbs(('Збірні', '/zbirni/'), (an, nt_url(a)), (bn, None)),
+         tabbed(hero, [('x', '', f'<section class="two ov-grid"><div class="col"><div class="oi" style="order:1">{story}</div><div class="oi" style="order:3">{scb}</div></div>'
+                                 f'<div class="col"><div class="oi" style="order:2">{allm}</div></div></section>')]),
          faq, foot()]
-    return u, n >= 3, '\n'.join(p)
+    return u, idx, '\n'.join(p)
+
+
+def nt_pairs():
+    seen = set()
+    for t in NT_TEAMS:
+        for o in nt_opponents(t):
+            if nt_pair_ok(t, o):
+                seen.add(nt_pair_key(t, o))
+    return sorted(seen)
 
 
 def nt_index_page():
-    ms = INTL
-    opp = nt_opponents()
-    last = ms[-5:]
-    def tile(k, v):
-        n_ = v[0]
-        bar = ''.join(f'<i class="{c}" style="flex:{x}"></i>' for c, x in (('w', v[1]), ('d', v[2]), ('l', v[3])) if x)
-        return (f'<a class="nt-tile" href="{nt_h2h_url(k)}">{cflag(k, 30)}<span class="nt-tn"><b>{e(cname(k))}</b>'
-                f'<small>{n_} {plural(n_, "матч", "матчі", "матчів")} · {v[1]}–{v[2]}–{v[3]}</small><span class="nt-bar">{bar}</span></span></a>')
-    tiles = ''.join(tile(k, v) for k, v in sorted(opp.items(), key=lambda kv: -kv[1][0]))
-    p = [head('Збірні з футболу: збірна України, суперники, історія матчів | WhatIfSpot',
-              'Збірна України з футболу: усі матчі з 1992 року, історія зустрічей з кожною збірною, Євро і чемпіонати світу, бомбардири.', '/zbirni/'),
+    ua = NT_BY[NT]
+    groups = defaultdict(list)
+    for t in NT_TEAMS:
+        if t != NT:
+            groups[NTC[t][3]].append(t)
+    secs = ''
+    for conf, title in _IN.get('confederations', {}).items():
+        ts = groups.get(conf)
+        if not ts:
+            continue
+        tiles = ''
+        for t in sorted(ts, key=lambda x: -len(NT_BY[x])):
+            ms = NT_BY[t]
+            w = sum(1 for m in ms if nt_res(m, t) == 'W')
+            tiles += (f'<a class="nt-tile" href="{nt_url(t)}">{cflag(t, 30)}<span class="nt-tn"><b>{e(cname(t))}</b>'
+                      f'<small>{len(ms)} {plural(len(ms), "матч", "матчі", "матчів")} · {pct(w, len(ms))} перемог</small></span></a>')
+        secs += f'<section class="card"><h2 class="h">{e(title)} <small class="note">{len(ts)}</small></h2><div class="nt-grid" data-page="24">{tiles}</div></section>'
+    p = [head('Збірні з футболу: усі національні збірні світу — матчі, суперники, бомбардири | WhatIfSpot',
+              f'{len(NT_TEAMS)} національних збірних: усі матчі з 1992 року, історія зустрічей, фінальні турніри, бомбардири. Збірна України і всі її суперники.', '/zbirni/'),
          crumbs(('Збірні', None)),
-         '<section class="hero-league"><h1 class="h">Збірні</h1><div class="sub">Почали зі збірної України — далі додамо інші збірні за тим самим шаблоном.</div></section>',
+         f'<section class="hero-league"><h1 class="h">Збірні</h1><div class="sub">{len(NT_TEAMS)} національних збірних світу і {num(len(INTL))} матчів з 1992 року.</div></section>',
          f'<section class="card nt-card"><a class="nt-main" href="/zbirni/ukraina/"><span class="nt-flag">{cflag(NT, 54)}</span><span><b>Збірна України</b>'
-         f'<small>{len(ms)} матчів з {ms[0][0][:4]} року · останні: </small></span></a>{nt_form_html(last)}<a href="/zbirni/ukraina/">Усе про збірну →</a></section>',
-         f'<section class="card"><h2 class="h">Історія зустрічей України з іншими збірними</h2><p class="note">Смужка — перемоги України, нічиї й поразки.</p><div class="nt-grid" data-page="24">{tiles}</div></section>', foot()]
+         f'<small>{len(ua)} матчів з {ua[0][0][:4]} року · останні: </small></span></a>{nt_form_html(ua[-5:], NT)}<a href="/zbirni/ukraina/">Усе про збірну →</a></section>',
+         secs, foot()]
     return '\n'.join(p)
-
 
 def season_scorers_block(label):
     sc = report_scorers(label) if label in report_seasons() else {}
@@ -4048,13 +4165,20 @@ def main():
     print(f'{nm_} match pages')
     if INTL:
         write('/zbirni/', nt_index_page())
-        write('/zbirni/ukraina/', nt_team_page())
-        urls += ['/zbirni/', '/zbirni/ukraina/']
-        for k, v in nt_opponents().items():
-            u, idx_, html_ = nt_h2h_page(k, v)
+        urls.append('/zbirni/')
+        for t in NT_TEAMS:
+            u, idx_, html_ = nt_team_page(t)
             write(u, html_)
             if idx_:
                 urls.append(u)
+        np_ = 0
+        for a_, b_ in nt_pairs():
+            u, idx_, html_ = nt_h2h_page(a_, b_)
+            write(u, html_)
+            np_ += 1
+            if idx_:
+                urls.append(u)
+        print(f'{len(NT_TEAMS)} national teams, {np_} national head-to-heads')
     write('/h2h/', h2h_index())
     urls.append('/h2h/')
     for k, v in H2H_PAIRS.items():

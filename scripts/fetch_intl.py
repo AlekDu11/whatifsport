@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = 'https://raw.githubusercontent.com/martj42/international_results/master/'
-TEAMS = ['Ukraine']
+TEAMS = None             # None = every national team; a list limits the file (e.g. ['Ukraine'])
 FROM = '1992-01-01'       # independent Ukraine's national team (first match 29.04.1992); earlier rows are the Ukrainian SSR side
 
 
@@ -25,15 +25,20 @@ def rows(name):
 
 
 def main():
-    keep = lambda r: (r['home_team'] in TEAMS or r['away_team'] in TEAMS) and r['date'] >= FROM
+    keep = lambda r: r['date'] >= FROM and (TEAMS is None or r['home_team'] in TEAMS or r['away_team'] in TEAMS)
     ms = [[r['date'], r['home_team'], r['away_team'], int(r['home_score']), int(r['away_score']), r['tournament'], r['city'], r['country'],
            r['neutral'] == 'TRUE'] for r in rows('results.csv') if keep(r) and r['home_score'] not in ('NA', '')]
     sc = [[r['date'], r['home_team'], r['away_team'], r['team'], r['scorer'], r['minute'], r['own_goal'] == 'TRUE', r['penalty'] == 'TRUE']
           for r in rows('goalscorers.csv') if keep(r)]
     so = [[r['date'], r['home_team'], r['away_team'], r['winner']] for r in rows('shootouts.csv') if keep(r)]
     out = {'source': 'martj42/international_results (CC0 1.0)', 'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
-           'teams': TEAMS, 'matches': sorted(ms), 'scorers': sorted(sc), 'shootouts': sorted(so)}
-    (ROOT / 'data/intl.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
+           'teams': TEAMS or 'all', 'matches': sorted(ms), 'scorers': sorted(sc), 'shootouts': sorted(so)}
+    # one row per line: git stores only the new lines each day instead of a whole new 5 MB blob
+    head = {k: v for k, v in out.items() if k not in ('matches', 'scorers', 'shootouts')}
+    parts = [json.dumps(head, ensure_ascii=False)[:-1]]
+    for k in ('matches', 'scorers', 'shootouts'):
+        parts.append(f',"{k}":[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in out[k]) + '\n]')
+    (ROOT / 'data/intl.json').write_text(''.join(parts) + '}\n')
     print(f'intl: {len(ms)} matches, {len(sc)} goals with scorers, {len(so)} shoot-outs')
 
 

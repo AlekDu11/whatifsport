@@ -3,372 +3,1238 @@
   "Ukraine": [
    "Україна",
    "ukraina",
-   "ua"
+   "ua",
+   "UEFA"
   ],
   "Albania": [
    "Албанія",
    "albaniia",
-   "al"
+   "al",
+   "UEFA"
   ],
   "Andorra": [
    "Андорра",
    "andorra",
-   "ad"
+   "ad",
+   "UEFA"
   ],
   "Armenia": [
    "Вірменія",
    "virmeniia",
-   "am"
+   "am",
+   "UEFA"
   ],
   "Austria": [
    "Австрія",
    "avstriia",
-   "at"
+   "at",
+   "UEFA"
   ],
   "Azerbaijan": [
    "Азербайджан",
    "azerbaidzhan",
-   "az"
-  ],
-  "Bahrain": [
-   "Бахрейн",
-   "bakhrein",
-   "bh"
+   "az",
+   "UEFA"
   ],
   "Belarus": [
    "Білорусь",
    "bilorus",
-   "by"
+   "by",
+   "UEFA"
   ],
   "Belgium": [
    "Бельгія",
    "belhiia",
-   "be"
+   "be",
+   "UEFA"
   ],
   "Bosnia and Herzegovina": [
    "Боснія і Герцеговина",
    "bosniia-i-hertsehovyna",
-   "ba"
-  ],
-  "Brazil": [
-   "Бразилія",
-   "brazyliia",
-   "br"
+   "ba",
+   "UEFA"
   ],
   "Bulgaria": [
    "Болгарія",
    "bolhariia",
-   "bg"
-  ],
-  "Cameroon": [
-   "Камерун",
-   "kamerun",
-   "cm"
-  ],
-  "Canada": [
-   "Канада",
-   "kanada",
-   "ca"
-  ],
-  "Chile": [
-   "Чилі",
-   "chyli",
-   "cl"
-  ],
-  "Costa Rica": [
-   "Коста-Рика",
-   "kosta-ryka",
-   "cr"
+   "bg",
+   "UEFA"
   ],
   "Croatia": [
    "Хорватія",
    "khorvatiia",
-   "hr"
+   "hr",
+   "UEFA"
   ],
   "Cyprus": [
    "Кіпр",
    "kipr",
-   "cy"
+   "cy",
+   "UEFA"
   ],
   "Czech Republic": [
    "Чехія",
    "chekhiia",
-   "cz"
+   "cz",
+   "UEFA"
   ],
   "Denmark": [
    "Данія",
    "daniia",
-   "dk"
+   "dk",
+   "UEFA"
   ],
   "England": [
    "Англія",
    "angliia",
-   "gb-eng"
+   "gb-eng",
+   "UEFA"
   ],
   "Estonia": [
    "Естонія",
    "estoniia",
-   "ee"
+   "ee",
+   "UEFA"
   ],
   "Faroe Islands": [
    "Фарерські острови",
    "farerski-ostrovy",
-   "fo"
+   "fo",
+   "UEFA"
   ],
   "Finland": [
    "Фінляндія",
    "finliandiia",
-   "fi"
+   "fi",
+   "UEFA"
   ],
   "France": [
    "Франція",
    "frantsiia",
-   "fr"
+   "fr",
+   "UEFA"
   ],
   "Georgia": [
    "Грузія",
    "hruziia",
-   "ge"
+   "ge",
+   "UEFA"
   ],
   "Germany": [
    "Німеччина",
    "nimechchyna",
-   "de"
+   "de",
+   "UEFA"
+  ],
+  "Gibraltar": [
+   "Гібралтар",
+   "hibraltar",
+   "gi",
+   "UEFA"
   ],
   "Greece": [
    "Греція",
    "hretsiia",
-   "gr"
+   "gr",
+   "UEFA"
   ],
   "Hungary": [
    "Угорщина",
    "uhorshchyna",
-   "hu"
+   "hu",
+   "UEFA"
   ],
   "Iceland": [
    "Ісландія",
    "islandiia",
-   "is"
-  ],
-  "Iran": [
-   "Іран",
-   "iran",
-   "ir"
+   "is",
+   "UEFA"
   ],
   "Israel": [
    "Ізраїль",
    "izrail",
-   "il"
+   "il",
+   "UEFA"
   ],
   "Italy": [
    "Італія",
    "italiia",
-   "it"
-  ],
-  "Japan": [
-   "Японія",
-   "yaponiia",
-   "jp"
+   "it",
+   "UEFA"
   ],
   "Kazakhstan": [
    "Казахстан",
    "kazakhstan",
-   "kz"
+   "kz",
+   "UEFA"
   ],
   "Kosovo": [
    "Косово",
    "kosovo",
-   "xk"
+   "xk",
+   "UEFA"
   ],
   "Latvia": [
    "Латвія",
    "latviia",
-   "lv"
+   "lv",
+   "UEFA"
   ],
-  "Libya": [
-   "Лівія",
-   "liviia",
-   "ly"
+  "Liechtenstein": [
+   "Ліхтенштейн",
+   "likhtenshtein",
+   "li",
+   "UEFA"
   ],
   "Lithuania": [
    "Литва",
    "lytva",
-   "lt"
+   "lt",
+   "UEFA"
   ],
   "Luxembourg": [
    "Люксембург",
    "liuksemburh",
-   "lu"
+   "lu",
+   "UEFA"
   ],
   "Malta": [
    "Мальта",
    "malta",
-   "mt"
-  ],
-  "Mexico": [
-   "Мексика",
-   "meksyka",
-   "mx"
+   "mt",
+   "UEFA"
   ],
   "Moldova": [
    "Молдова",
    "moldova",
-   "md"
+   "md",
+   "UEFA"
   ],
   "Montenegro": [
    "Чорногорія",
    "chornohoriia",
-   "me"
-  ],
-  "Morocco": [
-   "Марокко",
-   "marokko",
-   "ma"
+   "me",
+   "UEFA"
   ],
   "Netherlands": [
    "Нідерланди",
    "niderlandy",
-   "nl"
-  ],
-  "New Zealand": [
-   "Нова Зеландія",
-   "nova-zelandiia",
-   "nz"
-  ],
-  "Niger": [
-   "Нігер",
-   "nigher",
-   "ne"
-  ],
-  "Nigeria": [
-   "Нігерія",
-   "nigeriia",
-   "ng"
+   "nl",
+   "UEFA"
   ],
   "North Macedonia": [
    "Північна Македонія",
    "pivnichna-makedoniia",
-   "mk"
+   "mk",
+   "UEFA"
   ],
   "Northern Ireland": [
    "Північна Ірландія",
    "pivnichna-irlandiia",
-   "gb-nir"
+   "gb-nir",
+   "UEFA"
   ],
   "Norway": [
    "Норвегія",
    "norvehiia",
-   "no"
+   "no",
+   "UEFA"
   ],
   "Poland": [
    "Польща",
    "polshcha",
-   "pl"
+   "pl",
+   "UEFA"
   ],
   "Portugal": [
    "Португалія",
    "portuhaliia",
-   "pt"
+   "pt",
+   "UEFA"
   ],
   "Republic of Ireland": [
    "Ірландія",
    "irlandiia",
-   "ie"
+   "ie",
+   "UEFA"
   ],
   "Romania": [
    "Румунія",
    "rumuniia",
-   "ro"
+   "ro",
+   "UEFA"
   ],
   "Russia": [
    "Росія",
    "rosiia",
-   "ru"
+   "ru",
+   "UEFA"
   ],
   "San Marino": [
    "Сан-Марино",
    "san-maryno",
-   "sm"
-  ],
-  "Saudi Arabia": [
-   "Саудівська Аравія",
-   "saudivska-araviia",
-   "sa"
+   "sm",
+   "UEFA"
   ],
   "Scotland": [
    "Шотландія",
    "shotlandiia",
-   "gb-sct"
+   "gb-sct",
+   "UEFA"
   ],
   "Serbia": [
    "Сербія",
    "serbiia",
-   "rs"
+   "rs",
+   "UEFA"
   ],
   "Slovakia": [
    "Словаччина",
    "slovachchyna",
-   "sk"
+   "sk",
+   "UEFA"
   ],
   "Slovenia": [
    "Словенія",
    "sloveniia",
-   "si"
-  ],
-  "South Korea": [
-   "Південна Корея",
-   "pivdenna-koreia",
-   "kr"
+   "si",
+   "UEFA"
   ],
   "Spain": [
    "Іспанія",
    "ispaniia",
-   "es"
+   "es",
+   "UEFA"
   ],
   "Sweden": [
    "Швеція",
    "shvetsiia",
-   "se"
+   "se",
+   "UEFA"
   ],
   "Switzerland": [
    "Швейцарія",
    "shveitsariia",
-   "ch"
-  ],
-  "Tunisia": [
-   "Туніс",
-   "tunis",
-   "tn"
+   "ch",
+   "UEFA"
   ],
   "Turkey": [
    "Туреччина",
    "turechchyna",
-   "tr"
-  ],
-  "United Arab Emirates": [
-   "ОАЕ",
-   "oae",
-   "ae"
-  ],
-  "United States": [
-   "США",
-   "ssha",
-   "us"
-  ],
-  "Uruguay": [
-   "Уругвай",
-   "uruhvai",
-   "uy"
-  ],
-  "Uzbekistan": [
-   "Узбекистан",
-   "uzbekystan",
-   "uz"
+   "tr",
+   "UEFA"
   ],
   "Wales": [
    "Уельс",
    "uels",
-   "gb-wls"
+   "gb-wls",
+   "UEFA"
+  ],
+  "Argentina": [
+   "Аргентина",
+   "arhentyna",
+   "ar",
+   "CONMEBOL"
+  ],
+  "Bolivia": [
+   "Болівія",
+   "boliviia",
+   "bo",
+   "CONMEBOL"
+  ],
+  "Brazil": [
+   "Бразилія",
+   "brazyliia",
+   "br",
+   "CONMEBOL"
+  ],
+  "Chile": [
+   "Чилі",
+   "chyli",
+   "cl",
+   "CONMEBOL"
+  ],
+  "Colombia": [
+   "Колумбія",
+   "kolumbiia",
+   "co",
+   "CONMEBOL"
+  ],
+  "Ecuador": [
+   "Еквадор",
+   "ekvador",
+   "ec",
+   "CONMEBOL"
+  ],
+  "Paraguay": [
+   "Парагвай",
+   "parahvai",
+   "py",
+   "CONMEBOL"
+  ],
+  "Peru": [
+   "Перу",
+   "peru",
+   "pe",
+   "CONMEBOL"
+  ],
+  "Uruguay": [
+   "Уругвай",
+   "uruhvai",
+   "uy",
+   "CONMEBOL"
+  ],
+  "Venezuela": [
+   "Венесуела",
+   "venesuela",
+   "ve",
+   "CONMEBOL"
+  ],
+  "Antigua and Barbuda": [
+   "Антигуа і Барбуда",
+   "antyhua-i-barbuda",
+   "ag",
+   "CONCACAF"
+  ],
+  "Aruba": [
+   "Аруба",
+   "aruba",
+   "aw",
+   "CONCACAF"
+  ],
+  "Bahamas": [
+   "Багами",
+   "bahamy",
+   "bs",
+   "CONCACAF"
+  ],
+  "Barbados": [
+   "Барбадос",
+   "barbados",
+   "bb",
+   "CONCACAF"
+  ],
+  "Belize": [
+   "Беліз",
+   "beliz",
+   "bz",
+   "CONCACAF"
+  ],
+  "Bermuda": [
+   "Бермуди",
+   "bermudy",
+   "bm",
+   "CONCACAF"
+  ],
+  "Canada": [
+   "Канада",
+   "kanada",
+   "ca",
+   "CONCACAF"
+  ],
+  "Cayman Islands": [
+   "Кайманові острови",
+   "kaimanovi-ostrovy",
+   "ky",
+   "CONCACAF"
+  ],
+  "Costa Rica": [
+   "Коста-Рика",
+   "kosta-ryka",
+   "cr",
+   "CONCACAF"
+  ],
+  "Cuba": [
+   "Куба",
+   "kuba",
+   "cu",
+   "CONCACAF"
+  ],
+  "Curaçao": [
+   "Кюрасао",
+   "kiurasao",
+   "cw",
+   "CONCACAF"
+  ],
+  "Dominica": [
+   "Домініка",
+   "dominika",
+   "dm",
+   "CONCACAF"
+  ],
+  "Dominican Republic": [
+   "Домініканська Республіка",
+   "dominikanska-respublika",
+   "do",
+   "CONCACAF"
+  ],
+  "El Salvador": [
+   "Сальвадор",
+   "salvador",
+   "sv",
+   "CONCACAF"
+  ],
+  "Grenada": [
+   "Гренада",
+   "hrenada",
+   "gd",
+   "CONCACAF"
+  ],
+  "Guatemala": [
+   "Гватемала",
+   "hvatemala",
+   "gt",
+   "CONCACAF"
+  ],
+  "Guyana": [
+   "Гаяна",
+   "haiana",
+   "gy",
+   "CONCACAF"
+  ],
+  "Haiti": [
+   "Гаїті",
+   "haiti",
+   "ht",
+   "CONCACAF"
+  ],
+  "Honduras": [
+   "Гондурас",
+   "honduras",
+   "hn",
+   "CONCACAF"
+  ],
+  "Jamaica": [
+   "Ямайка",
+   "yamaika",
+   "jm",
+   "CONCACAF"
+  ],
+  "Mexico": [
+   "Мексика",
+   "meksyka",
+   "mx",
+   "CONCACAF"
+  ],
+  "Nicaragua": [
+   "Нікарагуа",
+   "nikarahua",
+   "ni",
+   "CONCACAF"
+  ],
+  "Panama": [
+   "Панама",
+   "panama",
+   "pa",
+   "CONCACAF"
+  ],
+  "Puerto Rico": [
+   "Пуерто-Рико",
+   "puerto-ryko",
+   "pr",
+   "CONCACAF"
+  ],
+  "Saint Kitts and Nevis": [
+   "Сент-Кіттс і Невіс",
+   "sent-kitts-i-nevis",
+   "kn",
+   "CONCACAF"
+  ],
+  "Saint Lucia": [
+   "Сент-Люсія",
+   "sent-liusiia",
+   "lc",
+   "CONCACAF"
+  ],
+  "Saint Vincent and the Grenadines": [
+   "Сент-Вінсент і Гренадини",
+   "sent-vinsent-i-hrenadyny",
+   "vc",
+   "CONCACAF"
+  ],
+  "Suriname": [
+   "Суринам",
+   "surynam",
+   "sr",
+   "CONCACAF"
+  ],
+  "Trinidad and Tobago": [
+   "Тринідад і Тобаго",
+   "trynidad-i-tobaho",
+   "tt",
+   "CONCACAF"
+  ],
+  "United States": [
+   "США",
+   "ssha",
+   "us",
+   "CONCACAF"
+  ],
+  "Afghanistan": [
+   "Афганістан",
+   "afhanistan",
+   "af",
+   "AFC"
+  ],
+  "Australia": [
+   "Австралія",
+   "avstraliia",
+   "au",
+   "AFC"
+  ],
+  "Bahrain": [
+   "Бахрейн",
+   "bakhrein",
+   "bh",
+   "AFC"
+  ],
+  "Bangladesh": [
+   "Бангладеш",
+   "banhladesh",
+   "bd",
+   "AFC"
+  ],
+  "Bhutan": [
+   "Бутан",
+   "butan",
+   "bt",
+   "AFC"
+  ],
+  "Brunei": [
+   "Бруней",
+   "brunei",
+   "bn",
+   "AFC"
+  ],
+  "Cambodia": [
+   "Камбоджа",
+   "kambodzha",
+   "kh",
+   "AFC"
+  ],
+  "China": [
+   "Китай",
+   "kytai",
+   "cn",
+   "AFC"
+  ],
+  "Hong Kong": [
+   "Гонконг",
+   "honkonh",
+   "hk",
+   "AFC"
+  ],
+  "India": [
+   "Індія",
+   "indiia",
+   "in",
+   "AFC"
+  ],
+  "Indonesia": [
+   "Індонезія",
+   "indoneziia",
+   "id",
+   "AFC"
+  ],
+  "Iran": [
+   "Іран",
+   "iran",
+   "ir",
+   "AFC"
+  ],
+  "Iraq": [
+   "Ірак",
+   "irak",
+   "iq",
+   "AFC"
+  ],
+  "Japan": [
+   "Японія",
+   "yaponiia",
+   "jp",
+   "AFC"
+  ],
+  "Jordan": [
+   "Йорданія",
+   "yordaniia",
+   "jo",
+   "AFC"
+  ],
+  "Kuwait": [
+   "Кувейт",
+   "kuveit",
+   "kw",
+   "AFC"
+  ],
+  "Kyrgyzstan": [
+   "Киргизстан",
+   "kyrhyzstan",
+   "kg",
+   "AFC"
+  ],
+  "Laos": [
+   "Лаос",
+   "laos",
+   "la",
+   "AFC"
+  ],
+  "Lebanon": [
+   "Ліван",
+   "livan",
+   "lb",
+   "AFC"
+  ],
+  "Macau": [
+   "Макао",
+   "makao",
+   "mo",
+   "AFC"
+  ],
+  "Malaysia": [
+   "Малайзія",
+   "malaiziia",
+   "my",
+   "AFC"
+  ],
+  "Maldives": [
+   "Мальдіви",
+   "maldivy",
+   "mv",
+   "AFC"
+  ],
+  "Mongolia": [
+   "Монголія",
+   "monholiia",
+   "mn",
+   "AFC"
+  ],
+  "Myanmar": [
+   "М’янма",
+   "mianma",
+   "mm",
+   "AFC"
+  ],
+  "Nepal": [
+   "Непал",
+   "nepal",
+   "np",
+   "AFC"
+  ],
+  "North Korea": [
+   "КНДР",
+   "kndr",
+   "kp",
+   "AFC"
+  ],
+  "Oman": [
+   "Оман",
+   "oman",
+   "om",
+   "AFC"
+  ],
+  "Pakistan": [
+   "Пакистан",
+   "pakystan",
+   "pk",
+   "AFC"
+  ],
+  "Palestine": [
+   "Палестина",
+   "palestyna",
+   "ps",
+   "AFC"
+  ],
+  "Philippines": [
+   "Філіппіни",
+   "filippiny",
+   "ph",
+   "AFC"
+  ],
+  "Qatar": [
+   "Катар",
+   "katar",
+   "qa",
+   "AFC"
+  ],
+  "Saudi Arabia": [
+   "Саудівська Аравія",
+   "saudivska-araviia",
+   "sa",
+   "AFC"
+  ],
+  "Singapore": [
+   "Сінгапур",
+   "synhapur",
+   "sg",
+   "AFC"
+  ],
+  "South Korea": [
+   "Південна Корея",
+   "pivdenna-koreia",
+   "kr",
+   "AFC"
+  ],
+  "Sri Lanka": [
+   "Шрі-Ланка",
+   "shri-lanka",
+   "lk",
+   "AFC"
+  ],
+  "Syria": [
+   "Сирія",
+   "syriia",
+   "sy",
+   "AFC"
+  ],
+  "Taiwan": [
+   "Тайвань",
+   "taivan",
+   "tw",
+   "AFC"
+  ],
+  "Tajikistan": [
+   "Таджикистан",
+   "tadzhykystan",
+   "tj",
+   "AFC"
+  ],
+  "Thailand": [
+   "Таїланд",
+   "tailand",
+   "th",
+   "AFC"
+  ],
+  "Timor-Leste": [
+   "Східний Тимор",
+   "skhidnyi-tymor",
+   "tl",
+   "AFC"
+  ],
+  "Turkmenistan": [
+   "Туркменістан",
+   "turkmenistan",
+   "tm",
+   "AFC"
+  ],
+  "United Arab Emirates": [
+   "ОАЕ",
+   "oae",
+   "ae",
+   "AFC"
+  ],
+  "Uzbekistan": [
+   "Узбекистан",
+   "uzbekystan",
+   "uz",
+   "AFC"
+  ],
+  "Vietnam": [
+   "В’єтнам",
+   "vietnam",
+   "vn",
+   "AFC"
+  ],
+  "Yemen": [
+   "Ємен",
+   "yemen",
+   "ye",
+   "AFC"
+  ],
+  "Guam": [
+   "Гуам",
+   "huam",
+   "gu",
+   "AFC"
+  ],
+  "Algeria": [
+   "Алжир",
+   "alzhyr",
+   "dz",
+   "CAF"
+  ],
+  "Angola": [
+   "Ангола",
+   "anhola",
+   "ao",
+   "CAF"
+  ],
+  "Benin": [
+   "Бенін",
+   "benin",
+   "bj",
+   "CAF"
+  ],
+  "Botswana": [
+   "Ботсвана",
+   "botsvana",
+   "bw",
+   "CAF"
+  ],
+  "Burkina Faso": [
+   "Буркіна-Фасо",
+   "burkina-faso",
+   "bf",
+   "CAF"
+  ],
+  "Burundi": [
+   "Бурунді",
+   "burundi",
+   "bi",
+   "CAF"
+  ],
+  "Cameroon": [
+   "Камерун",
+   "kamerun",
+   "cm",
+   "CAF"
+  ],
+  "Cape Verde": [
+   "Кабо-Верде",
+   "kabo-verde",
+   "cv",
+   "CAF"
+  ],
+  "Central African Republic": [
+   "ЦАР",
+   "tsar",
+   "cf",
+   "CAF"
+  ],
+  "Chad": [
+   "Чад",
+   "chad",
+   "td",
+   "CAF"
+  ],
+  "Comoros": [
+   "Коморські острови",
+   "komorski-ostrovy",
+   "km",
+   "CAF"
+  ],
+  "Congo": [
+   "Конго",
+   "konho",
+   "cg",
+   "CAF"
+  ],
+  "DR Congo": [
+   "ДР Конго",
+   "dr-konho",
+   "cd",
+   "CAF"
+  ],
+  "Djibouti": [
+   "Джибуті",
+   "dzhybuti",
+   "dj",
+   "CAF"
+  ],
+  "Egypt": [
+   "Єгипет",
+   "yehypet",
+   "eg",
+   "CAF"
+  ],
+  "Equatorial Guinea": [
+   "Екваторіальна Гвінея",
+   "ekvatorialna-hvineia",
+   "gq",
+   "CAF"
+  ],
+  "Eritrea": [
+   "Еритрея",
+   "erytreia",
+   "er",
+   "CAF"
+  ],
+  "Eswatini": [
+   "Есватіні",
+   "esvatini",
+   "sz",
+   "CAF"
+  ],
+  "Ethiopia": [
+   "Ефіопія",
+   "efiopiia",
+   "et",
+   "CAF"
+  ],
+  "Gabon": [
+   "Габон",
+   "habon",
+   "ga",
+   "CAF"
+  ],
+  "Gambia": [
+   "Гамбія",
+   "hambiia",
+   "gm",
+   "CAF"
+  ],
+  "Ghana": [
+   "Гана",
+   "hana",
+   "gh",
+   "CAF"
+  ],
+  "Guinea": [
+   "Гвінея",
+   "hvineia",
+   "gn",
+   "CAF"
+  ],
+  "Guinea-Bissau": [
+   "Гвінея-Бісау",
+   "hvineia-bisau",
+   "gw",
+   "CAF"
+  ],
+  "Ivory Coast": [
+   "Кот-д’Івуар",
+   "kot-divuar",
+   "ci",
+   "CAF"
+  ],
+  "Kenya": [
+   "Кенія",
+   "keniia",
+   "ke",
+   "CAF"
+  ],
+  "Lesotho": [
+   "Лесото",
+   "lesoto",
+   "ls",
+   "CAF"
+  ],
+  "Liberia": [
+   "Ліберія",
+   "liberiia",
+   "lr",
+   "CAF"
+  ],
+  "Libya": [
+   "Лівія",
+   "liviia",
+   "ly",
+   "CAF"
+  ],
+  "Madagascar": [
+   "Мадагаскар",
+   "madahaskar",
+   "mg",
+   "CAF"
+  ],
+  "Malawi": [
+   "Малаві",
+   "malavi",
+   "mw",
+   "CAF"
+  ],
+  "Mali": [
+   "Малі",
+   "mali",
+   "ml",
+   "CAF"
+  ],
+  "Mauritania": [
+   "Мавританія",
+   "mavrytaniia",
+   "mr",
+   "CAF"
+  ],
+  "Mauritius": [
+   "Маврикій",
+   "mavrykii",
+   "mu",
+   "CAF"
+  ],
+  "Morocco": [
+   "Марокко",
+   "marokko",
+   "ma",
+   "CAF"
+  ],
+  "Mozambique": [
+   "Мозамбік",
+   "mozambik",
+   "mz",
+   "CAF"
+  ],
+  "Namibia": [
+   "Намібія",
+   "namibiia",
+   "na",
+   "CAF"
+  ],
+  "Niger": [
+   "Нігер",
+   "nigher",
+   "ne",
+   "CAF"
+  ],
+  "Nigeria": [
+   "Нігерія",
+   "nigeriia",
+   "ng",
+   "CAF"
+  ],
+  "Rwanda": [
+   "Руанда",
+   "ruanda",
+   "rw",
+   "CAF"
+  ],
+  "São Tomé and Príncipe": [
+   "Сан-Томе і Принсіпі",
+   "san-tome-i-prynsipi",
+   "st",
+   "CAF"
+  ],
+  "Senegal": [
+   "Сенегал",
+   "senehal",
+   "sn",
+   "CAF"
+  ],
+  "Seychelles": [
+   "Сейшели",
+   "seisheli",
+   "sc",
+   "CAF"
+  ],
+  "Sierra Leone": [
+   "Сьєрра-Леоне",
+   "sierra-leone",
+   "sl",
+   "CAF"
+  ],
+  "Somalia": [
+   "Сомалі",
+   "somali",
+   "so",
+   "CAF"
+  ],
+  "South Africa": [
+   "ПАР",
+   "par",
+   "za",
+   "CAF"
+  ],
+  "South Sudan": [
+   "Південний Судан",
+   "pivdennyi-sudan",
+   "ss",
+   "CAF"
+  ],
+  "Sudan": [
+   "Судан",
+   "sudan",
+   "sd",
+   "CAF"
+  ],
+  "Tanzania": [
+   "Танзанія",
+   "tanzaniia",
+   "tz",
+   "CAF"
+  ],
+  "Togo": [
+   "Того",
+   "toho",
+   "tg",
+   "CAF"
+  ],
+  "Tunisia": [
+   "Туніс",
+   "tunis",
+   "tn",
+   "CAF"
+  ],
+  "Uganda": [
+   "Уганда",
+   "uhanda",
+   "ug",
+   "CAF"
+  ],
+  "Zambia": [
+   "Замбія",
+   "zambiia",
+   "zm",
+   "CAF"
+  ],
+  "Zimbabwe": [
+   "Зімбабве",
+   "zimbabve",
+   "zw",
+   "CAF"
+  ],
+  "New Zealand": [
+   "Нова Зеландія",
+   "nova-zelandiia",
+   "nz",
+   "OFC"
+  ],
+  "Fiji": [
+   "Фіджі",
+   "fidzhi",
+   "fj",
+   "OFC"
+  ],
+  "Papua New Guinea": [
+   "Папуа Нова Гвінея",
+   "papua-nova-hvineia",
+   "pg",
+   "OFC"
+  ],
+  "Solomon Islands": [
+   "Соломонові острови",
+   "solomonovi-ostrovy",
+   "sb",
+   "OFC"
+  ],
+  "Vanuatu": [
+   "Вануату",
+   "vanuatu",
+   "vu",
+   "OFC"
+  ],
+  "New Caledonia": [
+   "Нова Каледонія",
+   "nova-kaledoniia",
+   "nc",
+   "OFC"
+  ],
+  "Tahiti": [
+   "Таїті",
+   "taiti",
+   "pf",
+   "OFC"
+  ],
+  "Samoa": [
+   "Самоа",
+   "samoa",
+   "ws",
+   "OFC"
+  ],
+  "Tonga": [
+   "Тонга",
+   "tonha",
+   "to",
+   "OFC"
+  ],
+  "American Samoa": [
+   "Американське Самоа",
+   "amerykanske-samoa",
+   "as",
+   "OFC"
+  ],
+  "Cook Islands": [
+   "Острови Кука",
+   "ostrovy-kuka",
+   "ck",
+   "OFC"
   ]
  },
  "tournaments": {
@@ -378,8 +1244,40 @@
   "UEFA Nations League": "Ліга націй",
   "UEFA Euro": "Чемпіонат Європи",
   "FIFA World Cup": "Чемпіонат світу",
+  "Copa América": "Копа Америка",
+  "African Cup of Nations": "Кубок африканських націй",
+  "African Cup of Nations qualification": "Відбір до Кубка африканських націй",
+  "AFC Asian Cup": "Кубок Азії",
+  "AFC Asian Cup qualification": "Відбір до Кубка Азії",
+  "Gold Cup": "Золотий кубок КОНКАКАФ",
+  "Gold Cup qualification": "Відбір до Золотого кубка",
+  "CONCACAF Nations League": "Ліга націй КОНКАКАФ",
+  "CONCACAF Nations League qualification": "Відбір до Ліги націй КОНКАКАФ",
+  "Confederations Cup": "Кубок конфедерацій",
+  "Oceania Nations Cup": "Кубок націй ОФК",
+  "Arab Cup": "Кубок арабських націй",
+  "Gulf Cup": "Кубок Перської затоки",
+  "CFU Caribbean Cup": "Карибський кубок",
+  "CFU Caribbean Cup qualification": "Відбір до Карибського кубка",
+  "AFF Championship": "Чемпіонат АСЕАН",
+  "ASEAN Championship": "Чемпіонат АСЕАН",
+  "EAFF Championship": "Чемпіонат Східної Азії",
+  "WAFF Championship": "Чемпіонат Західної Азії",
+  "SAFF Cup": "Кубок Південної Азії",
+  "COSAFA Cup": "Кубок КОСАФА",
+  "CECAFA Cup": "Кубок СЕСАФА",
+  "UNCAF Cup": "Кубок Центральної Америки",
+  "Asian Games": "Азійські ігри",
+  "Baltic Cup": "Балтійський кубок",
   "Cyprus International Tournament": "Міжнародний турнір на Кіпрі",
   "LG Cup": "Кубок LG",
+  "Kirin Cup": "Кубок Кірін",
+  "Kirin Challenge Cup": "Kirin Challenge Cup",
+  "FIFA Series": "Серія ФІФА",
+  "Malta International Tournament": "Міжнародний турнір на Мальті",
+  "Intercontinental Cup": "Міжконтинентальний кубок",
+  "CONMEBOL–UEFA Cup of Champions": "Фіналісіма",
+  "King's Cup": "Королівський кубок",
   "Canadian Shield": "Canadian Shield"
  },
  "scorers": {
@@ -452,5 +1350,13 @@
   "Ivan Kalyuzhnyi": "Іван Калюжний",
   "Oleh Ocheretko": "Олег Очеретько",
   "Matviy Ponomarenko": "Матвій Пономаренко"
+ },
+ "confederations": {
+  "UEFA": "Європа (УЄФА)",
+  "CONMEBOL": "Південна Америка (КОНМЕБОЛ)",
+  "CONCACAF": "Північна й Центральна Америка (КОНКАКАФ)",
+  "AFC": "Азія (АФК)",
+  "CAF": "Африка (КАФ)",
+  "OFC": "Океанія (ОФК)"
  }
 }

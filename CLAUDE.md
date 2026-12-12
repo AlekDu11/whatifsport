@@ -110,3 +110,9 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   FROM 1992. Names/slugs/flags + tournaments + Ukrainian scorer names in data/intl_names.json (add a country there before
   adding it to TEAMS). Pages: /zbirni/, /zbirni/ukraina/ (Огляд · Матчі · Суперники · Бомбардири), /zbirni/ukraina-vs-<slug>/
   (indexable at ≥3 meetings). Scorer data is partial for some 1990s friendlies — said on the page.
+- National teams scaled to the world (Dec 2026): fetch_intl.py keeps every match since 1992 (TEAMS=None; one row per
+  line in data/intl.json so git stores only new lines). data/intl_names.json: 206 countries [uk name, slug, flag code,
+  confederation], tournaments, Ukrainian scorer names; flags in src/flags (flag-icons, MIT). `cgen()` gives the genitive
+  («збірна Бразилії»; overrides in GEN_OVR). Pages: /zbirni/<slug>/ for countries with ≥NT_MIN=40 matches (indexable ≥100),
+  /zbirni/<a>-vs-<b>/ for pairs with ≥NT_PAIR=8 meetings (Ukraine first, else alphabetical by slug; every Ukraine pair
+  exists; indexable ≥10, Ukraine ≥3). National teams are in the header search. Next: their clubs (owner).
