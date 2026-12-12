@@ -2329,7 +2329,7 @@ def players_index():
     p = [head(f'Гравці УПЛ {P_SEASON}: склади команд, бомбардири, статистика | WhatIfSpot',
               f'Усі {n} гравців клубів Прем’єр-ліги {P_SEASON}: склади за позиціями, матчі, хвилини, голи і картки. Бомбардири сезону.', '/players/'),
          crumbs(('Гравці', None)),
-         f'<section class="hero-league"><h1 class="h">Гравці УПЛ {e(P_SEASON)}</h1><div class="sub">{n} гравців 16 клубів: склади, матчі, хвилини, голи і картки — з офіційних даних УПЛ.</div></section>',
+         f'<section class="hero-league"><h1 class="h">Гравці УПЛ {e(P_SEASON)}</h1><div class="sub">{n} гравців 16 клубів: склади, матчі, хвилини, голи і картки — з офіційних даних УПЛ.</div><a class="pill" href="/players/molodi/">⭐ Молоді таланти до 21 року →</a></section>',
          season_players_block(), alltime_scorers_block(), blocks, foot()]
     return '\n'.join(p)
 
@@ -3242,6 +3242,123 @@ def season_facts_card(label):
     return f'<div class="card sm"><div class="k-acc">Головне в цифрах</div>{rows}</div>'
 
 
+# ---------- young players: /players/molodi/ ----------
+YOUNG_AGE = 21
+
+
+def born_date(p):
+    try:
+        d, m, y = map(int, p['born'].split('.'))
+        return date(y, m, d)
+    except Exception:
+        return None
+
+
+def age_days(p, on):
+    b = born_date(p)
+    if not b:
+        return None
+    t = date.fromisoformat(on)
+    years = t.year - b.year - ((t.month, t.day) < (b.month, b.day))
+    last = date(b.year + years, b.month, min(b.day, 28) if b.month == 2 and b.day == 29 else b.day)
+    return years, (t - last).days
+
+
+def age_txt(p, on):
+    a = age_days(p, on)
+    if not a:
+        return ''
+    y, d = a
+    return f'{y} {plural(y, "рік", "роки", "років")} {d} {plural(d, "день", "дні", "днів")}'
+
+
+def young_players():
+    return {k: v for k, v in PLAYERS.items() if (a := p_age(v)) is not None and a < YOUNG_AGE}
+
+
+def young_page():
+    Y = young_players()
+    played = {k: v for k, v in Y.items() if v.get('apps')}
+    allp = [v for v in PLAYERS.values() if v.get('min')]
+    ymin = sum(v.get('min') or 0 for v in played.values())
+    amin = sum(v.get('min') or 0 for v in allp) or 1
+    yg = sum(v.get('g') or 0 for v in played.values())
+
+    def tbl(items, col, val, extra=None):
+        rows = ''.join(f'<tr><td class="n pos">{i}</td><td>{p_link(k)}<small class="note"> · {e(age_txt(v, TODAY))}</small></td>'
+                       f'<td class="nowrap">{crest(v["club"], 18)} <span class="note">{e(short(v["club"]))}</span></td><td class="n b">{val(v)}</td></tr>'
+                       for i, (k, v) in enumerate(items, 1))
+        return (f'<div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th><th class="n">{col}</th></tr></thead>'
+                f'<tbody>{rows}</tbody></table></div>')
+    by_min = sorted(played.items(), key=lambda kv: -(kv[1].get('min') or 0))[:15]
+    by_g = sorted(((k, v) for k, v in played.items() if v.get('g')), key=lambda kv: (-kv[1]['g'], kv[1].get('min') or 0))[:10]
+    youngest = sorted(played.items(), key=lambda kv: born_date(kv[1]) or date(1900, 1, 1), reverse=True)[:10]
+    # youngest goal scorers this season, age on the day of the goal (match reports)
+    yscor = []
+    for k, v in Y.items():
+        for d, mn, kind, t in player_goals(int(k)):
+            if kind != 'og' and season_of(d, 'upl')[0] == P_SEASON:
+                yscor.append((age_days(v, d), d, mn, k, v, t))
+                break
+    yscor.sort(key=lambda x: x[0] or (99, 0))
+    def goal_link(d, t, mn):
+        mk = next((x for x in REP if x[0] == d and t in x[1:]), None)
+        u = match_url(*mk) if mk else None
+        txt = f'{e(day(d))}, {e(mn)}’'
+        return f'<a href="{u}">{txt}</a>' if u else txt
+    ysc_rows = ''.join(f'<tr><td class="n pos">{i}</td><td>{p_link(k)}</td><td class="note">{e(age_txt(v, d))}</td><td class="nowrap">{goal_link(d, t, mn)}</td></tr>'
+                       for i, (_a, d, mn, k, v, t) in enumerate(yscor[:10], 1))
+    # which clubs give minutes to the young
+    clubs = defaultdict(lambda: [0, 0, 0])
+    for v in PLAYERS.values():
+        c = clubs[v['club']]
+        c[1] += v.get('min') or 0
+        if (a := p_age(v)) is not None and a < YOUNG_AGE:
+            c[0] += v.get('min') or 0
+            c[2] += 1 if v.get('apps') else 0
+    cl = sorted(((t, x) for t, x in clubs.items() if t in CURRENT and x[1]), key=lambda kv: -kv[1][0] / kv[1][1])
+    top = max((x[0] / x[1] for _t, x in cl), default=1) or 1
+    bars = ''.join(f'<div class="cbar"><span class="cb-n">{crest(t, 18)} <a href="/team/{t}/#sklad">{e(short(t))}</a></span>'
+                   f'<span class="cb-b"><i style="width:{x[0] / x[1] / top * 100:.0f}%"></i></span><b>{pct(x[0], x[1])}</b><small>{x[2]} грав.</small></div>' for t, x in cl)
+    chips = ''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in (
+        (str(len(Y)), f'гравців до {YOUNG_AGE} року в заявках клубів УПЛ'), (str(len(played)), 'з них уже грали в сезоні'),
+        (pct(ymin, amin), 'усіх ігрових хвилин ліги — у молодих'), (str(yg), f'{plural(yg, "гол", "голи", "голів")} забили гравці до {YOUNG_AGE} року')))
+    lead = ''
+    if by_min:
+        k, v = by_min[0]
+        lead = (f'Найбільше грає {p_name(v)} («{name(v["club"])}», {p_age(v)} {plural(p_age(v), "рік", "роки", "років")}): {v["apps"]} {plural(v["apps"], "матч", "матчі", "матчів")}, '
+                f'{num(v["min"])} {plural(v["min"], "хвилина", "хвилини", "хвилин")}.')
+        if by_g:
+            k2, v2 = by_g[0]
+            lead += f' Найкращий бомбардир серед молодих — {p_name(v2)}: {v2["g"]} {plural(v2["g"], "гол", "голи", "голів")}.'
+    o = lambda n, h: f'<div class="oi" style="order:{n}">{h}</div>' if h else ''
+    left = (o(1, f'<div class="card sm"><div class="k-acc">Найбільше хвилин</div>{tbl(by_min, "Хв", lambda v: num(v["min"]))}</div>')
+            + o(4, f'<div class="card sm"><div class="k-acc">Наймолодші, хто вже зіграв</div>{tbl(youngest, "Матчі", lambda v: v["apps"])}</div>'))
+    right = (o(2, f'<div class="card sm"><div class="k-acc">Хто дає грати молоді</div><p class="note">Частка хвилин клубу, яку отримали гравці до {YOUNG_AGE} року.</p>{bars}</div>')
+             + o(3, f'<div class="card sm"><div class="k-acc">Бомбардири до {YOUNG_AGE} року</div>{tbl(by_g, "Голи", lambda v: v["g"])}</div>' if by_g else '')
+             + o(5, f'<div class="card sm"><div class="k-acc">Наймолодші автори голів</div><p class="note">Вік у день першого гола в сезоні.</p><div class="scroll"><table class="tbl"><tbody>{ysc_rows}</tbody></table></div></div>' if ysc_rows else ''))
+    all_ = sorted(Y.items(), key=lambda kv: (kv[1]['club'], -(kv[1].get('min') or 0)))
+    grid = ''.join(f'<a href="{p_url(k)}">{e(p_name(v))}<small>{e(short(v["club"]))} · {p_age(v)} р. · {v.get("apps") or 0} {plural(v.get("apps") or 0, "матч", "матчі", "матчів")}</small></a>' for k, v in all_)
+    title = f'Молоді гравці УПЛ {P_SEASON}: таланти до {YOUNG_AGE} року, хвилини, голи | WhatIfSpot'
+    desc = f'{len(Y)} гравців до {YOUNG_AGE} року в Прем’єр-лізі {P_SEASON}: хто грає найбільше, наймолодші автори голів, які клуби довіряють молоді.'
+    faq = qa_block([(f'Скільки молодих гравців в УПЛ {P_SEASON}?', f'{len(Y)} гравців до {YOUNG_AGE} року в заявках, {len(played)} з них уже виходили на поле.'),
+                    ('Хто з молодих гравців УПЛ грає найбільше?', lead or '—'),
+                    ('Який клуб УПЛ найбільше довіряє молоді?', f'«{name(cl[0][0])}»: {pct(cl[0][1][0], cl[0][1][1])} хвилин клубу — у гравців до {YOUNG_AGE} року.' if cl else '—')])
+    p = [head(title, desc, '/players/molodi/'), crumbs(('Гравці', '/players/'), ('Молоді', None)),
+         f'<section class="hero-league"><h1 class="h">Молоді таланти УПЛ {e(P_SEASON)}</h1><div class="sub">Гравці до {YOUNG_AGE} року: хто вже грає, хто забиває і які клуби дають шанс молоді.</div></section>',
+         f'<section><div class="chips">{chips}</div>' + (f'<p class="story-p mt8">{e(lead)}</p>' if lead else '') + '</section>',
+         f'<section class="two ov-grid"><div class="col">{left}</div><div class="col">{right}</div></section>',
+         f'<section class="card"><h2 class="h">Усі гравці до {YOUNG_AGE} року</h2><div class="pairs" data-page="24">{grid}</div></section>', faq, foot()]
+    return '\n'.join(p)
+
+
+def qa_block(qa):
+    html_ = ''.join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in qa)
+    schema = {'@context': 'https://schema.org', '@type': 'FAQPage',
+              'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa]}
+    return f'<section class="card"><h2 class="h">Питання й відповіді</h2>{html_}</section>{ld(schema)}'
+
+
 def season_scorers_block(label):
     sc = report_scorers(label) if label in report_seasons() else {}
     if not sc:
@@ -3669,6 +3786,8 @@ def main():
     urls += [f'/blog/{s_[0]}/' for s_ in SECTIONS]
     write('/players/', players_index())
     urls.append('/players/')
+    write('/players/molodi/', young_page())
+    urls.append('/players/molodi/')
     bad = 0
     for k in PLAYERS:
         try:            # one odd record must never break the whole site
