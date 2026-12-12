@@ -42,6 +42,14 @@ def v(b, k):
     return x['value'] if x else ''
 
 
+def num(s):
+    """Caps/goals as an int; Wikidata's «unknown value» comes as a URI — treat it as 0."""
+    try:
+        return int(float(s))
+    except (TypeError, ValueError):
+        return 0
+
+
 def team_ids(names):
     """Our country name → Wikidata item of its men's senior national team, found through its English Wikipedia article."""
     title = {n: ALIAS.get(n, f'{n} national football team') for n in names}
@@ -82,7 +90,7 @@ def players(qid):
         if not en and not v(b, 'uk'):
             continue
         cur = by.get(pid)
-        caps = int(float(v(b, 'caps'))) if v(b, 'caps') else 0
+        caps = num(v(b, 'caps'))
         if cur and cur[5] >= caps:
             continue
         h = v(b, 'h')
@@ -90,7 +98,7 @@ def players(qid):
             h = round(float(h) * (100 if float(h) < 3 else 1))
         except ValueError:
             h = 0
-        by[pid] = [pid, v(b, 'uk'), en, v(b, 'born')[:10], v(b, 'posL'), caps, int(float(v(b, 'goals'))) if v(b, 'goals') else 0,
+        by[pid] = [pid, v(b, 'uk'), en, v(b, 'born')[:10], v(b, 'posL'), caps, num(v(b, 'goals')),
                    v(b, 'start')[:4], v(b, 'end')[:4], h, v(b, 'bpL'), '', '']
     # current club: a club spell without an end date, the latest start wins
     ids = list(by)
@@ -115,16 +123,24 @@ def main(only):
     old = json.loads(p.read_text()) if p.exists() else {'teams': {}}
     ids = team_ids(want)
     print(f'{len(ids)} of {len(want)} national teams found on Wikidata; missing: {sorted(set(want) - set(ids))}')
-    for n, qid in ids.items():
-        ps = players(qid)
+    def save():
+        old['source'] = 'Wikidata (CC0 1.0)'
+        old['updated'] = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+        lines = [f'"{k}":' + json.dumps(t, ensure_ascii=False, separators=(',', ':')) for k, t in sorted(old['teams'].items())]
+        p.write_text('{"source":"%s","updated":"%s","teams":{\n%s\n}}\n' % (old['source'], old['updated'], ',\n'.join(lines)))
+    for i, (n, qid) in enumerate(sorted(ids.items())):
+        try:
+            ps = players(qid)
+        except Exception as ex:                  # one team's odd data must not stop the other 200
+            print(f'! {n}: {ex!r}', flush=True)
+            ps = []
         if ps:                                   # a failed query keeps last week's list
             old['teams'][n] = {'qid': qid, 'players': ps}
-        print(f'{n}: {len(ps)} players')
+        print(f'{n}: {len(ps)} players', flush=True)
+        if i % 20 == 19:
+            save()
         time.sleep(1)
-    old['source'] = 'Wikidata (CC0 1.0)'
-    old['updated'] = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
-    lines = [f'"{k}":' + json.dumps(t, ensure_ascii=False, separators=(',', ':')) for k, t in sorted(old['teams'].items())]
-    p.write_text('{"source":"%s","updated":"%s","teams":{\n%s\n}}\n' % (old['source'], old['updated'], ',\n'.join(lines)))
+    save()
 
 
 if __name__ == '__main__':
