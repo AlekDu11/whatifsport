@@ -31,6 +31,11 @@ if _fresh.exists():                  # matches after the archive, added daily by
     DATA['last_match'] = DATA['matches'][-1][0]
 NAMES = json.loads((ROOT / 'data/names_uk.json').read_text())
 T = {t['id']: t for t in TEAMS}
+_fx = ROOT / 'data/fixtures.json'
+TODAY = date.today().isoformat()
+# upcoming matches from the official calendar (updated daily); keep only today and later at build time
+FIXTURES = [m for m in json.loads(_fx.read_text())['matches'] if m[0] >= TODAY] if _fx.exists() else []
+WEEKDAYS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд']
 F = DATA['foreign']
 
 COMP_UK = {'ussr': 'Чемпіонат СРСР', 'upl': 'Чемпіонат України', 'ucl': 'Ліга чемпіонів / Кубок чемпіонів',
@@ -264,6 +269,49 @@ def facts(S, tid):
     return ''.join(out)
 
 
+H2H = None
+
+
+def h2h(a, b):
+    """All-time record of team a against team b: (matches, a wins, draws, b wins)."""
+    global H2H
+    if H2H is None:
+        H2H = defaultdict(lambda: [0, 0, 0, 0])
+        for _, h, w, gh, ga, _c in DATA['matches']:
+            for x, y, gx, gy in ((h, w, gh, ga), (w, h, ga, gh)):
+                r = H2H[(x, y)]
+                r[0] += 1
+                r[1 if gx > gy else 2 if gx == gy else 3] += 1
+    return tuple(H2H.get((a, b), (0, 0, 0, 0)))
+
+
+def when(d, t):
+    wd = WEEKDAYS[date.fromisoformat(d).weekday()]
+    return f'{wd}, {day(d)[:-5]}' + (f', {t}' if t else '')
+
+
+def h2h_line(a, b):
+    n, w, d_, l = h2h(a, b)
+    if not n:
+        return 'перша зустріч в історії'
+    return f'{n} {plural(n, "матч", "матчі", "матчів")} в історії: {w}–{d_}–{l}'
+
+
+def fixtures_block(tid):
+    rows = [m for m in FIXTURES if tid in (m[2], m[3])][:5]
+    if not rows:
+        return ''
+    li = []
+    for d, t, h, w, rnd, _c in rows:
+        home = h == tid
+        opp = w if home else h
+        li.append(f'<tr><td>{e(when(d, t))}</td><td>{link(opp)}</td><td>{"вдома" if home else "у гостях"}</td>'
+                  f'<td class="note">{e(h2h_line(tid, opp))}</td><td class="note">{rnd} тур</td></tr>')
+    return (f'<section class="card"><h2 class="h">Наступні матчі</h2><div class="scroll"><table><thead><tr><th>Коли</th><th>Суперник</th><th>Де</th>'
+            f'<th>Історія очних зустрічей (В–Н–П)</th><th>Тур</th></tr></thead><tbody>{"".join(li)}</tbody></table></div>'
+            f'<div class="note" style="margin-top:8px">Розклад — з офіційного календаря УПЛ, час київський. Оновлюється щодня.</div></section>')
+
+
 def team_page(tid, S, index):
     t = T[tid]
     first, last = S['ms'][0]['d'], S['ms'][-1]['d']
@@ -292,6 +340,7 @@ def team_page(tid, S, index):
     fx = facts(S, tid)
     if fx:
         p.append(f'<section><h2 class="h">Помітили в даних</h2><div class="grid">{fx}</div></section>')
+    p.append(fixtures_block(tid))
     ch = season_chart(S)
     if ch:
         p.append(f'<section class="card chart"><h2 class="h">Сила по роках: очки за гру в чемпіонаті</h2>{ch}'
@@ -342,6 +391,13 @@ def home_page(stats, idx):
         S = stats[k]
         n, bs, be = S['unbeaten']
         picks.append(f'<div class="card fact"><div class="tag">{e(T[k]["uk"])}</div><p>{n} {plural(n, "матч", "матчі", "матчів")} чемпіонату поспіль без поразок ({bs[:4] if bs[:4] == be[:4] else bs[:4] + "–" + be[:4]})</p><a href="/team/{k}/" style="font-size:14px;font-weight:600">Сторінка команди →</a></div>')
+    nxt = ''
+    if FIXTURES:
+        rnd = FIXTURES[0][4]
+        games = [m for m in FIXTURES if m[4] == rnd][:8]
+        rows = ''.join(f'<tr><td>{e(when(d, t))}</td><td>{link(h)} — {link(w)}</td><td class="note">{e(h2h_line(h, w))}</td></tr>' for d, t, h, w, _r, _c in games)
+        nxt = (f'<section class="card"><h2 class="h">Найближчий тур УПЛ · {rnd} тур</h2><div class="scroll"><table><thead><tr><th>Коли</th><th>Матч</th>'
+               f'<th>Історія очних зустрічей (В–Н–П господарів)</th></tr></thead><tbody>{rows}</tbody></table></div></section>')
     total = len(DATA['matches'])
     desc = f'Історія українського футболу в цифрах: {num(total)} матчів з 1936 року, {len(stats)} клубів, сезони, суперники, рекорди й серії.'
     p = [head('WhatIfSpot — історія українського футболу в цифрах і графіках', desc, '/')]
@@ -350,6 +406,7 @@ def home_page(stats, idx):
 <section class="card"><h2 class="h">Спитай про футбол що завгодно</h2>
 <form class="ask" onsubmit="return false"><label class="sr" for="q">Питання</label><input id="q" placeholder="Наприклад: хто найнезручніший суперник для Динамо?" disabled><button type="button" disabled>Скоро</button></form>
 <div class="chips"><span>Динамо проти Шахтаря на виїзді</span><span>Найдовші серії без поразок</span><span>Що якби за перемогу давали 2 очки?</span></div></section>
+{nxt}
 <section><h2 class="h">Помітили в даних</h2><div class="grid">{"".join(picks[:3])}</div></section>
 <section class="teams"><h2 class="h">Команди</h2><div class="grid">{cards}</div><p><a href="/teams/">Усі {len(stats)} команд →</a></p></section>''')
     p.append(foot())
