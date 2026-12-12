@@ -4,6 +4,7 @@ Reads data/teams.json, data/matches.json, data/names_uk.json and writes the site
 Run locally:  python3 scripts/build.py
 """
 import html
+import os
 import json
 import shutil
 from collections import defaultdict
@@ -12,7 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
-SITE = 'https://whatifspot.com'      # TODO: the final domain
+# Until the own domain is connected the site lives on *.vercel.app and must stay out of Google:
+# set Vercel env SITE_URL=https://<domain> and SITE_INDEX=1 only after the domain is live.
+SITE = os.environ.get('SITE_URL') or ('https://' + os.environ['VERCEL_PROJECT_PRODUCTION_URL'] if os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') else 'https://whatifsport.vercel.app')
+OPEN = os.environ.get('SITE_INDEX') == '1'
 INDEX_MIN = 200                      # a team page is indexable from this many matches (grow the index slowly)
 
 TEAMS = json.loads((ROOT / 'data/teams.json').read_text())
@@ -153,7 +157,7 @@ def team_stats(tid):
 
 # ---------- page pieces ----------
 def head(title, desc, path, index=True, extra=''):
-    robots = '' if index else '<meta name="robots" content="noindex,follow">'
+    robots = '' if (index and OPEN) else '<meta name="robots" content="noindex,follow">'
     return f'''<!doctype html><html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
@@ -401,7 +405,7 @@ def main():
     (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                       ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod></url>\n' for u in urls) + '</urlset>\n')
     (DIST / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
-    print(f'{len(stats)} team pages ({len(indexed)} indexable), sitemap {len(urls)} URLs')
+    print(f'{len(stats)} team pages ({len(indexed)} indexable), sitemap {len(urls)} URLs, site {SITE}, index {"ON" if OPEN else "OFF (preview)"}')
 
 
 if __name__ == '__main__':
