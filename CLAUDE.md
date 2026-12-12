@@ -64,3 +64,9 @@ We will not rank for «Динамо Київ» or «УПЛ таблиця» soon
 5. Never: thin pages, renamed URLs, invented numbers.
 - Menu (menu() in build.py) has drop-downs like WhatIfStack; «Блог» is shown as «Новини» but URLs stay /blog/…
 - Removed from team pages: «Місце в Прем’єр-лізі по сезонах» chart (owner: unclear). places_chart() is unused.
+
+## Players (Dec 2026)
+- fetch_upl.players_update(): squads of the 16 current clubs from `/ua/clubs/view/<id>?viewType=list` (A and B lists), then each player's page `/ua/people/view/<id>?season=<year-1990>&tournament=<SEASONS[year]>` — the parameters are REQUIRED: without them upl.ua shows the player's latest season with games (last season or the cup). 4 parallel requests; players with games refreshed daily, the rest weekly. → data/players.json {season, v, players{id: {name, num, pos, born, nat, list, loan, club, h, w, apps, sq, min, g, y, r, games[[date, home, away, gh, ga, minutes, goals, yellow, red]]}}}.
+- Pages: /player/<translit-name>-<upl id>/ (permanent), squad block on team pages (#sklad), «Гравці сезону» on the current season page, /players/, players in the header search, top scorer in season leaders. Player pages indexable at ≥10 games.
+- upl.ua also has: player stats for every season since 2015/16 (same URL, other season ids), squads since 1996/97, match reports /ua/report/view/<id> (scorers, lineups), and the Ukrainian Cup (tournament id on the player page) — next sources to use.
+- The bot rebases before pushing and commits fetched data even if the build check fails (a full player refetch takes ~6 min).
