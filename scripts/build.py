@@ -1496,8 +1496,11 @@ def season_page(label):
         main = ('<section class="card"><p>Перший чемпіонат незалежної України (весна 1992) пройшов у двох групах із фінальним матчем: «Таврія» перемогла «Динамо» 1:0. '
                 'Тому загальна таблиця для нього не будується.</p></section>')
     else:
-        main = (f'<section><h2 class="h">Головне в цифрах</h2>{insight_cards(season_insights(label))}</section>'
-                f'<section class="card"><h2 class="h">Турнірна таблиця</h2>{table_html(label, rows, official)}</section>' + season_intro(label))
+        o = lambda n, h: f'<div class="oi" style="order:{n}">{h}</div>' if h else ''
+        left = (o(1, f'<div class="card sm"><div class="k-acc">Турнірна таблиця</div>{table_html(label, rows, official, compact=True)}</div>')
+                + o(6, season_home_away(label)))
+        right = o(2, season_facts_card(label)) + o(3, chart_league_minutes(label)) + o(4, season_results_split(label)) + o(5, season_comebacks(label))
+        main = f'<section class="two ov-grid tbl-left"><div class="col">{left}</div><div class="col">{right}</div></section>' + season_intro(label)
     res = season_results(label)
     matches = (next_round_html() if cur else '') + (f'<section class="card" id="rezultaty"><h2 class="h">Результати</h2>{res}</section>' if res else '')
     pc = path_chart(label) if label != '1992' else ''
@@ -3119,6 +3122,124 @@ def match_page(key, m):
     p = [head(title, desc[:300], u, index=bool(r)), crumbs((f'УПЛ {lab}', f'/league/upl/{slug_season(lab)}/'), (f'{short(h)} — {short(a)}', None)),
          tabbed(hero, tabs), ld(schema), foot()]
     return u, bool(r), '\n'.join(p)
+
+
+# ---------- season analytics (compact, beside the table) ----------
+def season_teams(label):
+    return [r[0] for r in TABLES[label][0]] if label in TABLES else []
+
+
+def season_goal_buckets(label):
+    """{bucket: goals} for every reported match of the season; None when reports don't cover the season."""
+    ms = [m for m in DATA['matches'] if m[5] == 'upl' and season_of(m[0], 'upl')[0] == label]
+    got = [rep_goals(m[0], m[1], m[2]) for m in ms]
+    if not ms or label not in report_seasons():
+        return None, 0
+    out = {}
+    for gs in got:
+        for mn, *_ in gs or []:
+            out[bucket(mn)] = out.get(bucket(mn), 0) + 1
+    return out, sum(1 for g in got if g is not None)
+
+
+def chart_league_minutes(label):
+    B, n = season_goal_buckets(label)
+    if not B:
+        return ''
+    labs = [b[2] for b in BUCKETS]
+    V = [B.get(l, 0) for l in labs]
+    tot = sum(V)
+    W, H, pad, lab_h = 440, 170, 22, 20
+    top = max(V + [1])
+    cw = (W - 20) / len(labs)
+    bw = min(46, cw * .6)
+    out = [f'<line x1="10" x2="{W - 10}" y1="{H - lab_h}" y2="{H - lab_h}" class="axis"/>']
+    hx = 10 + cw * 3
+    out.append(f'<line x1="{hx:.1f}" x2="{hx:.1f}" y1="{pad - 8}" y2="{H - lab_h}" class="half"/><text x="{hx + 5:.1f}" y="{pad}" class="cs">перерва</text>')
+    best = max(range(len(V)), key=lambda i: V[i])
+    for i, l in enumerate(labs):
+        cx = 10 + cw * i + cw / 2
+        h = (H - lab_h - pad - 6) * V[i] / top
+        out.append(f'<rect class="hit" x="{cx - bw / 2:.1f}" y="{H - lab_h - h - 1:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="4" fill="{C_GOOD if i == best else C_MID}"><title>{l} хв: {V[i]} голів</title></rect>'
+                   f'<text x="{cx:.1f}" y="{H - lab_h - h - 6:.1f}" text-anchor="middle" class="cv">{V[i]}</text>'
+                   f'<text x="{cx:.1f}" y="{H - 4}" text-anchor="middle" class="cs">{l}′</text>')
+    h2 = sum(V[3:])
+    svg = f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="Голи ліги за хвилинами">' + ''.join(out) + '</svg>'
+    return (f'<div class="card sm"><div class="k-acc">Коли ліга забиває</div><div class="mini">{svg}</div>'
+            f'<p class="note">{tot} {plural(tot, "гол", "голи", "голів")} у {n} {plural(n, "матчі", "матчах", "матчах")}. Найбільше — на {labs[best]}-й хвилині ({pct(V[best], tot)}); '
+            f'у другому таймі — {pct(h2, tot)} усіх голів.</p></div>')
+
+
+def season_results_split(label):
+    ms = [m for m in DATA['matches'] if m[5] == 'upl' and season_of(m[0], 'upl')[0] == label]
+    if len(ms) < 10:
+        return ''
+    hw = sum(1 for m in ms if m[3] > m[4])
+    dr = sum(1 for m in ms if m[3] == m[4])
+    aw = len(ms) - hw - dr
+    g = sum(m[3] + m[4] for m in ms)
+    o25 = sum(1 for m in ms if m[3] + m[4] >= 3)
+    btts = sum(1 for m in ms if m[3] and m[4])
+    seg = lambda v, col, lab: f'<i class="hit" style="flex:{v};background:{col}" title="{lab}: {v} ({pct(v, len(ms))})"><b>{pct(v, len(ms))}</b></i>' if v else ''
+    return ('<div class="card sm"><div class="k-acc">Як закінчуються матчі</div>'
+            f'<div class="split">{seg(hw, C_GOOD, "перемоги господарів")}{seg(dr, C_MID, "нічиї")}{seg(aw, C_BAD, "перемоги гостей")}</div>'
+            f'<div class="legend"><span><i style="background:{C_GOOD}"></i>господарі {hw}</span><span><i style="background:{C_MID}"></i>нічиї {dr}</span><span><i style="background:{C_BAD}"></i>гості {aw}</span></div>'
+            f'<div class="chips sm">' + ''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in (
+                (dec(g / len(ms), 2), 'гола за матч'), (pct(o25, len(ms)), 'матчів з 3+ голами'), (pct(btts, len(ms)), 'матчів, де забили обидві'))) + '</div></div>')
+
+
+def season_comebacks(label):
+    if label not in report_seasons():
+        return ''
+    rows = []
+    for t in season_teams(label):
+        S = play_style(t, label)
+        if not S:
+            return ''
+        back = sum({'W': 3, 'D': 1, 'L': 0}[r] for r in S['behind'])
+        rows.append((t, back, len(S['behind']), S['pts_lost'], len(S['first'])))
+    if not rows:
+        return ''
+    best = sorted(rows, key=lambda x: -x[1])[:3]
+    worst = sorted(rows, key=lambda x: -x[3])[:3]
+    li = lambda t, v: f'<li>{crest(t, 18)} <a href="/team/{t}/">{e(short(t))}</a><b>{v}</b></li>'
+    return ('<div class="card sm"><div class="k-acc">Характер команд</div><div class="two-mini">'
+            '<div><h4>Відігруються</h4><p class="note">очки після пропущеного першим гола</p><ul class="rank">' + ''.join(li(t, b) for t, b, *_ in best) + '</ul></div>'
+            '<div><h4>Втрачають перевагу</h4><p class="note">очки, втрачені після свого першого гола</p><ul class="rank">' + ''.join(li(t, l_) for t, _b, _n, l_, _f in worst) + '</ul></div>'
+            '</div></div>')
+
+
+def season_home_away(label):
+    teams = season_teams(label)
+    if not teams:
+        return ''
+    ms = [m for m in DATA['matches'] if m[5] == 'upl' and season_of(m[0], 'upl')[0] == label]
+    pts = lambda gf, ga: 3 if gf > ga else 1 if gf == ga else 0
+    home, away = {}, {}
+    for t in teams:
+        hm = [m for m in ms if m[1] == t]
+        am = [m for m in ms if m[2] == t]
+        if hm:
+            home[t] = (sum(pts(m[3], m[4]) for m in hm), len(hm))
+        if am:
+            away[t] = (sum(pts(m[4], m[3]) for m in am), len(am))
+    if not home or not away:
+        return ''
+    li = lambda t, v: f'<li>{crest(t, 18)} <a href="/team/{t}/">{e(short(t))}</a><b>{v[0]}</b><small>за {v[1]}</small></li>'
+    hb = sorted(home.items(), key=lambda kv: (-kv[1][0] / kv[1][1], -kv[1][0]))[:3]
+    ab = sorted(away.items(), key=lambda kv: (-kv[1][0] / kv[1][1], -kv[1][0]))[:3]
+    return ('<div class="card sm"><div class="k-acc">Вдома і на виїзді</div><div class="two-mini">'
+            '<div><h4>Найкращі вдома</h4><ul class="rank">' + ''.join(li(t, v) for t, v in hb) + '</ul></div>'
+            '<div><h4>Найкращі на виїзді</h4><ul class="rank">' + ''.join(li(t, v) for t, v in ab) + '</ul></div></div>'
+            '<p class="note">Очки і кількість матчів.</p></div>')
+
+
+def season_facts_card(label):
+    items = season_insights(label)
+    if not items:
+        return ''
+    rows = ''.join(f'<div class="prow"><b class="{it[2]}">{e(it[0])}</b><div><p>{e(it[1])}</p></div></div>' for it in items[:6])
+    return f'<div class="card sm"><div class="k-acc">Головне в цифрах</div>{rows}</div>'
 
 
 def season_scorers_block(label):
