@@ -537,7 +537,7 @@ def team_page(tid, S, index):
     p.append(fixtures_block(tid))
     ch = places_chart(tid)
     if ch:
-        p.append(f'<section class="card chart"><h2 class="h">Місце в Прем’єр-лізі по сезонах</h2>{ch}'
+        p.append(f'<section class="card chart"><h2 class="h">Місце в Прем’єр-лізі по сезонах</h2><div class="scroll">{ch}</div>'
                  f'<div class="legend"><span><i style="background:#F5C542"></i>чемпіон</span><span><i style="background:#C9D1DB"></i>2-е місце</span>'
                  f'<span><i style="background:#D08A4E"></i>3-є місце</span><span class="note">Чим вище точка — тим краще місце. Наведіть на точку, щоб побачити сезон.</span></div></section>')
     fx = facts(S, tid)
@@ -726,6 +726,7 @@ def round_articles():
         if len(games) < 4:
             continue
         last = games[-1][0]
+        when_played = sorted(g[0] for g in games)[len(games) // 2]   # postponed games must not move the review's date
         first = min(g[0] for g in games)
         prev = date.fromordinal(date.fromisoformat(first).toordinal() - 1).isoformat()
         pos_before = {r[0]: i for i, r in enumerate(table_through(lab, prev), 1)}
@@ -752,7 +753,7 @@ def round_articles():
                 + (f'<ul class="list">{ups}</ul>' if ups else '')
                 + f'<h2 class="h">Верхівка таблиці після туру</h2>{top}'
                 + f'<p><a href="/league/upl/{slug_season(lab)}/">Повна таблиця і всі результати сезону {e(lab)} →</a></p>')
-        out.append({'slug': slug, 'title': title, 'date': last, 'season': lab, 'round': rnd, 'lead': lead, 'body': body, 'kind': 'Огляд туру'})
+        out.append({'slug': slug, 'title': title, 'date': when_played, 'season': lab, 'round': rnd, 'lead': lead, 'body': body, 'kind': 'Огляд туру'})
     return out
 
 

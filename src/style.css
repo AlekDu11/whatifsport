@@ -13,7 +13,7 @@ main{padding-top:14px}
 .crumbs{font-size:13px;color:var(--muted2);padding:6px 0 4px}.crumbs a{color:var(--muted2)}
 section{margin:0 0 24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(178px,1fr))}
 h1.h{font-size:clamp(28px,4.6vw,46px);line-height:1.1}
 h2.h{font-size:19px;margin-bottom:14px}
 .sub{color:var(--muted);font-size:15px;margin-top:8px}
@@ -85,4 +85,5 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
   nav.top .links{gap:12px;font-size:13.5px}
   .clubs{grid-template-columns:repeat(3,minmax(0,1fr))}.club-tile{font-size:12.5px;padding:12px 6px}
   .posts{grid-template-columns:1fr}
+  .chart svg{min-width:640px}
 }
