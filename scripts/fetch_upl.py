@@ -141,7 +141,7 @@ def clubs_update(club_ids):
         for k, lab in CLUB_FIELDS.items():
             m = re.search(lab + r':\s*\n?\s*([^\n]+)', txt)
             if m and m.group(1).strip():
-                info[k] = re.sub(r'"([^"]+)"', r'«\1»', html.unescape(m.group(1)).strip())
+                info[k] = html.unescape(m.group(1)).strip()   # quotes are normalised by build.py
         if 'founded' in info:
             dd, mm, yy = (info['founded'].split('.') + ['', '', ''])[:3]
             info['founded'] = f'{yy}-{mm}-{dd}' if yy else info['founded']

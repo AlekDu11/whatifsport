@@ -529,7 +529,7 @@ def ordinal(n):
 
 def team_story(tid, S):
     """Plain-language description of the club, written from the data (unique text for every club page)."""
-    t, c = T[tid], CLUBS.get(tid, {})
+    t, c = T[tid], {k: quoted(v) if isinstance(v, str) else v for k, v in CLUBS.get(tid, {}).items()}
     nm = t['uk']
     ps = []
     s1 = f'«{nm}» — футбольний клуб з міста {t["city"]}'
@@ -537,7 +537,7 @@ def team_story(tid, S):
         s1 += f', заснований {founded(c)} року'
     s1 += '.'
     if c.get('stadium'):
-        s1 += f' Домашня арена — стадіон {c["stadium"]}.'
+        s1 += f' Домашня арена — {"" if "стадіон" in c["stadium"].lower() else "стадіон "}{c["stadium"]}.'
     if c.get('coach'):
         s1 += f' Головний тренер — {c["coach"]}.'
     ps.append(s1)
@@ -584,6 +584,17 @@ def team_story(tid, S):
     return ps
 
 
+def quoted(v):
+    """upl.ua writes names in straight quotes, sometimes nested: "Стадіон "Полісся"" → Стадіон «Полісся»."""
+    raw = re.sub(r'[«»“”„]', '"', v).strip()
+    parts = raw.split('"')
+    if len(parts) >= 4 and parts[0] == '':          # nested: "A "B"" or "A "B"
+        return (parts[1].strip() + ' «' + parts[2].strip() + '»' + ''.join(parts[3:])).strip()
+    if len(parts) == 3 and parts[0] == parts[2] == '' and 'стадіон' in raw.lower():
+        return parts[1].strip()                       # "Тернопільський міський стадіон …" needs no quotes
+    return re.sub(r'"([^"]+)"', r'«\1»', raw)
+
+
 def founded(c):
     f = c.get('founded', '')
     if re.fullmatch(r'\d{4}-\d{2}-\d{2}', f):
@@ -593,7 +604,7 @@ def founded(c):
 
 
 def info_card(tid, S):
-    t, c = T[tid], CLUBS.get(tid, {})
+    t, c = T[tid], {k: quoted(v) if isinstance(v, str) else v for k, v in CLUBS.get(tid, {}).items()}
     hist = upl_history(tid)
     rows = [('Місто', t['city'])]
     if founded(c):
@@ -623,7 +634,7 @@ def news_block(tid):
 
 
 def faq(tid, S):
-    t, c = T[tid], CLUBS.get(tid, {})
+    t, c = T[tid], {k: quoted(v) if isinstance(v, str) else v for k, v in CLUBS.get(tid, {}).items()}
     nm = t['uk']
     qa = []
     g, sv, b = S['medals']
