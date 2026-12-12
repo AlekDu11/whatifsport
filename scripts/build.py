@@ -3044,7 +3044,7 @@ def match_page(key, m):
         sh = '<br>'.join(f'{scorer_html(g[2])} {e(g[0])}’' + (' (пен.)' if g[3] == 'pen' else ' (авт.)' if g[3] == 'og' else '') for g in gs if g[1] == h)
         sa = '<br>'.join(f'{scorer_html(g[2])} {e(g[0])}’' + (' (пен.)' if g[3] == 'pen' else ' (авт.)' if g[3] == 'og' else '') for g in gs if g[1] == a)
         scorers = f'<div class="mx-gl"><div>{sh}</div><div class="c">⚽</div><div>{sa}</div></div>'
-    meta = f'🇺🇦 <a href="/league/upl/{slug_season(lab)}/">Прем’єр-ліга {e(lab)}</a>' + (f' · {rnd}-й тур' if rnd else '') + f' · {e(when(d, tm))}'
+    meta = f'{cflag(NT, 12)} <a href="/league/upl/{slug_season(lab)}/">Прем’єр-ліга {e(lab)}</a>' + (f' · {rnd}-й тур' if rnd else '') + f' · {e(when(d, tm))}'
     hero = (f'<div class="mx-meta">{meta}</div><div class="mx-sc"><a class="mx-t" href="/team/{h}/">{crest(h, 64)}<b>{e(nh)}</b></a>'
             f'<div class="mx-c">{score}</div><a class="mx-t" href="/team/{a}/">{crest(a, 64)}<b>{e(na)}</b></a></div>{scorers}')
     # --- overview
@@ -3372,8 +3372,12 @@ def cname(x):
     return _IN.get('countries', {}).get(x, [x])[0]
 
 
-def cflag(x):
-    return _IN.get('countries', {}).get(x, [x, '', '🏳️'])[2]
+def cflag(x, h=14):
+    """Flag image (flag-icons, MIT, src/flags/) — emoji flags don't render on Windows."""
+    c = _IN.get('countries', {}).get(x)
+    if not c or not (ROOT / f'src/flags/{c[2]}.svg').exists():
+        return f'<span class="flag nf" style="height:{h}px;width:{round(h * 4 / 3)}px"></span>'
+    return f'<img class="flag" src="/flags/{c[2]}.svg" width="{round(h * 4 / 3)}" height="{h}" alt="" loading="lazy">'
 
 
 def cslug(x):
@@ -3478,7 +3482,7 @@ def nt_team_page():
     GF = sum(nt_side(m)[0] for m in ms)
     GA = sum(nt_side(m)[1] for m in ms)
     first = ms[0][0]
-    hero = (f'<div class="ch-top"><div class="nt-flag">🇺🇦</div><div class="ch-t"><h1 class="h">Збірна України з футболу</h1>'
+    hero = (f'<div class="ch-top"><div class="nt-flag">{cflag(NT, 60)}</div><div class="ch-t"><h1 class="h">Збірна України з футболу</h1>'
             f'<div class="sub">{n} {plural(n, "матч", "матчі", "матчів")} з {first[:4]} року · {W}–{D}–{L} · м’ячі {GF}:{GA}</div></div></div>')
     last = ms[-10:]
     bywin = max(ms, key=lambda m: (nt_side(m)[0] - nt_side(m)[1], nt_side(m)[0]))
@@ -3532,8 +3536,8 @@ def nt_h2h_page(o, v):
     ms = v[6]
     n, W, D, L, GF, GA = v[0], v[1], v[2], v[3], v[4], v[5]
     on = cname(o)
-    hero = (f'<div class="ch-top nt-h2h"><div class="nt-flag">🇺🇦</div><div class="ch-t"><h1 class="h">Україна — {e(on)}: історія матчів</h1>'
-            f'<div class="sub">{n} {plural(n, "матч", "матчі", "матчів")} · {W}–{D}–{L} · м’ячі {GF}:{GA}</div></div><div class="nt-flag">{cflag(o)}</div></div>')
+    hero = (f'<div class="ch-top nt-h2h"><div class="nt-flag">{cflag(NT, 48)}</div><div class="ch-t"><h1 class="h">Україна — {e(on)}: історія матчів</h1>'
+            f'<div class="sub">{n} {plural(n, "матч", "матчі", "матчів")} · {W}–{D}–{L} · м’ячі {GF}:{GA}</div></div><div class="nt-flag">{cflag(o, 48)}</div></div>')
     first, last = ms[0], ms[-1]
     wins = [m for m in ms if nt_res(m) == 'W']
     loss = [m for m in ms if nt_res(m) == 'L']
@@ -3570,15 +3574,19 @@ def nt_index_page():
     ms = INTL
     opp = nt_opponents()
     last = ms[-5:]
-    tiles = ''.join(f'<a href="{nt_h2h_url(k)}">{cflag(k)} {e(cname(k))}<small>{v[0]} {plural(v[0], "матч", "матчі", "матчів")} · {v[1]}–{v[2]}–{v[3]}</small></a>'
-                    for k, v in sorted(opp.items(), key=lambda kv: -kv[1][0]))
+    def tile(k, v):
+        n_ = v[0]
+        bar = ''.join(f'<i class="{c}" style="flex:{x}"></i>' for c, x in (('w', v[1]), ('d', v[2]), ('l', v[3])) if x)
+        return (f'<a class="nt-tile" href="{nt_h2h_url(k)}">{cflag(k, 30)}<span class="nt-tn"><b>{e(cname(k))}</b>'
+                f'<small>{n_} {plural(n_, "матч", "матчі", "матчів")} · {v[1]}–{v[2]}–{v[3]}</small><span class="nt-bar">{bar}</span></span></a>')
+    tiles = ''.join(tile(k, v) for k, v in sorted(opp.items(), key=lambda kv: -kv[1][0]))
     p = [head('Збірні з футболу: збірна України, суперники, історія матчів | WhatIfSpot',
               'Збірна України з футболу: усі матчі з 1992 року, історія зустрічей з кожною збірною, Євро і чемпіонати світу, бомбардири.', '/zbirni/'),
          crumbs(('Збірні', None)),
          '<section class="hero-league"><h1 class="h">Збірні</h1><div class="sub">Почали зі збірної України — далі додамо інші збірні за тим самим шаблоном.</div></section>',
-         f'<section class="card nt-card"><a class="nt-main" href="/zbirni/ukraina/"><span class="nt-flag">🇺🇦</span><span><b>Збірна України</b>'
+         f'<section class="card nt-card"><a class="nt-main" href="/zbirni/ukraina/"><span class="nt-flag">{cflag(NT, 54)}</span><span><b>Збірна України</b>'
          f'<small>{len(ms)} матчів з {ms[0][0][:4]} року · останні: </small></span></a>{nt_form_html(last)}<a href="/zbirni/ukraina/">Усе про збірну →</a></section>',
-         f'<section class="card"><h2 class="h">Історія зустрічей України з іншими збірними</h2><div class="pairs" data-page="30">{tiles}</div></section>', foot()]
+         f'<section class="card"><h2 class="h">Історія зустрічей України з іншими збірними</h2><p class="note">Смужка — перемоги України, нічиї й поразки.</p><div class="nt-grid" data-page="24">{tiles}</div></section>', foot()]
     return '\n'.join(p)
 
 
@@ -3871,7 +3879,7 @@ def matches_block():
         last = played[-1][0]
         recent = [m for m in played if m[0] >= shift(last, -6)][::-1][:10]
     nxt = FIXTURES[:10]
-    lg = f'<a class="lg-h" href="/league/upl/{slug_season(CUR)}/">🇺🇦 <b>Україна</b> · Прем’єр-ліга <span>Таблиця →</span></a>'   # AiScore-style tournament header
+    lg = f'<a class="lg-h" href="/league/upl/{slug_season(CUR)}/">{cflag(NT, 12)} <b>Україна</b> · Прем’єр-ліга <span>Таблиця →</span></a>'   # AiScore-style tournament header
     a_ = match_rows([(m[0], '', m[1], m[2], m[3], m[4]) for m in recent])
     b_ = match_rows([(d, tm, h, a, None, None) for d, tm, h, a, _r, _c in nxt])
     a_, b_ = (lg + a_) if a_ else a_, (lg + b_) if b_ else b_
@@ -3985,6 +3993,8 @@ def main():
     shutil.copy(ROOT / 'src/favicon.svg', DIST / 'favicon.svg')
     if (ROOT / 'src/logos').exists():
         shutil.copytree(ROOT / 'src/logos', DIST / 'logos')
+    if (ROOT / 'src/flags').exists():
+        shutil.copytree(ROOT / 'src/flags', DIST / 'flags')
     H2H_PAIRS.update(h2h_pairs())
     MATCHES_ = match_list()
     MATCH_SET.update(MATCHES_)
