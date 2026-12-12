@@ -995,11 +995,11 @@ def team_page(tid, S, index):
                 plc = f'{pl[0]} <span class="note">зараз</span>'
             tr.append(f'<tr><td><a href="/league/upl/{slug_season(k)}/">{e(k)}</a></td><td class="n b">{plc}</td><td class="n">{v["n"]}</td>'
                       f'<td class="n">{v["W"]}–{v["D"]}–{v["L"]}</td><td class="n hide-s">{v["gf"]}:{v["ga"]}</td></tr>')
-        p.append(f'<section class="card"><h2 class="h">Сезони в Прем’єр-лізі</h2><div class="scroll"><table class="tbl"><thead><tr><th>Сезон</th><th class="n">Місце</th><th class="n">Матчі</th><th class="n">В–Н–П</th><th class="n hide-s">М’ячі</th></tr></thead><tbody>{"".join(tr)}</tbody></table></div></section>')
+        p.append(f'<section class="card"><h2 class="h">Сезони в Прем’єр-лізі</h2><div class="scroll"><table class="tbl" data-page="15"><thead><tr><th>Сезон</th><th class="n">Місце</th><th class="n">Матчі</th><th class="n">В–Н–П</th><th class="n hide-s">М’ячі</th></tr></thead><tbody>{"".join(tr)}</tbody></table></div></section>')
     if su:
         tr = ''.join(f'<tr><td>{e(k)}</td><td class="n">{v["n"]}</td><td class="n">{v["W"]}–{v["D"]}–{v["L"]}</td><td class="n">{v["gf"]}:{v["ga"]}</td></tr>' for k, v in reversed(su))
         p.append(f'<section class="card"><details><summary class="h2s">Чемпіонат СРСР — {len(su)} {plural(len(su), "сезон", "сезони", "сезонів")}</summary>'
-                 f'<div class="scroll"><table class="tbl"><thead><tr><th>Сезон</th><th class="n">Матчі</th><th class="n">В–Н–П</th><th class="n">М’ячі</th></tr></thead><tbody>{tr}</tbody></table></div></details></section>')
+                 f'<div class="scroll"><table class="tbl" data-page="15"><thead><tr><th>Сезон</th><th class="n">Матчі</th><th class="n">В–Н–П</th><th class="n">М’ячі</th></tr></thead><tbody>{tr}</tbody></table></div></details></section>')
     mine = [x for x in ARTICLES if tid in x.get('clubs', [])][:6]
     if mine:
         p.append('<section class="card"><h2 class="h">Матеріали про клуб</h2><div class="posts mini">' + ''.join(
@@ -1883,7 +1883,7 @@ def h2h_page(pair, ms):
     pg.append(f'<section><h2 class="h">Удома і в гостях</h2>{venue}</section>')
     pg.append(f'<section class="two"><div class="card"><h2 class="h">По турнірах</h2><div class="scroll"><table class="tbl"><thead><tr><th>Турнір</th><th class="n">Матчі</th><th class="n">В–Н–П «{e(na)}»</th></tr></thead><tbody>{crow}</tbody></table></div></div>'
               f'<div class="card"><h2 class="h">По десятиліттях</h2><div class="scroll"><table class="tbl"><thead><tr><th>Роки</th><th class="n">Матчі</th><th class="n">{e(na)}</th><th class="n">Нічиї</th><th class="n">{e(nb)}</th></tr></thead><tbody>{drow}</tbody></table></div></div></section>')
-    pg.append(f'<section class="card"><h2 class="h">Усі матчі {e(na)} — {e(nb)}</h2><div class="scroll"><table class="tbl res"><tbody>{alls}</tbody></table></div></section>')
+    pg.append(f'<section class="card"><h2 class="h">Усі матчі {e(na)} — {e(nb)}</h2><div class="scroll"><table class="tbl res" data-page="20"><tbody>{alls}</tbody></table></div></section>')
     pg.append(f'<section class="card"><h2 class="h">Питання й відповіді</h2>{faq_html}</section>')
     others = sorted((kk for kk in H2H_PAIRS if (a in kk or b in kk) and kk != k), key=lambda kk: -len(H2H_PAIRS[kk]))[:8]
     if others:
@@ -1903,7 +1903,7 @@ def h2h_index():
          crumbs(('Протистояння', None)),
          f'<section class="hero-league"><h1 class="h">Протистояння</h1><div class="sub">Історія зустрічей {len(H2H_PAIRS)} пар українських клубів — від Динамо і Шахтаря до забутих дербі 90-х.</div></section>',
          f'<section class="card"><h2 class="h">Клуби УПЛ {e(CUR)} між собою</h2><div class="pairs">{"".join(item(k) for k in cur)}</div></section>',
-         f'<section class="card"><h2 class="h">Історичні протистояння</h2><div class="pairs">{"".join(item(k) for k in rest)}</div></section>', foot()]
+         f'<section class="card"><h2 class="h">Історичні протистояння</h2><div class="pairs" data-page="30">{"".join(item(k) for k in rest)}</div></section>', foot()]
     return '\n'.join(p)
 
 
@@ -1948,7 +1948,7 @@ def blog_page(section=None):
         top = ''
         cards = ''.join(post_card(a, i == 0) for i, a in enumerate(items))
         hero = f'<section class="hero-league"><h1 class="h">{e(title)}</h1><div class="sub">{e(desc)}</div>{blog_tabs(key)}</section>'
-        p = [head_, crumbs(('Новини', '/blog/'), (title, None)), hero, f'<section class="posts">{cards}</section>', foot()]
+        p = [head_, crumbs(('Новини', '/blog/'), (title, None)), hero, f'<section class="posts" data-page="12">{cards}</section>', foot()]
         return '\n'.join(p)
     blocks = ''
     for key, title, desc, _k, _m in SECTIONS:
@@ -2005,7 +2005,7 @@ def teams_page(stats):
          crumbs(('Команди', None))]
     p.append(f'''<section class="hero-league"><h1 class="h">Команди</h1><div class="sub">{len(CURRENT)} клубів грають в УПЛ {e(CUR)} — у порядку місць у таблиці.</div></section>
 <section><div class="clubs big">{cur}</div></section>
-<section class="card" id="arhiv"><details><summary class="h2s">Архів: ще {len(rest)} клубів, що грали раніше</summary><div class="scroll"><table class="tbl"><thead><tr><th>Команда</th><th class="hide-s">Місто</th><th class="n">Матчі</th><th class="n">Роки</th></tr></thead><tbody>{rows}</tbody></table></div></details></section>''')
+<section class="card" id="arhiv"><details><summary class="h2s">Архів: ще {len(rest)} клубів, що грали раніше</summary><div class="scroll"><table class="tbl" data-page="20"><thead><tr><th>Команда</th><th class="hide-s">Місто</th><th class="n">Матчі</th><th class="n">Роки</th></tr></thead><tbody>{rows}</tbody></table></div></details></section>''')
     p.append(foot())
     return '\n'.join(p)
 

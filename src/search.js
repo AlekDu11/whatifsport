@@ -61,3 +61,39 @@
     clearTimeout(timer); timer = setTimeout(function () { tip.hidden = true; }, 3500);
   });
 })();
+
+// Pagination for long lists: any element with data-page="N" shows N items at a time with ← 1 2 3 → under it.
+// Works for tables (rows of tbody) and card grids (children). All items stay in the HTML, so search engines see everything.
+(function () {
+  document.querySelectorAll('[data-page]').forEach(function (box) {
+    var per = +box.dataset.page || 20;
+    var host = box.tagName === 'TABLE' ? box.tBodies[0] : box;
+    var items = Array.prototype.slice.call(host.children);
+    if (items.length <= per) return;
+    var pages = Math.ceil(items.length / per), cur = 0;
+    var nav = document.createElement('nav');
+    nav.className = 'pager';
+    nav.setAttribute('aria-label', 'Сторінки');
+    var anchor = box.closest('.scroll') || box;
+    anchor.parentNode.insertBefore(nav, anchor.nextSibling);
+    function btn(label, page, cls, dis) {
+      return '<button type="button" data-p="' + page + '" class="' + (cls || '') + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>';
+    }
+    function nums() {
+      var out = [], s = Math.max(0, Math.min(cur - 2, pages - 5)), e = Math.min(pages, s + 5);
+      if (s > 0) out.push(btn('1', 0), s > 1 ? '<span>…</span>' : '');
+      for (var i = s; i < e; i++) out.push(btn(String(i + 1), i, i === cur ? 'on' : ''));
+      if (e < pages) out.push(e < pages - 1 ? '<span>…</span>' : '', btn(String(pages), pages - 1));
+      return out.join('');
+    }
+    function show(p, scroll) {
+      cur = Math.max(0, Math.min(pages - 1, p));
+      items.forEach(function (el, i) { el.style.display = (i >= cur * per && i < (cur + 1) * per) ? '' : 'none'; });
+      nav.innerHTML = btn('←', cur - 1, 'arr', cur === 0) + nums() + btn('→', cur + 1, 'arr', cur === pages - 1) +
+        '<small>' + (cur * per + 1) + '–' + Math.min(items.length, (cur + 1) * per) + ' з ' + items.length + '</small>';
+      if (scroll) { var top = anchor.getBoundingClientRect().top + window.scrollY - 90; if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' }); }
+    }
+    nav.addEventListener('click', function (ev) { var b = ev.target.closest('button[data-p]'); if (b && !b.disabled) show(+b.dataset.p, true); });
+    show(0, false);
+  });
+})();
