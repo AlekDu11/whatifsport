@@ -209,3 +209,7 @@ nav.top{flex-wrap:nowrap}.logo{flex:0 0 auto}
 .pager button:disabled{opacity:.35;cursor:default}
 .pager .arr{font-size:17px}.pager span{color:var(--muted2);padding:0 2px}
 .pager small{flex-basis:100%;text-align:center;color:var(--muted);font-size:12.5px}
+/* featured card spans the whole row; cards keep their own height */
+.posts{align-items:start}
+.posts .post-card.big{grid-column:1/-1}
+.post-card.big img{height:100%;max-height:340px}
