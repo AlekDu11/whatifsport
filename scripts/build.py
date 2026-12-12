@@ -1209,7 +1209,7 @@ def next_card(tid):
     pv = next((x for x in ARTICLES if x['slug'] == f'prevyu-{h}-{a}-{d}'), None)
     u = h2h_url(h, a)
     more = f'<a href="/blog/{pv["slug"]}/">Прев’ю матчу →</a>' if pv else (f'<a href="{u}">Історія зустрічей →</a>' if u else '')
-    return (f'<div class="card now"><div class="k-acc">Наступний матч</div><div class="nm">{crest(h, 30)} {e(name(h))} — {e(name(a))} {crest(a, 30)}</div>'
+    return (f'<div class="card now"><div class="k-acc">Наступний матч</div><div class="nm2"><div>{crest(h, 26)}<b>{e(name(h))}</b></div><div>{crest(a, 26)}<b>{e(name(a))}</b></div></div>'
             f'<div class="note">{e(when(d, tm))} · {"вдома" if h == tid else "у гостях"} · {rnd}-й тур</div>'
             + (f'<p>{e(ins)}</p>' if ins else '')
             + (('<h3 class="h3 mt8">На що звернути увагу</h3><ul class="sw">' + ''.join(f'<li>{e(x)}</li>' for x in mu) + '</ul>') if (mu := matchup_lines(tid, a if h == tid else h, h == tid)) else '')
@@ -1287,24 +1287,14 @@ def team_page(tid, S, index):
              f'<div class="sub">{e(sub)}</div>{note}</div>{star}</div>{tabnav}</section>')
     # --- Огляд
     ov = []
+    S_ = play_style(tid) if current else None
     if current:
-        ov.append(f'<section class="two">{next_card(tid)}{form_card(tid)}</section>')
-    ts_ = table_state(tid) if current else ''
-    if ts_:
-        ov.append(f'<section><h2 class="h">Де команда зараз</h2>{ts_}</section>')
-        ov.append(strengths_block(tid))
+        o = lambda n, h: f'<div class="oi" style="order:{n}">{h}</div>' if h else ''   # order = phone order (one column)
+        left = o(1, next_card(tid)) + o(5, style_card(tid, S_) if S_ else '')
+        right = o(2, form_card(tid)) + o(3, state_card(tid)) + o(4, strengths_card(tid)) + o(6, patterns_card(tid))
+        ov.append(f'<section class="two ov-grid"><div class="col">{left}</div><div class="col">{right}</div></section>')
     else:
         ov.append(f'<section><h2 class="h">Головне в цифрах</h2>{insight_cards(club_insights(tid, S))}</section>')
-    S_ = play_style(tid) if tid in CURRENT else None
-    if S_:
-        _sc, lead_ = style_cards(tid)
-        ov.append(f'<section><h2 class="h">Як «{e(name(tid).split(" / ")[0])}» виграє</h2>' + (f'<p class="story-p">{e(lead_)}</p>' if lead_ else '')
-                  + f'<div class="two">{chart_first_goal(tid, S_)}{chart_goal_times(tid, S_)}</div>'
-                  f'<p class="note mt8">За протоколами {S_["n"]} {plural(S_["n"], "матчу", "матчів", "матчів")} УПЛ цього сезону. Наведіть або натисніть на стовпчик, щоб побачити число.</p></section>')
-    pc = pattern_cards(tid) if tid in CURRENT else []
-    if pc:
-        ov.append(f'<section><h2 class="h">Що повторюється найчастіше</h2>{insight_cards(pc)}'
-                  '<p class="note">Кожна точка — один матч, найсвіжіший праворуч; зелена — сценарій справдився. Це підсумок минулих ігор, а не прогноз.</p></section>')
     ov.append(ask_box(tid))
     ov.append(f'<section class="two">{history_card(tid, S)}{rival_card(tid, S)}</section>')
     mine = [x for x in ARTICLES if tid in x.get('clubs', [])]
@@ -2649,7 +2639,7 @@ def report_seasons():
 C_GOOD, C_BAD, C_MID = '#C6F432', '#FF8A5C', '#5B6573'
 
 
-def chart_first_goal(t, S):
+def chart_first_goal(t, S, bare=False):
     """Two (three) stacked bars: matches where the club scored first / conceded first / 0:0, split into W–D–L."""
     nm = name(t).split(' / ')[0]
     rows = [('Забив першим', S['first']), ('Пропустив першим', S['behind'])]
@@ -2678,11 +2668,13 @@ def chart_first_goal(t, S):
            + ''.join(out) + '</svg>')
     f, b = S['first'], S['behind']
     cap = (f'Коли «{nm}» забиває першим: {wdl_s(f)}. Коли першим забиває суперник: {wdl_s(b)}.' if f and b else '')
+    if bare:
+        return f'<div class="mini"><h4>Хто забив першим — і чим закінчилось</h4>{svg}<div class="legend">{leg}</div></div>'
     return (f'<div class="card"><h3 class="h3">Хто забив першим — і чим закінчилось</h3>{svg}<div class="legend">{leg}</div>'
             + (f'<p class="note">{e(cap)} Числа — кількість матчів.</p>' if cap else '') + '</div>')
 
 
-def chart_goal_times(t, S):
+def chart_goal_times(t, S, bare=False):
     """Mirrored columns per 15 minutes: goals scored above the line, conceded below; dashed line = half-time."""
     nm = name(t).split(' / ')[0]
     labs = [b[2] for b in BUCKETS]
@@ -2720,6 +2712,8 @@ def chart_goal_times(t, S):
     if lf + la >= 4:
         cap += ' ' + ('Після 75-ї хвилини команда сильніша за суперників' if lf >= la + 2 else 'Останні 15 хвилин — слабке місце' if la >= lf + 2 else 'Кінцівки рівні') + f' ({lf}:{la}).'
     svg = f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="Голи «{e(nm)}» за хвилинами матчу">' + ''.join(out) + '</svg>'
+    if bare:
+        return f'<div class="mini"><h4>Коли забиває й пропускає (хвилини)</h4>{svg}<div class="legend">{leg}</div><p class="note">{e(cap)}</p></div>'
     return f'<div class="card"><h3 class="h3">Коли забиває й пропускає</h3>{svg}<div class="legend">{leg}</div><p class="note">{e(cap)}</p></div>'
 
 
@@ -2892,7 +2886,7 @@ def table_state(t):
     games = (len(rows) - 1) * 2
     pace = round(Pts / P * games) if P else 0
     chips = [(f'{i + 1}-е', 'місце в таблиці'), (str(Pts), f'{plural(Pts, "очко", "очки", "очок")} за {P} {plural(P, "матч", "матчі", "матчів")}'),
-             (f'≈{pace}', f'{plural(pace, "очко", "очки", "очок")} за сезон, якщо темп збережеться ({games} турів)')]
+             (f'≈{pace}', f'{plural(pace, "очко", "очки", "очок")} у фіналі сезону при такому темпі')]
     if i > 0:
         d = rows[i - 1][7] - Pts
         chips.append((str(d) if d else '=', f'{plural(d, "очко", "очки", "очок")} до {i}-го місця' if d else f'стільки ж очок, як у {i}-го місця'))
@@ -2900,6 +2894,37 @@ def table_state(t):
         d = Pts - rows[i + 1][7]
         chips.append((f'+{d}' if d else '=', f'відрив від {i + 2}-го місця' if d else f'стільки ж очок, як у {i + 2}-го місця'))
     return '<div class="chips">' + ''.join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in chips) + '</div>'
+
+
+def strengths_card(t):
+    g, b = strengths(t)
+    if not g and not b:
+        return ''
+    li = lambda xs, cls: ''.join(f'<li class="{cls}">{e(x)}</li>' for x in xs)
+    return ('<div class="card sm"><div class="k-acc">Сильні сторони і слабкі місця</div><ul class="sw">' + li(g, 'plus') + li(b, 'minus')
+            + '</ul><p class="note">Порівняння з усіма клубами УПЛ цього сезону.</p></div>')
+
+
+def patterns_card(t):
+    pc = pattern_cards(t)
+    if not pc:
+        return ''
+    rows = ''.join(f'<div class="prow"><b class="{it[2]}">{e(it[0])}</b><div><p>{e(it[1])}</p>{it[3]}</div></div>' for it in pc)
+    return ('<div class="card sm"><div class="k-acc">Що повторюється найчастіше</div>' + rows
+            + '<p class="note">Точка — один матч, найсвіжіший праворуч; зелена — сценарій справдився. Підсумок минулих ігор, не прогноз.</p></div>')
+
+
+def style_card(t, S):
+    _sc, lead = style_cards(t)
+    nm = name(t).split(' / ')[0]
+    return (f'<div class="card sm"><div class="k-acc">Як «{e(nm)}» виграє</div>' + (f'<p class="lead-s">{e(lead)}</p>' if lead else '')
+            + chart_first_goal(t, S, True) + chart_goal_times(t, S, True)
+            + f'<p class="note">За протоколами {S["n"]} {plural(S["n"], "матчу", "матчів", "матчів")} УПЛ цього сезону. Натисніть на стовпчик, щоб побачити число.</p></div>')
+
+
+def state_card(t):
+    ts = table_state(t)
+    return f'<div class="card sm"><div class="k-acc">Де команда зараз</div>{ts.replace("class=\"chips\"", "class=\"chips sm\"")}</div>' if ts else ''
 
 
 def season_scorers_block(label):
