@@ -1064,6 +1064,126 @@ def insight_cards(items):
     return '<div class="ins-grid">' + ''.join(f'<div class="ins {tone}"><div class="ins-n">{e(big)}</div><p>{e(txt)}</p></div>' for big, txt, tone in items) + '</div>'
 
 
+# ---------- «Що повторюється найчастіше»: how often simple match scenarios came true ----------
+# Each scenario is a predicate on (goals for, goals against) from the club's side.
+# Groups keep the picks varied: one result line, one goals line, one scoring line.
+SCEN = [
+    ('res', 'win', lambda f, a: f > a, 'перемога {c}'),
+    ('res', 'nolose', lambda f, a: f >= a, '{c} без поразки'),
+    ('res', 'nowin', lambda f, a: f <= a, '{c} без перемоги'),
+    ('res', 'lose', lambda f, a: f < a, 'поразка {c}'),
+    ('tot', 'o25', lambda f, a: f + a >= 3, '3 голи або більше на двох'),
+    ('tot', 'u25', lambda f, a: f + a <= 2, 'не більше 2 голів на двох'),
+    ('tot', 'o15', lambda f, a: f + a >= 2, 'щонайменше 2 голи на двох'),
+    ('btts', 'yes', lambda f, a: f > 0 and a > 0, 'забивали обидві команди'),
+    ('btts', 'no', lambda f, a: f == 0 or a == 0, 'хоча б одна з команд не забила'),
+    ('sc', 'scores', lambda f, a: f > 0, '{c} забиває хоча б раз'),
+    ('sc', 'blank', lambda f, a: f == 0, '{c} без забитих голів'),
+    ('sc', 'cs', lambda f, a: a == 0, '{c} без пропущених голів'),
+    ('sc', 'conc', lambda f, a: a > 0, '{c} пропускає хоча б раз'),
+]
+
+
+def _upl_before(t, upto, where=None):
+    ms = [m for m in DATA['matches'] if m[5] == 'upl' and t in m[1:3] and m[0] <= upto]
+    if where == 'home':
+        ms = [m for m in ms if m[1] == t]
+    elif where == 'away':
+        ms = [m for m in ms if m[2] == t]
+    return ms
+
+
+_BASE = {}
+
+
+def scen_base(key, upto):
+    """League-wide rate of a scenario in the last two seasons — what is 'normal'."""
+    lab = season_of(min(upto, TODAY), 'upl')[0]
+    ck = (key, lab)
+    if ck not in _BASE:
+        y = int(lab[:4])
+        labs = {lab, f'{y - 1}/{str(y)[2:]}'}
+        ms = [m for m in DATA['matches'] if m[5] == 'upl' and season_of(m[0], 'upl')[0] in labs and m[0] <= upto]
+        g, k, fn, _ = next(s for s in SCEN if (s[0], s[1]) == key)
+        # both sides of every match count, so the base is symmetric for team-side scenarios
+        hits = sum(fn(m[3], m[4]) for m in ms) + sum(fn(m[4], m[3]) for m in ms)
+        _BASE[ck] = hits / (2 * len(ms)) if ms else .5
+    return _BASE[ck]
+
+
+def patterns(t, upto='9999', n=10, where=None, top=3):
+    """The scenarios that came true most often in the club's last n UPL matches (optionally home/away only).
+    Returns [(hits, n, text, key)], strongest first: a high hit rate that is also well above the league norm."""
+    ms = _upl_before(t, upto, where)[-n:]
+    if len(ms) < 6:
+        return []
+    out = []
+    for g, k, fn, txt in SCEN:
+        hits = sum(1 for m in ms if fn(*gfga(m, t)))
+        r = hits / len(ms)
+        if r < .7:
+            continue
+        lift = r - scen_base((g, k), upto)
+        if lift < .12:
+            continue
+        out.append((r + lift, g, hits, len(ms), txt.replace('{c}', f'«{name(t).split(" / ")[0]}»'), (g, k)))
+    out.sort(reverse=True)
+    picked, used = [], set()
+    for sc, g, hits, nn, txt, key in out:
+        if g in used:
+            continue
+        used.add(g)
+        picked.append((hits, nn, txt, key))
+        if len(picked) == top:
+            break
+    return picked
+
+
+def _where_txt(where, n):
+    w = {'home': 'домашніх ', 'away': 'виїзних '}.get(where, '')
+    return f'останніх {w}матчів у Прем’єр-лізі'
+
+
+def pattern_cards(t):
+    """Club overview: up to 4 cards — the last 10 matches overall, then home and away."""
+    items, keys = [], set()
+    for where, n in ((None, 10), ('home', 8), ('away', 8)):
+        for hits, nn, txt, key in patterns(t, n=n, where=where, top=2):
+            if key[0] in keys and not (where and hits == nn and key not in keys):
+                continue
+            keys |= {key[0], key}
+            items.append((f'{hits} з {nn}', f'{_where_txt(where, nn)}: {txt}.', 'good' if hits == nn else 'neutral'))
+    return items[:4]
+
+
+def fixture_pattern(h, a, upto='9999'):
+    """The scenario that most often came true for both sides: the hosts at home and the guests away.
+    Only match-level scenarios (goals in the match, both teams scoring) — they read the same from either side."""
+    best = None
+    hm, am = _upl_before(h, upto, 'home')[-8:], _upl_before(a, upto, 'away')[-8:]
+    if len(hm) < 5 or len(am) < 5:
+        return None
+    for g, k, fn, txt in SCEN:
+        if g not in ('tot', 'btts'):
+            continue
+        x = sum(1 for m in hm if fn(m[3], m[4]))
+        y = sum(1 for m in am if fn(m[3], m[4]))
+        r = (x + y) / (len(hm) + len(am))
+        if r < .7 or min(x / len(hm), y / len(am)) < .6:
+            continue
+        sc = r - scen_base((g, k), upto)
+        if sc < .1:
+            continue
+        if not best or sc > best[0]:
+            best = (sc, x, len(hm), y, len(am), txt)
+    if not best:
+        return None
+    _, x, n1, y, n2, txt = best
+    sh = lambda t: name(t).split(' / ')[0]
+    return (f'Найчастіший сценарій: {txt}. Так було в {x} з {n1} останніх домашніх матчів «{sh(h)}» '
+            f'і в {y} з {n2} останніх виїзних матчів «{sh(a)}».')
+
+
 def form_card(tid):
     fm = form_of(tid, CUR)
     if not fm:
@@ -1089,6 +1209,7 @@ def next_card(tid):
     return (f'<div class="card now"><div class="k-acc">Наступний матч</div><div class="nm">{crest(h, 30)} {e(name(h))} — {e(name(a))} {crest(a, 30)}</div>'
             f'<div class="note">{e(when(d, tm))} · {"вдома" if h == tid else "у гостях"} · {rnd}-й тур</div>'
             + (f'<p>{e(ins)}</p>' if ins else '')
+            + (f'<p class="note">{e(fp)}</p>' if (fp := fixture_pattern(h, a)) else '')
             + (f'<p class="note">Ще {len(pp)} {plural(len(pp), "перенесений матч", "перенесені матчі", "перенесених матчів")} без нової дати.</p>' if pp else '')
             + (f'<p>{more}</p>' if more else '') + '</div>')
 
@@ -1165,6 +1286,10 @@ def team_page(tid, S, index):
     if current:
         ov.append(f'<section class="two">{next_card(tid)}{form_card(tid)}</section>')
     ov.append(f'<section><h2 class="h">Головне в цифрах</h2>{insight_cards(club_insights(tid, S))}</section>')
+    pc = pattern_cards(tid) if tid in CURRENT else []
+    if pc:
+        ov.append(f'<section><h2 class="h">Що повторюється найчастіше</h2>{insight_cards(pc)}'
+                  '<p class="note">Як часто прості сценарії справджувалися в останніх матчах. Це підсумок минулих ігор, а не прогноз.</p></section>')
     ov.append(ask_box(tid))
     ov.append(f'<section class="two">{history_card(tid, S)}{rival_card(tid, S)}</section>')
     mine = [x for x in ARTICLES if tid in x.get('clubs', [])]
@@ -1630,6 +1755,10 @@ def preview_articles():
             p4 = (f'Наша модель за голами сезону дає {pw * 100:.0f}% на перемогу господарів, {pd * 100:.0f}% на нічию і {pa * 100:.0f}% на перемогу гостей; '
                   f'очікувані голи — {dec(lh, 1)}:{dec(la, 1)}.' + (f' Цифри на боці «{fav}».' if fav else ' Цифри не бачать явного фаворита.')
                   + ' Це статистика, а не порада для ставок.')
+        fp = fixture_pattern(h, a, cut)
+        if fp:
+            dis = ' Це статистика, а не порада для ставок.'
+            p4 = p4.replace(dis, f' {fp}{dis}') if p4 else fp + ' Це статистика минулих матчів, а не прогноз.'
         lead = p1
         rows_ = ''.join(res_row(m) for m in reversed(meet[-6:]))
         fm = (f'<div class="pv-form"><div>{link(h, True)} {form_html(fh)}</div><div>{link(a, True)} {form_html(fa)}</div></div>')
