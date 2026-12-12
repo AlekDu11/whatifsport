@@ -2050,7 +2050,7 @@ def season_players_block():
     if goals:
         k, v = goals[0]
         lead = (f'<p class="story-p">Найкращий бомбардир сезону — {p_link(k)} («{e(name(v["club"]))}»): {v["g"]} {plural(v["g"], "гол", "голи", "голів")} за {v["apps"]} '
-                f'{plural(v["apps"], "матч", "матчі", "матчів")}, у середньому гол кожні {round(v["min"] / v["g"])} хвилин.</p>')
+                f'{plural(v["apps"], "матч", "матчі", "матчів")}, у середньому один гол за {round(v["min"] / v["g"])} хв гри.</p>')
     return (f'<section class="card" id="hravtsi"><h2 class="h">Гравці сезону</h2>{lead}<div class="three">'
             f'<div><h3 class="h3">Бомбардири</h3>{tbl(goals, "Голи", lambda v: v["g"])}</div>'
             f'<div><h3 class="h3">Найбільше хвилин</h3>{tbl(mins, "Хв", lambda v: num(v["min"]))}</div>'
@@ -2080,7 +2080,7 @@ def player_page(k):
         if gk:
             s2 += f' «Сухих» матчів (без пропущених голів за щонайменше 60 хвилин гри) — {cs}.'
         elif g:
-            s2 += f' На його рахунку {g} {plural(g, "гол", "голи", "голів")} — у середньому гол кожні {round(mins / g)} хвилин.'
+            s2 += f' На його рахунку {g} {plural(g, "гол", "голи", "голів")} — у середньому один гол за {round(mins / g)} хв гри.'
             scored = [x for x in games if x[6]]
             best = max(scored, key=lambda x: x[6]) if scored else None
             if best and best[6] >= 2:
@@ -2099,7 +2099,7 @@ def player_page(k):
         s2 = f'У сезоні {P_SEASON} {nm} ще не виходив на поле в матчах Прем’єр-ліги.' + (' Він у списку Б — це молоді гравці клубу до 21 року.' if p.get('list') == 'Б' else '')
     tiles = [('Вік', str(age) if age else '—', p.get('born', '')), ('Матчі', str(apps), f'у заявці на {p.get("sq") or 0}' if p.get('sq') else P_SEASON),
              ('Хвилини', num(mins), f'≈{round(mins / apps)} за гру' if apps else ''),
-             (('«Сухі» матчі', str(cs), 'без пропущених') if gk else ('Голи', str(g), f'гол кожні {round(mins / g)} хв' if g else 'поки без голів')),
+             (('«Сухі» матчі', str(cs), 'без пропущених') if gk else ('Голи', str(g), f'1 гол за {round(mins / g)} хв' if g else 'поки без голів')),
              ('Картки', f'{y} / {r}', 'жовті / червоні')]
     tiles_html = '<section class="grid tiles">' + ''.join(f'<div class="card tile"><div class="k">{e(a)}</div><div class="v">{e(b)}</div><div class="s">{e(c)}</div></div>' for a, b, c in tiles) + '</section>'
     kv = [('Повне ім’я', p['name']), ('Клуб', name(club)), ('Амплуа', pos), ('Номер', p.get('num') or '—'), ('Дата народження', p.get('born', '')),
