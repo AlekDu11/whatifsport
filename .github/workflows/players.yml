@@ -1,0 +1,35 @@
+name: National team players
+
+# Weekly: players of every national team from Wikidata (CC0) → data/nt_players.json → commit → Vercel deploys.
+on:
+  schedule:
+    - cron: '43 2 * * 1'          # Mondays 02:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fresh                    # never runs at the same time as the daily data job
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Fetch players from Wikidata
+        run: python3 scripts/fetch_nt_players.py
+      - name: Commit if anything changed
+        if: ${{ !cancelled() }}
+        run: |
+          git add data/nt_players.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "whatifsport-bot"
+          git config user.email "whatifsport-bot@users.noreply.github.com"
+          git commit -m "National team players $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
