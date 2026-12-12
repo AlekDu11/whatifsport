@@ -3734,9 +3734,9 @@ for _team, _blk in _NP.items():
         NTP[_q] = {'q': _q, 'team': _team, 'uk': _uk, 'en': _en, 'born': _born, 'pos': _pos, 'caps': _caps, 'goals': _goals,
                    'from': _from, 'to': _to, 'h': _h, 'bp': _bp, 'club': _club, 'cc': _cc}
 NTP_BY_EN = defaultdict(list)
-for _p in NTP.values():
-    if _p['en']:
-        NTP_BY_EN[(_p['team'], _p['en'])].append(_p['q'])
+for _np in NTP.values():
+    if _np['en']:
+        NTP_BY_EN[(_np['team'], _np['en'])].append(_np['q'])
 PATRO = ('ович', 'йович', 'івна', 'ївна', 'овна', 'ійович', 'ьович')
 
 
@@ -3809,7 +3809,7 @@ def ntp_page(q):
           ('Дата народження', day(p['born']) if p['born'] else '—'), ('Місце народження', p['bp'] or '—'),
           ('Зріст', f'{p["h"]} см' if p['h'] else '—'), ('Клуб', p['club'] + (f' ({cname(p["cc"])})' if p['cc'] else '') if p['club'] else '—')]
     prof = '<div class="card sm"><div class="k-acc">Профіль</div>' + ''.join(f'<div class="kv"><span>{e(a)}</span><b>{e(b)}</b></div>' for a, b in kv) + '</div>'
-    story = [f'{nm} — гравець збірної {cgen(t)}' + (f', {p["pos"]}' if p['pos'] else '') + (f', {age} {plural(age, "рік", "роки", "років")}' if age else '') + '.']
+    story = [f'{nm} — {"колишній " if p["to"] else ""}гравець збірної {cgen(t)}' + (f', {p["pos"]}' if p['pos'] else '') + (f', {age} {plural(age, "рік", "роки", "років")}' if age else '') + '.']
     if caps:
         story.append(f'За збірну зіграв {caps} {plural(caps, "матч", "матчі", "матчів")} і забив {goals} {plural(goals, "гол", "голи", "голів")}' + (f' ({yrs}).' if yrs else '.'))
     if p['club']:
@@ -3823,7 +3823,7 @@ def ntp_page(q):
         rows = ''.join(f'<tr><td class="note nowrap">{nt_date(m[0])}</td><td>{nt_link(nt_side(m, t)[2])}</td><td class="n score">{m[3]}:{m[4]}</td>'
                        f'<td class="note">{e(mn)}’{" пен." if pen else ""}</td><td class="note hide-s">{e(tname(m[5]))}</td></tr>' for m, mn, pen in reversed(gl))
         story.append(f'Перший гол за збірну — {day(gl[0][0][0])} у ворота збірної {cgen(nt_side(gl[0][0], t)[2])}.' + (
-            f' Найчастіше забивав збірній {cname(fav[0])} — {fav[1]} {plural(fav[1], "гол", "голи", "голів")}.' if fav[1] >= 2 else ''))
+            f' Найчастіше забивав збірній {cgen(fav[0])} — {fav[1]} {plural(fav[1], "гол", "голи", "голів")}.' if fav[1] >= 2 else ''))
         gcard = (f'<div class="card sm"><div class="k-acc">Голи за збірну в нашій базі ({len(gl)})</div><div class="scroll"><table class="tbl res" data-page="15"><tbody>{rows}</tbody></table></div>'
                  + (f'<p class="note">У базі матчів є не всі автори голів, тож тут {len(gl)} з {goals}.</p>' if goals and len(gl) < goals else '') + '</div>')
     mates = sorted((x for x in NTP.values() if x['team'] == t and x['q'] != q), key=lambda x: -x['caps'])[:12]
@@ -3834,7 +3834,7 @@ def ntp_page(q):
                 + f'</div><p class="story-p mt8">{e(" ".join(story))}</p><p class="note"><a href="{nt_url(t)}">Усе про збірну {e(cgen(t))} →</a></p></div>')
             + o(3, gcard) + '</div><div class="col">' + o(2, prof)
             + o(4, f'<div class="card sm"><div class="k-acc">Партнери по збірній</div><div class="pairs">{mt}</div></div>' if mt else '') + '</div></section>')
-    qa = [(f'За яку збірну грає {nm}?', f'За збірну {cgen(t)}' + (f', {p["pos"]}.' if p['pos'] else '.'))]
+    qa = [(f'За яку збірну {"грав" if p["to"] else "грає"} {nm}?', f'За збірну {cgen(t)}' + (f', {p["pos"]}' if p['pos'] else '') + (f', {yrs}.' if yrs else '.'))]
     if caps:
         qa.append((f'Скільки матчів за збірну зіграв {nm}?', f'{caps} {plural(caps, "матч", "матчі", "матчів")}, {goals} {plural(goals, "гол", "голи", "голів")}' + (f' ({yrs}).' if yrs else '.')))
     if age:
