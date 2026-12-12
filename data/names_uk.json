@@ -1,0 +1,37 @@
+{
+"clubs": {
+"Dinamo Moskva": "Динамо Москва", "Torpedo Moskva": "Торпедо Москва", "Spartak Moskva": "Спартак Москва",
+"Dinamo Tbilisi": "Динамо Тбілісі", "Zenit": "Зеніт", "CSKA Moskva": "ЦСКА Москва", "FC Ararat": "Арарат Єреван",
+"Dinamo Minsk": "Динамо Мінськ", "Lokomotiv Moskva": "Локомотив Москва", "Neftçi": "Нефтчі Баку",
+"FK Kairat": "Кайрат Алмати", "Pakhtakor": "Пахтакор Ташкент", "FK SKa Rostov": "СКА Ростов", "Krylya Sovetov": "Крила Рад",
+"Torpedo Kutaisi": "Торпедо Кутаїсі", "Žalgiris": "Жальгіріс Вільнюс", "Dinamo St Petersburg": "Динамо Ленінград",
+"Rotor Volgograd": "Ротор Волгоград", "Zimbru": "Зімбру Кишинів", "Rīgas FS": "Даугава Рига", "CSKA Pamir": "Памір Душанбе",
+"Kuban Krasnodar": "Кубань Краснодар", "FC Barcelona": "Барселона", "Vvs Moskva": "ВПС Москва", "Alania Vladikavkaz": "Аланія Владикавказ",
+"Real Madrid": "Реал Мадрид", "Serp I Molot Moskva": "Серп і Молот Москва", "Benfica": "Бенфіка", "Club Brugge": "Брюгге",
+"Elektrosila Leningrad": "Електросила Ленінград", "Porto": "Порту", "Beşiktaş": "Бешикташ", "PSV": "ПСВ Ейндговен",
+"Bayern München": "Баварія", "Roma": "Рома", "Burevestnik Moskva": "Буревісник Москва", "Fakel": "Факел Воронеж",
+"Partizan": "Партизан", "Rapid": "Рапід Відень", "Austria Wien": "Аустрія Відень", "Acf Fiorentina": "Фіорентина",
+"Olympiakos Piraeus": "Олімпіакос", "Lazio": "Лаціо", "Arsenal FC": "Арсенал Лондон", "Inter": "Інтер",
+"Trudovye Rezervy": "Трудові резерви", "Admiralteets St Petersburg": "Адміралтієць Ленінград", "Celtic": "Селтік",
+"PSG": "ПСЖ", "Bayer Leverkusen": "Баєр Леверкузен", "Feyenoord": "Феєнорд", "Dinamo Zagreb": "Динамо Загреб",
+"AZ": "АЗ Алкмар", "Fenerbahçe": "Фенербахче", "Sporting Braga": "Брага", "PAOK": "ПАОК", "Maccabi Tel Aviv": "Маккабі Тель-Авів",
+"FC Spartaki Tbilisi": "Спартак Тбілісі", "Rosenborg": "Русенборг", "Juventus": "Ювентус", "Manchester United": "Манчестер Юнайтед",
+"Chelsea": "Челсі", "Liverpool FC": "Ліверпуль", "Manchester City": "Манчестер Сіті", "Borussia Dortmund": "Боруссія Дортмунд",
+"AC Milan": "Мілан", "Ajax": "Аякс", "Napoli": "Наполі", "Atlético Madrid": "Атлетіко Мадрид", "Galatasaray": "Галатасарай"
+},
+"countries": {
+"russia": "Росія", "georgia": "Грузія", "armenia": "Вірменія", "belarus": "Білорусь", "azerbaijan": "Азербайджан",
+"kazakhstan": "Казахстан", "uzbekistan": "Узбекистан", "lithuania": "Литва", "moldova": "Молдова", "latvia": "Латвія",
+"tajikistan": "Таджикистан", "estonia": "Естонія", "kyrgyzstan": "Киргизстан", "turkmenistan": "Туркменистан",
+"spain": "Іспанія", "portugal": "Португалія", "belgium": "Бельгія", "turkey": "Туреччина", "netherlands": "Нідерланди",
+"germany": "Німеччина", "italy": "Італія", "serbia": "Сербія", "austria": "Австрія", "greece": "Греція", "england": "Англія",
+"scotland": "Шотландія", "france": "Франція", "croatia": "Хорватія", "israel": "Ізраїль", "norway": "Норвегія",
+"switzerland": "Швейцарія", "denmark": "Данія", "sweden": "Швеція", "poland": "Польща", "czech-republic": "Чехія",
+"romania": "Румунія", "bulgaria": "Болгарія", "hungary": "Угорщина", "cyprus": "Кіпр", "slovakia": "Словаччина",
+"slovenia": "Словенія", "finland": "Фінляндія", "ireland": "Ірландія", "wales": "Уельс", "northern-ireland": "Північна Ірландія",
+"iceland": "Ісландія", "malta": "Мальта", "luxembourg": "Люксембург", "bosnia-herzegovina": "Боснія і Герцеговина",
+"north-macedonia": "Північна Македонія", "montenegro": "Чорногорія", "albania": "Албанія", "kosovo": "Косово",
+"faroe-islands": "Фарерські острови", "andorra": "Андорра", "san-marino": "Сан-Марино", "gibraltar": "Гібралтар",
+"liechtenstein": "Ліхтенштейн", "ukraine": "Україна"
+}
+}
