@@ -36,3 +36,11 @@ Start with UKRAINE ONLY (≈335 indexable pages at full size), make every page r
 - `data/news.json` — upl.ua headlines only (title, date, link; never article text), tagged to clubs by the «Name» stems in `NEWS_STEMS`. Keeps 400.
 - Team page = «Про клуб» text written from data + key-facts card + news + FAQ (FAQPage JSON-LD). Season/league pages have data-written intros.
 - Stylesheet is linked as `style.css?v=<md5>` so a CSS change reaches every browser at once.
+
+## Own stories and «Спитай» (Dec 2026)
+- `preview_articles()`: a preview for every UPL match from STORIES_FROM, published 2 days before kick-off, numbers only from before kick-off (never changes later; the result is appended after the match).
+- `fact_articles()`: «Цифри клубу» — 8 on launch day, then 2 a day, rotating current clubs × FACT_THEMES (records, rivals, home/away, decades, eurocups). Each is fixed by its date. Add new themes to FACT_THEMES to keep the daily flow unique.
+- Team pages list the club's stories («Матеріали про клуб»).
+- «Спитай» (home top + every team page): src/ask.js answers from /assets/m.json (all matches, compact). It parses clubs (any case, stop-words list), years, tournament, home/away and question type; shows the matches behind every number. Real LLM can be layered on later — it must still take numbers only from this data.
+- Archive fixes in build.py: Metalurh Donetsk 1997–2003 rows (archive labels them Stal Kamianske), stray post-1991 «ussr» rows dropped; 1992 podium in PODIUM_1992.
+- Scaling plan (owner): all clubs and national teams later — keep code free of Ukraine-only assumptions (colours from crests, search index, ask index are generic).

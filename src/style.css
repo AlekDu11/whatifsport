@@ -138,3 +138,19 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
   .tbl .club span,.tbl a{white-space:normal}
   .chart svg{min-width:720px}
 }
+/* «Спитай» */
+.ask-card{margin:8px 0 26px;border-color:color-mix(in srgb,var(--acc) 35%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 7%,var(--card)),var(--card) 60%)}
+.ask-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.ask{display:flex;gap:10px;margin-top:12px}.ask input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:13px 14px;color:var(--white);font:inherit;font-size:16px}
+.ask input:focus{outline:none;border-color:var(--acc)}
+.ask button{background:var(--acc);color:var(--bg);border:0;border-radius:12px;padding:0 20px;font:inherit;font-weight:700;cursor:pointer}
+.exs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.exs .ex{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.exs .ex:hover{border-color:var(--acc);color:var(--white)}
+.ans{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.ans-h{font-size:17px;color:var(--white);font-weight:600;line-height:1.5}
+.ans-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ans-chips span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--muted)}
+.ans-chips b{color:var(--white);font-size:15px}.ans-chips .w b{color:var(--acc)}.ans-chips .l b{color:var(--bad)}
+.ans .more{margin-top:10px;background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+.pv-form{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pv-form>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pv-res{font-size:18px}
+@media(max-width:640px){.ask{flex-direction:column}.ask button{padding:12px}}
