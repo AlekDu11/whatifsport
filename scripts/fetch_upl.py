@@ -15,6 +15,7 @@ Writes data/fresh.json      {"from_season", "matches": [[date, home, away, gh, g
        src/logos/<team>.png club crests (downloaded once)
        data/clubs.json      club facts from upl.ua club pages (founded, coach, stadium, president, site), weekly
        data/news.json       UPL news headlines (title, date, link) tagged by club
+       data/players.json    squads of the current clubs + each player's UPL season (games, minutes, goals, cards, match log)
 """
 import html
 import json
@@ -197,6 +198,105 @@ def news_update(pages=5):
     print(f'news: {len(keep)} headlines')
 
 
+# ---------- players: squads of the current clubs + every player's season ----------
+def ua_tid(name):
+    """Club id from a short Ukrainian name on upl.ua/ua pages («Динамо», «Лівий Берег», «Харків»)."""
+    nm = name.strip()
+    best = None
+    for stem, t in NEWS_STEMS.items():
+        if nm.startswith(stem) and (best is None or len(stem) > len(best[0])):
+            best = (stem, t)
+    if nm.startswith('ЛНЗ'):
+        return 'lnz-cherkasy'
+    return best[1] if best else None
+
+
+def _txt(x):
+    return html.unescape(re.sub(r'<[^>]+>', ' ', x)).replace('\xa0', ' ').strip()
+
+
+def squad(page):
+    """Yield dicts for every player in a club's list view."""
+    for blk in page.split('class="list-page-item item-list"')[1:]:
+        pid = re.search(r'/people/view/(\d+)', blk)
+        if not pid:
+            continue
+        f = lambda cls: _txt((re.search(rf'<div class="{cls}">([\s\S]*?)</div>', blk) or [None, ''])[1])
+        name = re.sub(r'\s+', ' ', _txt(re.search(r'<a href="/ua/people/view/\d+">([\s\S]*?)</a>', blk).group(1)))
+        yield {'id': int(pid.group(1)), 'name': name, 'num': f('pnum'), 'pos': f('amplua'), 'born': f('birthday'),
+               'nat': f('country').replace('`', '’'), 'list': f('list'), 'loan': f('loan'), 'gone': f('not_auth')}
+
+
+def player_page(page):
+    """Personal data and this season's UPL games from a player's page."""
+    out = {}
+    m = re.search(r'Вага:</div>\s*<div class="value">([^<]+)', page)
+    out['w'] = m.group(1).strip() if m else ''
+    m = re.search(r'Зріст:</div>\s*<div class="value">([^<]+)', page)
+    out['h'] = m.group(1).strip() if m else ''
+    foot = re.search(r'Ігор:\s*(\d+)\s*\((\d+)\)[\s\S]*?Хвилин:\s*(\d+)[\s\S]*?М\'ячів:\s*(\d+)[\s\S]*?Жовтих:\s*(\d+)[\s\S]*?Червоних:\s*(\d+)', page)
+    if foot:
+        out['apps'], out['sq'], out['min'], out['g'], out['y'], out['r'] = map(int, foot.groups())
+    games = []
+    body = page[page.find('<tbody', page.find('Матч, дата')):]
+    body = body[:body.find('</tbody>')]
+    for row in re.findall(r'<tr data-key="\d+">([\s\S]*?)</tr>', body):
+        d = re.search(r'tour-date">(\d\d)\.(\d\d)\.(\d{4})', row)
+        t1 = re.search(r'first-team">[\s\S]*?</div>\s*([^<]+)</div>', row)
+        t2 = re.search(r'second-team">[\s\S]*?</div>\s*([^<]+)</div>', row)
+        sc = re.search(r'resualt">[\s\S]*?(\d+)\s*:\s*(\d+)', row)
+        tds = re.findall(r'<td>([\s\S]*?)</td>', row)
+        if not (d and t1 and t2 and sc and len(tds) >= 5):
+            continue
+        mins = re.sub(r'\D', '', _txt(tds[1])) or '0'
+        goals = len(re.findall(r'<li>', tds[2]))
+        ycard = len(re.findall(r'<li>', tds[3]))
+        rcard = len(re.findall(r'<li>', tds[4]))
+        games.append([f'{d.group(3)}-{d.group(2)}-{d.group(1)}', ua_tid(_txt(t1.group(1))) or _txt(t1.group(1)),
+                      ua_tid(_txt(t2.group(1))) or _txt(t2.group(1)), int(sc.group(1)), int(sc.group(2)), int(mins), goals, ycard, rcard])
+    out['games'] = sorted(games)
+    return out
+
+
+def players_update(club_ids, season_label):
+    """data/players.json — every player registered by a current club: who he is and his UPL season.
+    Players who play are refreshed every day, the rest once a week (to be gentle with upl.ua)."""
+    import time
+    p = ROOT / 'data/players.json'
+    old = json.loads(p.read_text()) if p.exists() else {}
+    if old.get('season') != season_label:
+        old = {'season': season_label, 'players': {}}
+    pl = old['players']
+    today = date.today()
+    seen = set()
+    for t, cid in club_ids.items():
+        try:
+            page = fetch(f'{BASE}/ua/clubs/view/{cid}?viewType=list')
+        except Exception as ex:
+            print(f'! squad {t}: {ex}')
+            continue
+        for row in squad(page):
+            k = str(row['id'])
+            seen.add(k)
+            cur = pl.get(k, {})
+            cur.update(row)
+            cur['club'] = t
+            fresh = cur.get('checked') and (today - date.fromisoformat(cur['checked'])).days < (1 if cur.get('apps') else 7)
+            if not fresh:
+                try:
+                    cur.update(player_page(fetch(f'{BASE}/ua/people/view/{k}')))
+                    cur['checked'] = today.isoformat()
+                    time.sleep(0.25)
+                except Exception as ex:
+                    print(f'! player {k}: {ex}')
+            pl[k] = cur
+    for k in list(pl):        # players no longer registered by any current club keep their data but lose the club
+        if k not in seen:
+            pl[k]['club_left'] = pl[k].pop('club', pl[k].get('club_left'))
+    p.write_text(json.dumps(old, ensure_ascii=False, separators=(',', ':')))
+    print(f'players: {len(seen)} registered, {sum(1 for v in pl.values() if v.get("apps"))} have played')
+
+
 def label(y):
     return f'{y}/{str(y + 1)[2:]}'
 
@@ -284,6 +384,8 @@ def main(backfill):
             print(f'! logo {nm}: {ex}')
     clubs_update(club_ids)
     news_update()
+    if club_ids:
+        players_update(club_ids, label(cur))
     print(f'+{added} new/changed results, {len(rows)} upl.ua matches, {len(upcoming)} fixtures, {got} new logos, '
           f'unknown clubs: {sorted(unmatched) or "none"}')
 
