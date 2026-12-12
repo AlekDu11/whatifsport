@@ -30,3 +30,9 @@ Start with UKRAINE ONLY (≈335 indexable pages at full size), make every page r
 - Points in charts = 3 per win for every year (stated on every page).
 - teams.json entries with "review": possible duplicates of one club (Veres, Obolon, Kryvbas) — check history before merging.
 - Not in the data yet: domestic cups, lower leagues, goal scorers for the UPL.
+
+## Club pages (Dec 2026)
+- `data/clubs.json` — facts from upl.ua club pages (`/ua/clubs/view/<id>`, ids taken from the table links): founded, president, coach, site, stadium. Refreshed weekly by `fetch_upl.py`; quotes normalised in `build.py quoted()`.
+- `data/news.json` — upl.ua headlines only (title, date, link; never article text), tagged to clubs by the «Name» stems in `NEWS_STEMS`. Keeps 400.
+- Team page = «Про клуб» text written from data + key-facts card + news + FAQ (FAQPage JSON-LD). Season/league pages have data-written intros.
+- Stylesheet is linked as `style.css?v=<md5>` so a CSS change reaches every browser at once.
