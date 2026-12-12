@@ -258,14 +258,14 @@ def player_page(page):
     return out
 
 
-def players_update(club_ids, season_label):
+def players_update(club_ids, season_label, year=None):
     """data/players.json — every player registered by a current club: who he is and his UPL season.
     Players who play are refreshed every day, the rest once a week (to be gentle with upl.ua)."""
     import time
     p = ROOT / 'data/players.json'
     old = json.loads(p.read_text()) if p.exists() else {}
-    if old.get('season') != season_label:
-        old = {'season': season_label, 'players': {}}
+    if old.get('season') != season_label or old.get('v') != 2:   # v2: stats are asked for this season's UPL explicitly
+        old = {'season': season_label, 'v': 2, 'players': {}}
     pl = old['players']
     today = date.today()
     seen, todo = set(), []
@@ -288,7 +288,9 @@ def players_update(club_ids, season_label):
 
     def one(k):
         try:
-            data = player_page(fetch(f'{BASE}/ua/people/view/{k}'))
+            # without these parameters upl.ua shows the player's latest season with games — possibly last season or the cup
+            q = f'?season={year - 1990}&tournament={SEASONS[year]}' if year in SEASONS else ''
+            data = player_page(fetch(f'{BASE}/ua/people/view/{k}{q}'))
             time.sleep(0.2)
             return k, data
         except Exception as ex:
@@ -395,7 +397,7 @@ def main(backfill):
     clubs_update(club_ids)
     news_update()
     if club_ids:
-        players_update(club_ids, label(cur))
+        players_update(club_ids, label(cur), cur)
     print(f'+{added} new/changed results, {len(rows)} upl.ua matches, {len(upcoming)} fixtures, {got} new logos, '
           f'unknown clubs: {sorted(unmatched) or "none"}')
 
