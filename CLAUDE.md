@@ -94,3 +94,9 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   «Бомбардири УПЛ з …» only for seasons where every match has a report (`report_seasons`).
 - `patterns`/`pattern_cards`/`fixture_pattern`: «Що повторюється найчастіше» — simple scenarios with hit rates, picked
   only when ≥70% and clearly above the league norm. Always worded as past statistics, never as betting advice.
+
+## Match pages (AiScore-like)
+- `/match/<home>-vs-<away>-<date>/` for every current-season UPL match (played + fixtures) and every match with a report
+  (`match_list`, `match_url`, `match_page`). Tabs: Огляд (timeline: own goals on the benefiting side, subs ↑/↓, cards;
+  news/preview, form, match numbers; for fixtures «На що звернути увагу»), Склади, Статистика (match + season before
+  kick-off bars), Таблиця, Очні. Indexed only when a report exists. Home rows, `res_row` scores, news and previews link here.
