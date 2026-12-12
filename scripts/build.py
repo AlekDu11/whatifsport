@@ -2195,7 +2195,10 @@ def p_age(p, on=None):
 def short(t):
     """Short club name for tight tables: «Металіст 1925 / Харків» → «Металіст 1925», «Полісся Житомир» → «Полісся»."""
     n = name(t).split(' / ')[0]
-    return n if n.split()[0] in ('ЛНЗ',) or len(n.split()) == 1 or n.split()[-1].isdigit() else n.split()[0]
+    w = n.split()
+    if w[0] in ('Лівий', 'Серп', 'Нива', 'Дніпро-1'):     # the first word alone is not the club's name
+        return ' '.join(w[:2])
+    return n if w[0] in ('ЛНЗ',) or len(w) == 1 or w[-1].isdigit() else w[0]
 
 
 def p_link(k):
@@ -2435,13 +2438,13 @@ def match_rows(items):
     lastday = None
     for d, tm, h, a, gh, ga in items:
         if d != lastday:
-            out += f'<div class="mday">{e(day(d))}</div>'
+            out += f'<div class="mday">{e(when(d))}</div>'
             lastday = d
         if gh is None:
             ins = fixture_insight(h, a)
             pv = next((x for x in ARTICLES if x['slug'] == f'prevyu-{h}-{a}-{d}'), None)
             href = f'/blog/{pv["slug"]}/' if pv else (h2h_url(h, a) or f'/team/{h}/')
-            right = '<span class="mr-tag">Прев’ю →</span>' if pv else ''
+            right = '<span class="mr-tag">прев’ю</span>' if pv else ''
             tag = ''
         else:
             ins, href = result_insight(d, h, a)
@@ -2450,9 +2453,8 @@ def match_rows(items):
             tag = 'Новина' if href.startswith('/blog/') else ''
         wh = ' w' if gh is not None and gh > ga else ''
         wa = ' w' if gh is not None and ga > gh else ''
-        out += (f'<a class="mrow" href="{href}"><span class="mr-l">{"Завершено" if gh is not None else (f"<b>{e(tm)}</b>" if tm else "час уточнюється")}</span>'
-                f'<span class="mr-m"><span class="mr-team{wh}">{crest(h, 20)}{e(name(h))}</span><span class="mr-team{wa}">{crest(a, 20)}{e(name(a))}</span>'
-                + (f'<span class="mr-i">{e(ins)}</span>' if ins else '') + f'</span>{right}</a>')
+        out += (f'<a class="mrow" href="{href}"' + (f' title="{e(ins)}"' if ins else '') + f'><span class="mr-l">{"Кін." if gh is not None else (e(tm) if tm else "—")}</span>'
+                f'<span class="mr-m"><span class="mr-team{wh}">{crest(h, 16)}{e(short(h))}</span><span class="mr-team{wa}">{crest(a, 16)}{e(short(a))}</span></span>{right}</a>')
     return out
 
 
@@ -2461,17 +2463,18 @@ def matches_block():
     recent = []
     if played:
         last = played[-1][0]
-        recent = [m for m in played if m[0] >= shift(last, -4)][::-1][:8]
-    nxt = FIXTURES[:8]
+        recent = [m for m in played if m[0] >= shift(last, -6)][::-1][:10]
+    nxt = FIXTURES[:10]
     a_ = match_rows([(m[0], '', m[1], m[2], m[3], m[4]) for m in recent])
     b_ = match_rows([(d, tm, h, a, None, None) for d, tm, h, a, _r, _c in nxt])
     first = 'next' if nxt and (not recent or nxt[0][0] <= shift(TODAY, 1)) else 'last'
     return (f'<section class="card matches" aria-labelledby="mt"><div class="mhead"><h2 class="h" id="mt">Матчі УПЛ</h2>'
             f'<div class="mtabs"><button type="button" data-mt="last"{" class=on" if first == "last" else ""}>Результати</button>'
             f'<button type="button" data-mt="next"{" class=on" if first == "next" else ""}>Найближчі</button>'
-            f'<a href="/league/upl/{slug_season(CUR)}/#rezultaty">Весь сезон</a></div></div>'
+            '</div></div>'
             f'<div data-mpane="last"{" hidden" if first != "last" else ""}>{a_ or "<p class=note>Результатів ще немає.</p>"}</div>'
-            f'<div data-mpane="next"{" hidden" if first != "next" else ""}>{b_ or "<p class=note>Розклад з’явиться згодом.</p>"}</div></section>')
+            f'<div data-mpane="next"{" hidden" if first != "next" else ""}>{b_ or "<p class=note>Розклад з’явиться згодом.</p>"}</div>'
+            f'<a class="mall" href="/league/upl/{slug_season(CUR)}/#rezultaty">Усі матчі сезону →</a></section>')
 
 
 def now_json():
@@ -2505,13 +2508,13 @@ def home_page(stats):
     picker = ''.join(f'<button type="button" class="pick" data-club="{k}" title="{e(name(k))}">{crest(k, 34)}<span>{e(short(k))}</span></button>' for k in sorted(CURRENT, key=name))
     desc = f'Український футбол простими словами: матчі й таблиця УПЛ {CUR}, що означає кожен результат, «Спитай» із відповідями з цифрами, історія {len(stats)} клубів.'
     p = [head('WhatIfSpot — український футбол простими словами: матчі, таблиця, аналітика', desc, '/')]
-    p.append(matches_block())
     p.append(f'<section class="hero slim"><h1 class="h">Український футбол простими словами</h1>'
              f'<p>Спитай що завгодно про клуби, матчі й гравців — отримаєш точну відповідь із цифрами з {num(total)} матчів і списком матчів, на яких вона ґрунтується.</p></section>')
     p.append(ask_box())
     p.append(f'<section class="card myclub" id="myclub-box"><div class="mc-empty"><h2 class="h">Мій клуб</h2><p>Обери свій клуб — і головна показуватиме його місце, відставання від лідера і наступний матч.</p>'
              f'<div class="picks">{picker}</div></div><div class="mc-full" hidden></div></section>')
-    p.append(f'<section class="two">{tbl}<section class="card"><div class="sec-head"><h2 class="h">Свіже</h2><a href="/blog/">Усі новини →</a></div>{fresh}</section></section>')
+    p.append(f'<section class="two home-cols">{matches_block()}{tbl}</section>')
+    p.append(f'<section class="card"><div class="sec-head"><h2 class="h">Свіже</h2><a href="/blog/">Усі новини →</a></div>{fresh}</section>')
     p.append(foot())
     return '\n'.join(p)
 

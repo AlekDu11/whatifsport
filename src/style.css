@@ -279,3 +279,16 @@ nav.top{flex-wrap:nowrap}.logo{flex:0 0 auto}
 [hidden]{display:none!important}
 .mr-l b{color:var(--white);font-size:15px}.mr-tag{font-size:13px;font-weight:600;color:var(--acc);white-space:nowrap}
 tr.mine td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+/* compact match list (Flashscore-like) */
+.matches{margin-top:0}
+.mhead{padding:10px 14px}.mhead h2{font-size:16px}
+.mtabs button{min-height:30px;padding:0 11px;font-size:12px}
+.mday{padding:7px 14px 3px;font-size:11px;letter-spacing:.04em;background:var(--bg2);border-top:1px solid var(--line)}
+.mrow{grid-template-columns:44px 1fr auto;gap:10px;padding:6px 14px;font-size:14px;line-height:1.35}
+.mr-l{font-size:12px;color:var(--muted);text-align:center}
+.mr-m{gap:1px}.mr-team{gap:7px;font-size:14px}
+.mr-s{font-size:14px;font-weight:700;gap:1px}
+.mr-tag{font-size:11px;font-weight:600;color:var(--muted)}
+.mall{display:block;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;font-weight:600}
+.home-cols{align-items:start}
+@media(max-width:640px){.mrow{grid-template-columns:40px 1fr auto;padding:6px 12px}}
