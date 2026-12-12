@@ -84,3 +84,13 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 3. Then the «Збірні» (national teams) section.
 4. Then another country, reusing the finished templates.
 - Season, player and h2h pages follow the same pattern (Dec 2026): `tabbed()` hero + tabs (season: Таблиця · Матчі · Гравці · Шлях сезону · Огляди турів), «Головне в цифрах» via `insight_cards()` (season_insights, player insights, h2h insights). Anchors inside hidden tabs (#rezultaty, #sklad) open their tab (src/search.js).
+
+## Match reports & scenarios (Dec 2026)
+- `fetch_upl.py` reads `/ua/report/view/<id>` (ids from calendar result links) → `data/reports.json`: goals with minutes
+  (g / pen / og — own goals sit on the side of the player who scored them), cards (y / yr / r), subs, line-ups, people names.
+  Older seasons are listed once and read 600 per daily run («todo»); recent three days are re-read.
+- build.py: `rep_goals` (skips a report whose goals don't add up to the score), `play_style`/`style_cards` → club block
+  «Як «X» виграє»; `goals_html` in match news; goal minutes + career goals on player pages; season scorers and
+  «Бомбардири УПЛ з …» only for seasons where every match has a report (`report_seasons`).
+- `patterns`/`pattern_cards`/`fixture_pattern`: «Що повторюється найчастіше» — simple scenarios with hit rates, picked
+  only when ≥70% and clearly above the league norm. Always worded as past statistics, never as betting advice.
