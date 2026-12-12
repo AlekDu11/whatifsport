@@ -49,3 +49,18 @@ Start with UKRAINE ONLY (≈335 indexable pages at full size), make every page r
 - Sections (SECTIONS in build.py): /blog/novyny/ (news_articles: our report for every UPL match from NEWS_FROM, grammar-safe headlines «A» — «B» 2:1: <hook>), /blog/analityka/ (previews, round reviews, form_table_articles after every round), /blog/fakty/ («Цифри клубу», this_day_articles «Цей день в історії» daily, derby). Article URLs stay /blog/<slug>/.
 - Covers: scripts/covers.py draws a 1200×630 JPEG per article (brand mark, section pill, title, crests, score) into src/covers/ from dist/assets/articles.json; run build → covers → build. Used as og:image, card and article image. Fonts: fonts/ (Inter, OFL). `--all` redraws after a design change.
 - Brand: dark #0B0E13, lime #C6F432, ring-and-dot mark, «WhatIf» white + «Spot» lime.
+
+## SEO plan: long tail first (owner, Dec 2026)
+We will not rank for «Динамо Київ» or «УПЛ таблиця» soon. We grow on specific, low-competition questions that big sites answer badly, then the authority lifts the main pages.
+1. Every page type answers a family of exact questions, with the question in the H1/H2/FAQ and the number in the first sentence:
+   - /h2h/<a>-vs-<b>/ — «Динамо Шахтар історія зустрічей», «скільки разів Динамо обіграло Шахтар», «найбільша перемога Зорі над Дніпром» (313 pairs; FAQPage JSON-LD).
+   - /blog/novyny/ — «Динамо Чорноморець 0:2 28 листопада», with the hook (first win since …, streak, new leader).
+   - /blog/analityka/ — «прев’ю Колос Зоря 16 тур», «таблиця форми УПЛ».
+   - /blog/fakty/ — «рекорди Оболоні», «найнезручніший суперник Полісся», «12 грудня в історії українського футболу».
+   - /team/<id>/ — «стадіон Кривбаса», «хто тренер Полісся», «коли наступний матч ЛНЗ» (FAQ).
+2. Index slowly: H2H_INDEX=30 (76 pairs open, the rest noindex until they prove themselves), INDEX_MIN for teams; every 4–6 weeks look at Search Console impressions and open the next layer.
+3. Internal links tie it together: news/previews → h2h → team pages → stories; menu УПЛ / Команди / Новини / Спитай.
+4. Next layers (after Ukraine is complete): seasons by club («Динамо сезон 2008/09»), stadiums, coaches, national team, other leagues — same templates, same slow opening.
+5. Never: thin pages, renamed URLs, invented numbers.
+- Menu (menu() in build.py) has drop-downs like WhatIfStack; «Блог» is shown as «Новини» but URLs stay /blog/…
+- Removed from team pages: «Місце в Прем’єр-лізі по сезонах» chart (owner: unclear). places_chart() is unused.
