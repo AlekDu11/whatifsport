@@ -118,7 +118,10 @@
   });
   var m = location.hash.match(/^#tab-(\w+)/);
   if (m) show(m[1], false);
-  else if (location.hash === '#sklad') show('sklad', false);
+  else if (location.hash) {      // an anchor inside a hidden tab (#sklad, #rezultaty…): open that tab
+    var el = document.getElementById(location.hash.slice(1)), pane = el && el.closest('[data-tab]');
+    if (pane) { show(pane.dataset.tab, false); setTimeout(function () { el.scrollIntoView(); }, 0); }
+  }
 })();
 
 // Home: results / upcoming switch.

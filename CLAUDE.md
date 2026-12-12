@@ -83,3 +83,4 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 2. Young, little-known players = SEO opportunity (queries big sites don't answer). Later: rubric/articles — debuts (first UPL appearance, detectable from players.json), youngest scorers, «молоді таланти» by club, U21 player of the round.
 3. Then the «Збірні» (national teams) section.
 4. Then another country, reusing the finished templates.
+- Season, player and h2h pages follow the same pattern (Dec 2026): `tabbed()` hero + tabs (season: Таблиця · Матчі · Гравці · Шлях сезону · Огляди турів), «Головне в цифрах» via `insight_cards()` (season_insights, player insights, h2h insights). Anchors inside hidden tabs (#rezultaty, #sklad) open their tab (src/search.js).

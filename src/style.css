@@ -292,3 +292,5 @@ tr.mine td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .mall{display:block;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;font-weight:600}
 .home-cols{align-items:start}
 @media(max-width:640px){.mrow{grid-template-columns:40px 1fr auto;padding:6px 12px}}
+.hero-pad{height:22px}
+.h2h-top{justify-content:center;text-align:center}.h2h-top .ch-t{flex:0 1 auto}
