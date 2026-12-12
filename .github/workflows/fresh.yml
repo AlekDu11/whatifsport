@@ -1,6 +1,6 @@
 name: Fresh matches
 
-# Once a day: new matches of Ukrainian clubs from API-Football (free plan) → data/fresh.json → commit → Vercel deploys.
+# Once a day: new UPL matches from the official upl.ua calendar (free) → data/fresh.json → commit → Vercel deploys.
 # First run: Actions → «Fresh matches» → Run workflow → backfill = true (loads every season since the archive ends).
 on:
   schedule:
@@ -23,19 +23,17 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Fetch new matches
-        env:
-          APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
-        run: python3 scripts/fetch_fresh.py ${{ inputs.backfill && '--backfill' || '' }}
+        run: python3 scripts/fetch_upl.py ${{ inputs.backfill && '--backfill' || '' }}
       - name: Check the site still builds
         run: python3 scripts/build.py
       - name: Commit if anything changed
         run: |
-          git add data/fresh.json data/unmatched.json data/api_config.json
+          git add data/fresh.json data/unmatched.json
           if git diff --cached --quiet; then echo "No new matches"; exit 0; fi
           git config user.name "whatifsport-bot"
           git config user.email "whatifsport-bot@users.noreply.github.com"
