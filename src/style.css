@@ -87,3 +87,16 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
   .posts{grid-template-columns:1fr}
   .chart svg{min-width:640px}
 }
+/* form: real scores instead of letters */
+.form span{width:auto;min-width:34px;padding:0 5px;height:22px;font-variant-numeric:tabular-nums;cursor:help}
+.form-legend i.fW{background:var(--acc)}.form-legend i.fD{background:#3A4350}.form-legend i.fL{background:var(--bad)}
+.form-legend i{border-radius:4px}.form-legend .note{flex-basis:100%;margin:0}
+/* club page */
+.story p{margin:0 0 12px;line-height:1.65;color:var(--text)}.story p:last-child{margin-bottom:0}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:0}.kv span{color:var(--muted)}.kv b{color:var(--white);text-align:right;font-weight:600}
+.kv a{color:var(--acc)}
+.news{list-style:none;padding:0;margin:0}.news li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.news li .note{flex:0 0 86px}.news a{color:var(--white)}.news a:hover{color:var(--acc)}
+.qa{border-bottom:1px solid var(--line);padding:4px 0}.qa p{margin:4px 0 10px;color:var(--text);line-height:1.6}
+@media(max-width:640px){.news li{flex-direction:column;gap:2px}.news li .note{flex:none}}

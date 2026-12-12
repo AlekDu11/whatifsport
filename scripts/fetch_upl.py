@@ -12,6 +12,8 @@ Writes data/fresh.json      {"from_season", "matches": [[date, home, away, gh, g
        data/standings.json  official tables {"2023/24": [[team, P, W, D, L, GF, GA, Pts], ...]}
        data/unmatched.json  club names upl.ua uses that UPL_NAMES / teams.json do not know yet (add them by hand)
        src/logos/<team>.png club crests (downloaded once)
+       data/clubs.json      club facts from upl.ua club pages (founded, coach, stadium, president, site), weekly
+       data/news.json       UPL news headlines (title, date, link) tagged by club
 """
 import html
 import json
@@ -104,8 +106,9 @@ def table(page):
             continue
         nm = html.unescape(re.sub(r'<[^>]+>', '', name.group(1))).strip()
         inner = re.search(r'«(.+?)»', nm)
+        cid = re.search(r'/clubs/view/(\d+)', row)
         _pos, P, W, D, L, GF, GA, _gd, Pts = nums[:9]
-        yield (inner.group(1) if inner else nm), P, W, D, L, GF, GA, Pts
+        yield (inner.group(1) if inner else nm), int(cid.group(1)) if cid else None, P, W, D, L, GF, GA, Pts
 
 
 def fetch(url, binary=False):
@@ -113,6 +116,76 @@ def fetch(url, binary=False):
     with urllib.request.urlopen(req, timeout=60) as r:
         data = r.read()
     return data if binary else data.decode('utf-8', 'replace')
+
+
+CLUB_FIELDS = {'founded': 'Дата заснування', 'president': 'Президент', 'coach': 'Тренер', 'site': 'Сайт', 'stadium': 'Стадіон'}
+
+
+def clubs_update(club_ids):
+    """Club card facts (founded, coach, stadium…) from upl.ua club pages, refreshed weekly."""
+    p = ROOT / 'data/clubs.json'
+    clubs = json.loads(p.read_text()) if p.exists() else {}
+    today = date.today()
+    for t, cid in club_ids.items():
+        old = clubs.get(t, {})
+        if old.get('checked') and (today - date.fromisoformat(old['checked'])).days < 7:
+            continue
+        try:
+            page = fetch(f'{BASE}/ua/clubs/view/{cid}')
+            box = re.search(r'class="team-info"([\s\S]*?)class="part-form"', page)
+            txt = re.sub(r'<[^>]+>', '\n', box.group(1) if box else '')
+        except Exception as ex:
+            print(f'! club {t}: {ex}')
+            continue
+        info = {'upl_id': cid, 'checked': today.isoformat()}
+        for k, lab in CLUB_FIELDS.items():
+            m = re.search(lab + r':\s*\n?\s*([^\n]+)', txt)
+            if m and m.group(1).strip():
+                info[k] = re.sub(r'"([^"]+)"', r'«\1»', html.unescape(m.group(1)).strip())
+        if 'founded' in info:
+            dd, mm, yy = (info['founded'].split('.') + ['', '', ''])[:3]
+            info['founded'] = f'{yy}-{mm}-{dd}' if yy else info['founded']
+        clubs[t] = info
+    p.write_text(json.dumps(clubs, ensure_ascii=False, indent=1))
+
+
+# how Ukrainian news headlines on upl.ua name the clubs: «…» in any grammatical case → match the stem
+NEWS_STEMS = {'Динамо': 'dynamo-kyiv', 'Шахтар': 'shakhtar-donetsk', 'Зор': 'zorya-luhansk', 'Колос': 'kolos-kovalivka',
+              'Кривбас': 'kryvbas', 'Карпат': 'karpaty-lviv', 'Верес': 'veres-rivne', 'Чорномор': 'chornomorets-odesa',
+              'Поліс': 'polissya-zhytomyr', 'Епіцентр': 'epitsentr', 'Оболон': 'obolon-kyiv', 'Буковин': 'bukovyna-chernivtsi',
+              'Кудрівк': 'kudrivka', 'Лів': 'livyi-bereh', 'Харк': 'metalist-1925', 'Металіст 1925': 'metalist-1925',
+              'Олександрі': 'oleksandriya', 'Рух': 'rukh-lviv', 'Мина': 'mynai', 'Ворскл': 'vorskla-poltava',
+              'Інгул': 'inhulets', 'Полтав': 'poltava'}
+
+
+def news_clubs(title):
+    tags = {t for stem, t in NEWS_STEMS.items() for q in re.findall(r'«([^»]+)»', title) if q.startswith(stem)}
+    if re.search(r'\bЛНЗ\b', title):
+        tags.add('lnz-cherkasy')
+    return sorted(tags)
+
+
+def news_update(pages=5):
+    """Latest UPL news headlines (title, date, link — no article text) tagged with the clubs they mention."""
+    p = ROOT / 'data/news.json'
+    items = {n['url']: n for n in (json.loads(p.read_text()) if p.exists() else [])}
+    for page in range(1, pages + 1):
+        try:
+            h = fetch(f'{BASE}/ua/news/index?page={page}')
+        except Exception as ex:
+            print(f'! news page {page}: {ex}')
+            break
+        for block in h.split('class="item-news"')[1:]:
+            a = re.search(r'<div class="news-title"><a href="([^"]+)"[^>]*>(.*?)</a>', block, re.S)
+            d = re.search(r'<div class="date">(\d\d)\.(\d\d)\.(\d{4})', block)
+            if not a or not d:
+                continue
+            title = html.unescape(re.sub(r'<[^>]+>', '', a.group(2))).strip()
+            tags = news_clubs(title)
+            items[BASE + a.group(1)] = {'url': BASE + a.group(1), 'title': title, 'date': f'{d.group(3)}-{d.group(2)}-{d.group(1)}', 'clubs': tags}
+    keep = sorted(items.values(), key=lambda n: (n['date'], n['url']), reverse=True)[:400]
+    p.write_text(json.dumps(keep, ensure_ascii=False, indent=0))
+    print(f'news: {len(keep)} headlines')
 
 
 def label(y):
@@ -129,7 +202,7 @@ def main(backfill):
     today = date.today()
     cur = today.year if today.month >= 7 else today.year - 1
     years = sorted(SEASONS, reverse=True) if backfill else [y for y in SEASONS if y == cur]
-    unmatched, logos, upcoming, added = {}, {}, [], 0
+    unmatched, logos, upcoming, added, club_ids = {}, {}, [], 0, {}
 
     def tid(nm, where):
         t = UPL_NAMES.get(nm)
@@ -162,10 +235,12 @@ def main(backfill):
                 if h and w:
                     upcoming.append([d, t, h, w, rnd, 'upl'])
         tbl = []
-        for nm, *nums in table(fetch(URL.format(tab='table', id=SEASONS[y]))):
+        for nm, cid, *nums in table(fetch(URL.format(tab='table', id=SEASONS[y]))):
             t = tid(nm, 'table ' + label(y))
             if t:
                 tbl.append([t] + nums)
+                if y == cur and cid:
+                    club_ids[t] = cid
         if tbl:
             standings[label(y)] = tbl
         print(f'season {label(y)}: {n} played matches, table {len(tbl)} rows')
@@ -194,6 +269,8 @@ def main(backfill):
             got += 1
         except Exception as ex:          # a missing crest must never stop the data update
             print(f'! logo {nm}: {ex}')
+    clubs_update(club_ids)
+    news_update()
     print(f'+{added} new/changed results, {len(rows)} upl.ua matches, {len(upcoming)} fixtures, {got} new logos, '
           f'unknown clubs: {sorted(unmatched) or "none"}')
 

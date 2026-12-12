@@ -42,6 +42,10 @@ FR = load('fresh.json', {})
 STANDINGS = load('standings.json', {})
 FIXTURES = [m for m in load('fixtures.json', {'matches': []})['matches'] if m[0] >= TODAY]
 ROUNDS = FR.get('rounds', {})
+CLUBS = load('clubs.json', {})
+NEWS = load('news.json', [])
+import hashlib  # noqa: E402
+CSS_V = hashlib.md5((ROOT / 'src/style.css').read_bytes()).hexdigest()[:8]   # cache-busting: new styles reach every browser at once
 
 
 def season_of(dt, comp):
@@ -326,7 +330,7 @@ def head(title, desc, path, index=True, extra=''):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}{path}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">{extra}</head><body>
+<link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{extra}</head><body>
 <header class="bar"><div class="wrap"><nav class="top"><a class="logo" href="/">WhatIf<span>Spot</span></a>
 <div class="links"><a href="/league/upl/{slug_season(CUR)}/">УПЛ {e(CUR)}</a><a href="/teams/">Команди</a><a href="/league/upl/">Історія УПЛ</a><a href="/blog/">Блог</a></div></nav></div></header>
 <main class="wrap">'''
@@ -354,13 +358,16 @@ def form_of(tid, label=None, n=5, before=None):
     for d, h, a, gh, ga, _c in ms[-n:]:
         gf, gg = (gh, ga) if h == tid else (ga, gh)
         r = 'W' if gf > gg else 'D' if gf == gg else 'L'
-        out.append((r, f'{day(d)}: {name(a if h == tid else h)} {gf}:{gg}'))
+        out.append((r, f'{day(d)}: {"вдома" if h == tid else "у гостях"} з {name(a if h == tid else h)}, {gf}:{gg}', f'{gf}:{gg}'))
     return out
 
 
 def form_html(items):
-    lab = {'W': 'В', 'D': 'Н', 'L': 'П'}
-    return '<span class="form">' + ''.join(f'<span class="{r}" title="{e(t)}">{lab[r]}</span>' for r, t in items) + '</span>'
+    return '<span class="form">' + ''.join(f'<span class="{r}" title="{e(t)}">{sc}</span>' for r, t, sc in items) + '</span>'
+
+
+FORM_NOTE = ('<div class="legend form-legend"><span><i class="fW"></i>перемога</span><span><i class="fD"></i>нічия</span>'
+             '<span><i class="fL"></i>поразка</span><span class="note">Останні 5 матчів, найсвіжіший — праворуч. Наведіть на рахунок, щоб побачити суперника.</span></div>')
 
 
 def table_html(label, rows, official, compact=False, highlight=None):
@@ -374,11 +381,11 @@ def table_html(label, rows, official, compact=False, highlight=None):
         body.append(f'<tr class="{zone}{hl}"><td class="n pos">{i}</td><td>{link(tid, True)}</td><td class="n">{P}</td>'
                     f'<td class="n hide-s">{W}</td><td class="n hide-s">{D}</td><td class="n hide-s">{L}</td>'
                     f'<td class="n hide-s">{GF}:{GA}</td><td class="n">{GF - GA:+d}</td><td class="n b">{Pts}</td>{frm}</tr>')
-    fh = '' if compact else '<th class="hide-s">Форма</th>'
+    fh = '' if compact else '<th class="hide-s">Останні 5 матчів</th>'
     src = 'Офіційна таблиця upl.ua.' if official else 'Таблиця розрахована з результатів матчів; можливі незначні розбіжності з офіційною.'
     return (f'<div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Команда</th><th class="n">І</th><th class="n hide-s">В</th>'
             f'<th class="n hide-s">Н</th><th class="n hide-s">П</th><th class="n hide-s">М’ячі</th><th class="n">±</th><th class="n">О</th>{fh}</tr></thead>'
-            f'<tbody>{"".join(body)}</tbody></table></div><div class="note mt8">{src}</div>')
+            f'<tbody>{"".join(body)}</tbody></table></div>{"" if compact else FORM_NOTE}<div class="note mt8">{src}</div>')
 
 
 def leaders(label):
@@ -391,7 +398,7 @@ def leaders(label):
     dfn = min(rows, key=lambda r: (r[6] / max(r[1], 1), r[6]))
 
     def fpts(tid):
-        return sum({'W': 3, 'D': 1, 'L': 0}[r] for r, _ in form_of(tid, label))
+        return sum({'W': 3, 'D': 1, 'L': 0}[f[0]] for f in form_of(tid, label))
     hot = max(rows, key=lambda r: (fpts(r[0]), r[7]))
     cards = [
         ('Лідер' if label == CUR else 'Переможець', lead[0], f'{lead[7]} {plural(lead[7], "очко", "очки", "очок")} після {lead[1]} {plural(lead[1], "туру", "турів", "турів")}'),
@@ -503,13 +510,147 @@ def fixtures_block(tid):
     return f'<section class="card"><h2 class="h">Наступні матчі</h2><div class="fxs">{"".join(li)}</div></section>'
 
 
+def upl_history(tid):
+    """[(season, place, teams)] in the UPL (finished seasons only, spring 1992 excluded)."""
+    out = []
+    for lab in SEASONS:
+        if lab in ('1992', CUR):
+            continue
+        pl = place(tid, lab)
+        if pl:
+            out.append((lab, pl[0], pl[1]))
+    return out
+
+
+def ordinal(n):
+    return f'{n}-е'
+
+
+def team_story(tid, S):
+    """Plain-language description of the club, written from the data (unique text for every club page)."""
+    t, c = T[tid], CLUBS.get(tid, {})
+    nm = t['uk']
+    ps = []
+    s1 = f'«{nm}» — футбольний клуб з міста {t["city"]}'
+    if c.get('founded') and c['founded'][:4].isdigit():
+        s1 += f', заснований {day(c["founded"])} року'
+    s1 += '.'
+    if c.get('stadium'):
+        s1 += f' Домашня арена — стадіон {c["stadium"]}.'
+    if c.get('coach'):
+        s1 += f' Головний тренер — {c["coach"]}.'
+    ps.append(s1)
+    hist = upl_history(tid)
+    g, sv, b = S['medals']
+    s2 = (f'У нашій базі — {num(S["n"])} {plural(S["n"], "офіційний матч", "офіційні матчі", "офіційних матчів")} клубу з {S["ms"][0]["d"][:4]} року: '
+          f'{num(S["W"])} {plural(S["W"], "перемога", "перемоги", "перемог")} ({pct(S["W"], S["n"])}), {num(S["D"])} {plural(S["D"], "нічия", "нічиї", "нічиїх")} '
+          f'і {num(S["L"])} {plural(S["L"], "поразка", "поразки", "поразок")}.')
+    if hist:
+        best = min(h[1] for h in hist)
+        best_s = [h[0] for h in hist if h[1] == best]
+        s2 += (f' У Прем’єр-лізі команда провела {len(hist)} {plural(len(hist), "завершений сезон", "завершені сезони", "завершених сезонів")}; '
+               f'найкраще місце — {ordinal(best)}' + (f' ({", ".join(best_s[:3])}{"…" if len(best_s) > 3 else ""})' if best > 1 else '') + '.')
+    if g or sv or b:
+        s2 += (f' На рахунку клубу {g} {plural(g, "чемпіонство", "чемпіонства", "чемпіонств")} України, {sv} {plural(sv, "срібло", "срібла", "срібел")} '
+               f'і {b} {plural(b, "бронза", "бронзи", "бронз")}.')
+    su = [k for k, v in S['seasons'] if v['c'] == 'ussr']
+    if su:
+        s2 += f' У вищій лізі чемпіонату СРСР «{nm}» зіграв {len(su)} {plural(len(su), "сезон", "сезони", "сезонів")}.'
+    ps.append(s2)
+    if tid in CURRENT:
+        rows, _ = TABLES[CUR]
+        r = next(x for x in rows if x[0] == tid)
+        pl = place(tid, CUR)[0]
+        fm = form_of(tid, CUR)
+        fw = sum(f[0] == 'W' for f in fm)
+        s3 = (f'У сезоні {CUR} після {r[1]} {plural(r[1], "матчу", "матчів", "матчів")} «{nm}» посідає {ordinal(pl)} місце з {r[7]} '
+              f'{plural(r[7], "очком", "очками", "очками")} ({r[2]}–{r[3]}–{r[4]}, м’ячі {r[5]}:{r[6]}). '
+              f'В останніх {len(fm)} матчах — {fw} {plural(fw, "перемога", "перемоги", "перемог")}.')
+        nx = [m for m in FIXTURES if tid in (m[2], m[3])]
+        if nx:
+            d, tm, h, a, rnd, _c = nx[0]
+            opp = a if h == tid else h
+            s3 += f' Наступний матч — {when(d, tm)}, {"вдома" if h == tid else "у гостях"} проти «{name(opp)}» ({rnd}-й тур).'
+        ps.append(s3)
+    top = max(S['opp'].items(), key=lambda kv: kv[1]['n'])
+    k, v = top
+    s4 = (f'Найчастіший суперник — «{name(k)}»: {v["n"]} {plural(v["n"], "матч", "матчі", "матчів")}, {v["W"]} {plural(v["W"], "перемога", "перемоги", "перемог")}, '
+          f'{v["D"]} {plural(v["D"], "нічия", "нічиї", "нічиїх")} і {v["L"]} {plural(v["L"], "поразка", "поразки", "поразок")}.')
+    bg = S['big']
+    if bg['gf'] - bg['ga'] >= 3:
+        s4 += f' Найбільша перемога — {bg["gf"]}:{bg["ga"]} над «{name(bg["opp"])}» ({day(bg["d"])}).'
+    ps.append(s4)
+    return ps
+
+
+def info_card(tid, S):
+    t, c = T[tid], CLUBS.get(tid, {})
+    hist = upl_history(tid)
+    rows = [('Місто', t['city'])]
+    if c.get('founded') and c['founded'][:4].isdigit():
+        rows.append(('Засновано', day(c['founded'])))
+    for k, lab in (('stadium', 'Стадіон'), ('coach', 'Головний тренер'), ('president', 'Президент')):
+        if c.get(k):
+            rows.append((lab, c[k]))
+    if hist:
+        rows.append(('Сезонів в УПЛ', str(len(hist) + (1 if tid in CURRENT else 0))))
+        rows.append(('Найкраще місце в УПЛ', ordinal(min(h[1] for h in hist))))
+    g, sv, b = S['medals']
+    if g:
+        rows.append(('Чемпіонства України', str(g)))
+    out = ''.join(f'<div class="kv"><span>{e(k)}</span><b>{e(v)}</b></div>' for k, v in rows)
+    if c.get('site'):
+        site = c['site'] if c['site'].startswith('http') else 'https://' + c['site']
+        out += f'<div class="kv"><span>Офіційний сайт</span><b><a href="{e(site)}" rel="nofollow noopener" target="_blank">{e(c["site"])}</a></b></div>'
+    return f'<div class="card"><h2 class="h">Коротко про клуб</h2>{out}</div>'
+
+
+def news_block(tid):
+    items = [n for n in NEWS if tid in n.get('clubs', [])][:6]
+    if not items:
+        return ''
+    li = ''.join(f'<li><span class="note">{e(day(n["date"]))}</span><a href="{e(n["url"])}" rel="noopener" target="_blank">{e(n["title"])}</a></li>' for n in items)
+    return f'<section class="card"><h2 class="h">Новини</h2><ul class="news">{li}</ul><div class="note mt8">Заголовки з офіційного сайту УПЛ — upl.ua.</div></section>'
+
+
+def faq(tid, S):
+    t, c = T[tid], CLUBS.get(tid, {})
+    nm = t['uk']
+    qa = []
+    g, sv, b = S['medals']
+    champs = [lab for lab in SEASONS if champion(lab) == tid]
+    if g:
+        qa.append((f'Скільки разів «{nm}» ставав чемпіоном України?',
+                   f'{g} {plural(g, "раз", "рази", "разів")}: {", ".join(champs)}.'))
+    if tid in CURRENT:
+        r = next(x for x in TABLES[CUR][0] if x[0] == tid)
+        qa.append((f'Яке місце «{nm}» займає в УПЛ {CUR}?', f'{ordinal(place(tid, CUR)[0])} місце, {r[7]} {plural(r[7], "очко", "очки", "очок")} після {r[1]} {plural(r[1], "матчу", "матчів", "матчів")}.'))
+    nx = [m for m in FIXTURES if tid in (m[2], m[3])]
+    if nx:
+        d, tm, h, a, rnd, _c = nx[0]
+        qa.append((f'Коли наступний матч «{nm}»?', f'{when(d, tm)}: «{name(h)}» — «{name(a)}», {rnd}-й тур УПЛ.'))
+    if c.get('coach'):
+        qa.append((f'Хто головний тренер «{nm}»?', f'{c["coach"]} (за даними upl.ua).'))
+    if c.get('stadium'):
+        qa.append((f'Де грає «{nm}»?', f'Домашній стадіон — {c["stadium"]}, {t["city"]}.'))
+    bg = S['big']
+    qa.append((f'Яка найбільша перемога «{nm}»?', f'{bg["gf"]}:{bg["ga"]} над «{name(bg["opp"])}», {day(bg["d"])}.'))
+    html_ = ''.join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in qa)
+    schema = {'@context': 'https://schema.org', '@type': 'FAQPage',
+              'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa]}
+    return f'<section class="card"><h2 class="h">Питання й відповіді</h2>{html_}</section>{ld(schema)}'
+
+
 def team_page(tid, S, index):
     t = T[tid]
     first = S['ms'][0]['d']
     g, s_, b = S['medals']
-    title = f'{t["uk"]}: статистика, трофеї, розклад і вся історія матчів | WhatIfSpot'
-    desc = (f'{t["uk"]} у цифрах з {first[:4]} року: {num(S["n"])} матчів, {num(S["W"])} перемог'
-            + (f', {g} {plural(g, "чемпіонство", "чемпіонства", "чемпіонств")} України' if g else '') + '. Місця по сезонах, рекорди, суперники, розклад.')
+    c = CLUBS.get(tid, {})
+    title = f'{t["uk"]}: таблиця, розклад, статистика і історія клубу | WhatIfSpot'
+    desc = (f'«{t["uk"]}»: ' + (f'{place(tid, CUR)[0]}-е місце в УПЛ {CUR}, ' if tid in CURRENT else '')
+            + (f'{g} {plural(g, "чемпіонство", "чемпіонства", "чемпіонств")} України, ' if g else '')
+            + f'{num(S["n"])} матчів з {first[:4]} року. Розклад, форма, місця по сезонах, рекорди, суперники, новини'
+            + (f', стадіон {c["stadium"]}' if c.get('stadium') else '') + '.')
     extra = ld({'@context': 'https://schema.org', '@graph': [
         {'@type': 'SportsTeam', 'name': t['uk'], 'alternateName': t['en'], 'sport': 'Football',
          'location': {'@type': 'Place', 'name': t['city'] + ', Україна'}, 'url': f'{SITE}/team/{tid}/'},
@@ -534,7 +675,10 @@ def team_page(tid, S, index):
 <div class="card tile"><div class="k">Нічиї · поразки</div><div class="v">{num(S["D"])} · <span class="l">{num(S["L"])}</span></div><div class="s">{pct(S["D"], S["n"])} · {pct(S["L"], S["n"])}</div></div>
 <div class="card tile"><div class="k">Голи</div><div class="v">{num(S["gf"])}:{num(S["ga"])}</div><div class="s">забито : пропущено</div></div>
 </section>''')
+    story = ''.join(f'<p>{e(x)}</p>' for x in team_story(tid, S))
+    p.append(f'<section class="two"><div class="card story"><h2 class="h">Про клуб</h2>{story}</div>{info_card(tid, S)}</section>')
     p.append(fixtures_block(tid))
+    p.append(news_block(tid))
     ch = places_chart(tid)
     if ch:
         p.append(f'<section class="card chart"><h2 class="h">Місце в Прем’єр-лізі по сезонах</h2><div class="scroll">{ch}</div>'
@@ -568,6 +712,7 @@ def team_page(tid, S, index):
         tr = ''.join(f'<tr><td>{e(k)}</td><td class="n">{v["n"]}</td><td class="n">{v["W"]}–{v["D"]}–{v["L"]}</td><td class="n">{v["gf"]}:{v["ga"]}</td></tr>' for k, v in reversed(su))
         p.append(f'<section class="card"><details><summary class="h2s">Чемпіонат СРСР — {len(su)} {plural(len(su), "сезон", "сезони", "сезонів")}</summary>'
                  f'<div class="scroll"><table class="tbl"><thead><tr><th>Сезон</th><th class="n">Матчі</th><th class="n">В–Н–П</th><th class="n">М’ячі</th></tr></thead><tbody>{tr}</tbody></table></div></details></section>')
+    p.append(faq(tid, S))
     p.append(f'''<section class="card"><h2 class="h">Спитай про {e(t["uk"])}</h2>
 <form class="ask" onsubmit="return false"><label class="sr" for="q">Питання</label><input id="q" placeholder="Наприклад: як грали проти Шахтаря після 2014 року?" disabled><button type="button" disabled>Скоро</button></form>
 <div class="note mt8">ШІ-відповіді на будь-які питання з графіком і списком матчів — у розробці.</div></section>''')
@@ -592,12 +737,60 @@ def season_results(label):
     return ''.join(out)
 
 
+def season_intro(label):
+    rows, _ = TABLES[label]
+    if not rows or label == '1992':
+        return ''
+    ms = [m for m in DATA['matches'] if m[5] == 'upl' and season_of(m[0], 'upl')[0] == label]
+    goals = sum(m[3] + m[4] for m in ms)
+    n_ = SEASONS.index(label) + 1
+    att = max(rows, key=lambda r: r[5])
+    dfn = min(rows, key=lambda r: r[6] / max(r[1], 1))
+    big = max(ms, key=lambda m: (abs(m[3] - m[4]), m[3] + m[4])) if ms else None
+    ps = []
+    if label == CUR:
+        a, b2 = rows[0], rows[1]
+        ps.append(f'Прем’єр-ліга {label} — {n_}-й сезон чемпіонату України, {len(rows)} команд. Після {a[1]} {plural(a[1], "матчу", "матчів", "матчів")} '
+                  + f'лідирує «{name(a[0])}» з {a[7]} {plural(a[7], "очком", "очками", "очками")}; «{name(b2[0])}» відстає на {a[7] - b2[7]} '
+                  + f'{plural(a[7] - b2[7], "очко", "очки", "очок")}. На дні таблиці — «{name(rows[-1][0])}».')
+    else:
+        ch = champion(label)
+        if label in UNFINISHED:
+            ps.append(f'Прем’єр-ліга {label} — {n_}-й сезон чемпіонату України. {UNFINISHED[label]} На момент зупинки першим ішов «{name(rows[0][0])}».')
+        else:
+            pl = [r[0] for r in rows if r[0] != ch][:2]
+            ps.append(f'Прем’єр-ліга {label} — {n_}-й сезон чемпіонату України, {len(rows)} команд. Чемпіон — «{name(ch)}», '
+                      f'друге місце — «{name(pl[0])}», третє — «{name(pl[1])}». Останнє місце посів «{name(rows[-1][0])}».')
+    ps.append(f'У сезоні зіграно {len(ms)} {plural(len(ms), "матч", "матчі", "матчів")} і забито {goals} {plural(goals, "гол", "голи", "голів")} '
+              f'({dec(goals / max(len(ms), 1), 2)} за гру). Найкраща атака — «{name(att[0])}» ({att[5]}), найнадійніша оборона — «{name(dfn[0])}» '
+              f'({dfn[6]} {plural(dfn[6], "пропущений", "пропущені", "пропущених")}).'
+              + (f' Найбільша перемога — {name(big[1])} {big[3]}:{big[4]} {name(big[2])} ({day(big[0])}).' if big else ''))
+    return '<section class="card story">' + ''.join(f'<p>{e(x)}</p>' for x in ps) + '</section>'
+
+
+def league_intro(titles):
+    rank = sorted(titles.items(), key=lambda kv: -kv[1])
+    lst = ', '.join(f'«{name(k)}» ({v})' for k, v in rank)
+    cnt = defaultdict(int)
+    for m in DATA['matches']:
+        if m[5] == 'upl':
+            cnt[m[1]] += 1
+            cnt[m[2]] += 1
+    most = max(cnt.items(), key=lambda kv: kv[1])
+    clubs = len(cnt)
+    ps = [f'Чемпіонат України з футболу (з 2008 року — Прем’єр-ліга) проводиться з 1992 року. За {len(SEASONS)} '
+          f'{plural(len(SEASONS), "сезон", "сезони", "сезонів")} у вищому дивізіоні зіграли {clubs} {plural(clubs, "клуб", "клуби", "клубів")}, '
+          f'а чемпіонами ставали {len(rank)} {plural(len(rank), "команда", "команди", "команд")}: {lst}.',
+          f'Найбільше матчів у лізі провів «{name(most[0])}» — {num(most[1])}. Нижче — чемпіони й призери кожного сезону, рейтинг титулів і вічна таблиця за всі роки.']
+    return '<section class="card story">' + ''.join(f'<p>{e(x)}</p>' for x in ps) + '</section>'
+
+
 def season_page(label):
     rows, official = TABLES[label]
     cur = label == CUR
     ch = champion(label)
     title = f'УПЛ {label}: таблиця, результати, лідери' + (' і розклад' if cur else ' і чемпіон') + ' | WhatIfSpot'
-    desc = (f'Прем’єр-ліга {label}: турнірна таблиця, ' + ('лідери, форма команд, розклад найближчого туру.' if cur else
+    desc = (f'Прем’єр-ліга {label}: турнірна таблиця, ' + (f'лідер — {name(rows[0][0])}, форма команд, розклад найближчого туру, огляди турів.' if cur and rows else
             f'чемпіон — {name(ch)}, найкраща атака й оборона, результати.' if ch else 'результати і статистика сезону.'))
     p = [head(title, desc, f'/league/upl/{slug_season(label)}/', True), crumbs(('Прем’єр-ліга', '/league/upl/'), (label, None))]
     i = SEASONS.index(label)
@@ -605,6 +798,7 @@ def season_page(label):
                   for j in (i - 1, i + 1) if 0 <= j < len(SEASONS))
     status = ('Сезон триває' if cur else UNFINISHED.get(label) or (f'Чемпіон — {name(ch)}' if ch else ''))
     p.append(f'<section class="hero-league"><h1 class="h">Прем’єр-ліга {e(label)}</h1><div class="sub">{e(status)}</div><div class="navs">{nav}</div></section>')
+    p.append(season_intro(label))
     if label == '1992':
         p.append('<section class="card"><p>Перший чемпіонат незалежної України (весна 1992) пройшов у двох групах із фінальним матчем: «Таврія» перемогла «Динамо» 1:0. Тому загальна таблиця для нього не будується.</p></section>')
     else:
@@ -660,6 +854,7 @@ def league_page():
          crumbs(('Прем’єр-ліга', None))]
     p.append(f'''<section class="hero-league"><h1 class="h">Прем’єр-ліга України</h1><div class="sub">{len(SEASONS)} {plural(len(SEASONS), "сезон", "сезони", "сезонів")} з 1992 року ·
 <a href="/league/upl/{slug_season(CUR)}/">поточний сезон {e(CUR)} →</a></div></section>
+{league_intro(titles)}
 <section><h2 class="h">Чемпіонські титули</h2><div class="grid">{cards}</div></section>
 <section class="card"><h2 class="h">Чемпіони і призери по сезонах</h2><div class="scroll"><table class="tbl"><thead><tr><th>Сезон</th><th>🥇 Чемпіон</th><th class="hide-s">🥈 Срібло</th><th class="hide-s">🥉 Бронза</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
 <div class="note mt8">З 2015/16 — офіційні таблиці upl.ua; раніше чемпіони за офіційними підсумками, призери розраховані з результатів.</div></section>
