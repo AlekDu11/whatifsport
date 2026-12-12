@@ -3718,20 +3718,20 @@ def nt_index_page():
 
 # ---------- national team players (Wikidata, CC0): /gravets/<name>-<qid>/ ----------
 _NP = load('nt_players.json', {}).get('teams', {})
-NTP_MIN = 5                            # a player page needs this many caps (or a spell since 2022 — the current generation)
+NTP_MIN = 10                           # a player page needs this many caps (or a current spell that started in 2022+)
 NTP_INDEX = 20                         # …and is indexable from this many caps
 NTP = {}                               # qid → dict
 for _team, _blk in _NP.items():
     for _r in _blk.get('players', []):
         _q, _uk, _en, _born, _pos, _caps, _goals, _from, _to, _h, _bp, _club, _cc = _r
-        if not (_uk or _en):
+        if not _uk:                      # pages only for players with a Ukrainian name on Wikidata — grows as Wikidata grows
             continue
-        if _caps < NTP_MIN and not (_from and _from >= '2022'):
+        if _caps < NTP_MIN and not (_from and _from >= '2022' and not _to):
             continue
         cur = NTP.get(_q)
         if cur and cur['caps'] >= _caps:
             continue
-        NTP[_q] = {'q': _q, 'team': _team, 'uk': _uk, 'en': _en, 'born': _born, 'pos': _pos, 'caps': _caps, 'goals': _goals,
+        NTP[_q] = {'q': _q, 'team': _team, 'uk': _uk, 'en': _en, 'born': _born if re.match(r'^(19|20)\d\d-\d\d-\d\d$', _born or '') else '', 'pos': _pos, 'caps': _caps, 'goals': _goals,
                    'from': _from, 'to': _to, 'h': _h, 'bp': _bp, 'club': _club, 'cc': _cc}
 NTP_BY_EN = defaultdict(list)
 for _np in NTP.values():
@@ -4339,7 +4339,11 @@ def main():
         for q_ in NTP:
             if NTP[q_]['team'] not in NT_TEAMS:
                 continue
-            u, idx_, html_ = ntp_page(q_)
+            try:
+                u, idx_, html_ = ntp_page(q_)
+            except Exception as ex:      # odd Wikidata values must not stop the build
+                print(f'! player {q_}: {ex!r}')
+                continue
             write(u, html_)
             nq_ += 1
             if idx_:

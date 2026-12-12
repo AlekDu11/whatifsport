@@ -116,3 +116,9 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   («збірна Бразилії»; overrides in GEN_OVR). Pages: /zbirni/<slug>/ for countries with ≥NT_MIN=40 matches (indexable ≥100),
   /zbirni/<a>-vs-<b>/ for pairs with ≥NT_PAIR=8 meetings (Ukraine first, else alphabetical by slug; every Ukraine pair
   exists; indexable ≥10, Ukraine ≥3). National teams are in the header search. Next: their clubs (owner).
+- National team players (Dec 2026): scripts/fetch_nt_players.py (weekly, .github/workflows/players.yml) ← Wikidata SPARQL
+  (CC0; teams found via their English Wikipedia article «<X> national football team», ALIAS for exceptions) →
+  data/nt_players.json (one team per line). Pages /gravets/<translit>-<qid>/ (`ntp_page`) only for players with a Ukrainian
+  label and ≥NTP_MIN=10 caps or a current spell from 2022 (≈6.8k); indexable ≥20 caps. Goals list matched by English
+  name to the intl scorers. «Гравці» tab on every national team page. NO PHOTOS — player photos are not ours to publish;
+  initials avatar + flag instead. Watch Vercel output size (dist ≈240 MB, ≈10.6k files).
