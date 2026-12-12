@@ -29,11 +29,13 @@ jobs:
           python-version: '3.12'
       - name: Fetch new matches
         run: python3 scripts/fetch_upl.py ${{ inputs.backfill && '--backfill' || '' }}
+      - name: Club colours from crests
+        run: pip install -q pillow && python3 scripts/crest_colors.py
       - name: Check the site still builds
         run: python3 scripts/build.py
       - name: Commit if anything changed
         run: |
-          git add data/fresh.json data/unmatched.json data/fixtures.json data/standings.json data/clubs.json data/news.json src/logos
+          git add data/fresh.json data/unmatched.json data/fixtures.json data/standings.json data/clubs.json data/news.json data/colors.json src/logos
           if git diff --cached --quiet; then echo "No new matches"; exit 0; fi
           git config user.name "whatifsport-bot"
           git config user.email "whatifsport-bot@users.noreply.github.com"

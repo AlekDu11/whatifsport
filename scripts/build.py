@@ -44,6 +44,7 @@ STANDINGS = load('standings.json', {})
 FIXTURES = [m for m in load('fixtures.json', {'matches': []})['matches'] if m[0] >= TODAY]
 ROUNDS = FR.get('rounds', {})
 CLUBS = load('clubs.json', {})
+COLORS = load('colors.json', {})   # main crest colour per club (scripts/crest_colors.py)
 NEWS = load('news.json', [])
 import hashlib  # noqa: E402
 CSS_V = hashlib.md5((ROOT / 'src/style.css').read_bytes()).hexdigest()[:8]   # cache-busting: new styles reach every browser at once
@@ -333,13 +334,26 @@ def head(title, desc, path, index=True, extra=''):
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{extra}</head><body>
 <header class="bar"><div class="wrap"><nav class="top"><a class="logo" href="/">WhatIf<span>Spot</span></a>
+<div class="search"><input id="qs" type="search" placeholder="Знайти команду" aria-label="Знайти команду" autocomplete="off"><div id="qsr" class="qsr" hidden></div></div>
 <div class="links"><a href="/league/upl/{slug_season(CUR)}/">УПЛ {e(CUR)}</a><a href="/teams/">Команди</a><a href="/league/upl/">Історія УПЛ</a><a href="/blog/">Блог</a></div></nav></div></header>
 <main class="wrap">'''
 
 
+def search_index(stats):
+    """Small JSON for the header search: [id, Ukrainian name, city, other names, matches]. Grows with the database."""
+    out = []
+    for k, t in T.items():
+        if k not in stats:
+            continue
+        alt = ' '.join([t.get('en', '')] + list(t.get('idents', [])))
+        out.append([k, t['uk'], t['city'], alt, stats[k]['n'], 1 if k in CURRENT else 0])
+    out.sort(key=lambda r: (-r[5], -r[4]))
+    return json.dumps(out, ensure_ascii=False, separators=(',', ':'))
+
+
 def foot():
     return f'''</main><footer><div class="wrap"><div class="flinks"><a href="/league/upl/">Прем'єр-ліга</a><a href="/league/ussr/">Чемпіонат СРСР</a><a href="/teams/">Команди</a><a href="/blog/">Блог</a><a href="/about/">Про дані</a></div>
-<p>Дані: архів <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ODC-By) і <a href="https://upl.ua/">офіційний сайт УПЛ</a> (сезони з 2015/16, розклад і таблиці). Останній матч у базі — {day(DATA["last_match"])}. Кубки та єврокубки після вересня 2025 поки не враховані.</p></div></footer></body></html>'''
+<p>Дані: архів <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ODC-By) і <a href="https://upl.ua/">офіційний сайт УПЛ</a> (сезони з 2015/16, розклад і таблиці). Останній матч у базі — {day(DATA["last_match"])}. Кубки та єврокубки після вересня 2025 поки не враховані.</p></div></footer><script src="/assets/search.js?v={CSS_V}" defer></script></body></html>'''
 
 
 def crumbs(*items):
@@ -431,6 +445,146 @@ def next_round_html():
     rows = ''.join(f'<div class="fx"><div class="when">{e(when(d, t))}</div><div class="teams">{link(h, True)}<span class="vs">—</span>{link(w, True)}</div>'
                    f'<div class="note">історія: {e(h2h_line(h, w))}</div></div>' for d, t, h, w, _r, _c in games)
     return f'<section class="card"><h2 class="h">{rnd}-й тур УПЛ {e(CUR)}</h2><div class="fxs">{rows}</div><div class="note mt8">Розклад — з офіційного календаря УПЛ, київський час.</div></section>'
+
+
+# ---------- season path: place after every round ----------
+_PATH = {}
+
+
+def season_path(label):
+    """[(round, {team: place})] for a season with upl.ua round numbers; cached."""
+    if label in _PATH:
+        return _PATH[label]
+    by = defaultdict(list)
+    for key, rnd in ROUNDS.items():
+        d = key.split('|')[0]
+        if season_of(d, 'upl')[0] == label:
+            by[rnd].append(d)
+    out = []
+    for rnd in sorted(by):
+        ds = sorted(by[rnd])
+        cut = ds[len(ds) // 2]
+        rows = table_through(label, cut)
+        if rows:
+            out.append((rnd, {r[0]: i + 1 for i, r in enumerate(rows)}))
+    _PATH[label] = out
+    return out
+
+
+def path_chart(label, focus=None):
+    """Bump chart: every club's place after each round. focus = one club highlighted (team page)."""
+    path = season_path(label)
+    if len(path) < 3:
+        return ''
+    teams = list(path[-1][1])
+    n = max(len(x[1]) for x in path)
+    W, H, L, R, TOP, BOT = 1000, 40 + n * 26, 40, 200 if not focus else 30, 20, 20 + (n - 1) * 26
+    X = lambda i: L + i / (len(path) - 1) * (W - L - R)
+    Y = lambda p: TOP + (p - 1) / max(n - 1, 1) * (BOT - TOP)
+    out = [f'<svg viewBox="0 0 {W} {H + 30}" role="img" aria-label="Місце в таблиці після кожного туру, {e(label)}" class="bump">']
+    for p in range(1, n + 1):
+        out.append(f'<text x="{L - 12}" y="{Y(p) + 5:.0f}" fill="#8B95A3" font-size="14" text-anchor="end">{p}</text>')
+    for i, (rnd, _m) in enumerate(path):
+        if i % max(1, len(path) // 10) == 0 or i == len(path) - 1:
+            out.append(f'<text x="{X(i):.0f}" y="{H + 18}" fill="#8B95A3" font-size="14" text-anchor="middle">{rnd}</text>')
+    order = sorted(teams, key=lambda t: (t == focus, -path[-1][1][t]))
+    for t in order:
+        pts = [(i, m[t]) for i, (_r, m) in enumerate(path) if t in m]
+        col = COLORS.get(t, '#C6F432')
+        if focus:
+            on = t == focus
+            stroke, w, op = (col if on else '#3A4350'), (4 if on else 1.5), (1 if on else .7)
+        else:
+            stroke, w, op = col, 2.5, .9
+        line = ' '.join(f'{X(i):.0f},{Y(p):.0f}' for i, p in pts)
+        last_i, last_p = pts[-1]
+        lab = ''
+        if not focus:
+            lab = f'<text x="{X(last_i) + 12:.0f}" y="{Y(last_p) + 5:.0f}" font-size="14" fill="#E8ECF1">{e(name(t))}</text>'
+        dots = ''.join(f'<circle cx="{X(i):.0f}" cy="{Y(p):.0f}" r="{4 if (focus and t == focus) or not focus else 0}" fill="{stroke}"><title>{e(name(t))}: {p}-е місце після {path[i][0]}-го туру</title></circle>' for i, p in pts)
+        out.append(f'<g class="ln" opacity="{op}"><polyline points="{line}" fill="none" stroke="{stroke}" stroke-width="{w}" stroke-linejoin="round"/>{dots}{lab}</g>')
+    out.append('</svg>')
+    return ''.join(out)
+
+
+# ---------- match of the day ----------
+def poisson(k, lam):
+    from math import exp, factorial
+    return exp(-lam) * lam ** k / factorial(k)
+
+
+def match_odds(h, a, label):
+    """Simple goal model from this season's home/away scoring (Poisson). Returns (P home, P draw, P away, xg h, xg a) or None."""
+    ms = [m for m in DATA['matches'] if m[5] == 'upl' and season_of(m[0], 'upl')[0] == label]
+    if len(ms) < 40:
+        return None
+    hg = sum(m[3] for m in ms) / len(ms)
+    ag = sum(m[4] for m in ms) / len(ms)
+
+    def rate(t, side):
+        home = [m for m in ms if m[1] == t]
+        away = [m for m in ms if m[2] == t]
+        if side == 'h':
+            sc = sum(m[3] for m in home) / max(len(home), 1) / hg
+            return sc, sum(m[4] for m in home) / max(len(home), 1) / ag
+        sc = sum(m[4] for m in away) / max(len(away), 1) / ag
+        return sc, sum(m[3] for m in away) / max(len(away), 1) / hg
+    ha, hd = rate(h, 'h')
+    aa, ad = rate(a, 'a')
+    # shrink toward the league average: half a season of data is noisy
+    k = .6
+    lh = hg * (k * ha + 1 - k) * (k * ad + 1 - k)
+    la = ag * (k * aa + 1 - k) * (k * hd + 1 - k)
+    pw = pd = pa = 0
+    for i in range(10):
+        for j in range(10):
+            pr = poisson(i, lh) * poisson(j, la)
+            if i > j:
+                pw += pr
+            elif i == j:
+                pd += pr
+            else:
+                pa += pr
+    tot = pw + pd + pa
+    return pw / tot, pd / tot, pa / tot, lh, la
+
+
+def match_of_day():
+    if not FIXTURES or CUR not in TABLES:
+        return ''
+    rnd = FIXTURES[0][4]
+    games = [m for m in FIXTURES if m[4] == rnd]
+    rows, _ = TABLES[CUR]
+    pos = {r[0]: i + 1 for i, r in enumerate(rows)}
+
+    def interest(m):
+        h, a = m[2], m[3]
+        ph, pa_ = pos.get(h, 20), pos.get(a, 20)
+        return min(ph, pa_) * 1.5 + max(ph, pa_) * .5 - min(h2h(h, a)[0], 100) / 40   # top clubs first, then the closer pairing
+    d, tm, h, a, rnd, _c = min(games, key=interest)
+    nn, w, dr, l = h2h(h, a)
+    ms = [m for m in DATA['matches'] if {m[1], m[2]} == {h, a}]
+    od = match_odds(h, a, CUR)
+
+    def side(t):
+        r = next(x for x in rows if x[0] == t)
+        return (f'<a class="motd-team" href="/team/{t}/" style="--club:{COLORS.get(t, "#C6F432")}">{crest(t, 64)}<b>{e(name(t))}</b>'
+                f'<span class="note">{pos[t]}-е місце · {r[7]} {plural(r[7], "очко", "очки", "очок")}</span>{form_html(form_of(t, CUR))}</a>')
+    bar = ''
+    if od:
+        pw, pd, pa, lh, la = od
+        bar = (f'<div class="odds"><div class="obar"><span style="width:{pw * 100:.0f}%;background:{COLORS.get(h, "#C6F432")}"></span>'
+               f'<span style="width:{pd * 100:.0f}%" class="od"></span><span style="width:{pa * 100:.0f}%;background:{COLORS.get(a, "#FF8A5C")}"></span></div>'
+               f'<div class="olab"><span>Перемога господарів {pw * 100:.0f}%</span><span>Нічия {pd * 100:.0f}%</span><span>Перемога гостей {pa * 100:.0f}%</span></div>'
+               f'<div class="note">Очікувані голи: {dec(lh, 1)} — {dec(la, 1)}. Проста модель за голами обох команд у цьому сезоні (вдома і на виїзді). Це статистика, а не порада для ставок.</div></div>')
+    h2 = (f'За всю історію — {nn} {plural(nn, "матч", "матчі", "матчів")}: {w} {plural(w, "перемога", "перемоги", "перемог")} «{name(h)}», '
+          f'{dr} {plural(dr, "нічия", "нічиї", "нічиїх")}, {l} {plural(l, "перемога", "перемоги", "перемог")} «{name(a)}».' if nn else 'Команди ще не грали між собою.')
+    last = ''
+    if ms:
+        m = ms[-1]
+        last = f' Останній раз: {day(m[0])}, {name(m[1])} {m[3]}:{m[4]} {name(m[2])}.'
+    return (f'<section class="card motd"><div class="motd-k">Матч туру · {rnd}-й тур · {e(when(d, tm))}</div>'
+            f'<div class="motd-row">{side(h)}<div class="motd-vs">—</div>{side(a)}</div>{bar}<p class="motd-h2h">{e(h2 + last)}</p></section>')
 
 
 # ---------- team page ----------
@@ -684,7 +838,8 @@ def team_page(tid, S, index):
         pl = place(tid, CUR)
         now = f'<a class="pill" href="/league/upl/{slug_season(CUR)}/">{pl[0]}-е місце в УПЛ {e(CUR)}</a>'
     note = f'<div class="note mt8">{e(t["note"])}</div>' if t.get('note') else ''
-    p.append(f'''<section class="hero-team">{crest(tid, 88)}<div><h1 class="h">{e(t["uk"])}</h1>
+    col = COLORS.get(tid)
+    p.append(f'''<section class="hero-team{' tinted' if col else ''}"{f' style="--club:{col}"' if col else ''}>{crest(tid, 88)}<div><h1 class="h">{e(t["uk"])}</h1>
 <div class="sub">{e(t["city"])} · у базі з {day(first)} · {num(S["n"])} матчів</div>{now}{note}</div></section>''')
     trophies = ''
     if g or s_ or b:
@@ -699,6 +854,10 @@ def team_page(tid, S, index):
     p.append(f'<section class="two"><div class="card story"><h2 class="h">Про клуб</h2>{story}</div>{info_card(tid, S)}</section>')
     p.append(fixtures_block(tid))
     p.append(news_block(tid))
+    if tid in CURRENT:
+        pc = path_chart(CUR, tid)
+        if pc:
+            p.append(f'<section class="card"><h2 class="h">Шлях у сезоні {e(CUR)}</h2><div class="sub">Місце в таблиці після кожного туру. Кольорова лінія — «{e(t["uk"])}», сірі — інші клуби.</div><div class="chart scroll">{pc}</div></section>')
     ch = places_chart(tid)
     if ch:
         p.append(f'<section class="card chart"><h2 class="h">Місце в Прем’єр-лізі по сезонах</h2><div class="scroll">{ch}</div>'
@@ -824,6 +983,9 @@ def season_page(label):
     else:
         p.append(f'<section><h2 class="h">{"Лідери сезону" if cur else "Підсумки сезону"}</h2>{leaders(label)}</section>')
         p.append(f'<section class="card"><h2 class="h">Турнірна таблиця</h2>{table_html(label, rows, official)}</section>')
+        pc = path_chart(label)
+        if pc:
+            p.append(f'<section class="card"><h2 class="h">Шлях сезону</h2><div class="sub">Місце кожного клубу після кожного туру. Наведіть на лінію, щоб виділити команду.</div><div class="chart scroll">{pc}</div></section>')
     if cur:
         p.append(next_round_html())
     res = season_results(label)
@@ -1037,6 +1199,7 @@ def home_page(stats):
     p.append(f'''<section class="hero"><h1 class="h">Український футбол у цифрах</h1>
 <p>Таблиця і розклад УПЛ, лідери сезону, огляди турів і повна історія {len(stats)} клубів — {num(total)} матчів з 1936 року.</p></section>
 <section><h2 class="h">Лідери сезону {e(CUR)}</h2>{leaders(CUR) if CUR in TABLES else ""}</section>
+{match_of_day()}
 <section class="two">{tbl}<div>{next_round_html()}<section class="card"><h2 class="h">Свіже в блозі</h2><div class="posts mini">{posts}</div><p class="mt8"><a href="/blog/">Усі огляди →</a></p></section></div></section>
 <section><h2 class="h">Клуби УПЛ {e(CUR)}</h2><div class="clubs">{clubs}</div><p class="mt8"><a href="/teams/">Усі {len(stats)} команд, включно з історичними →</a></p></section>
 <section class="card"><h2 class="h">Спитай про футбол що завгодно</h2>
@@ -1075,7 +1238,7 @@ def about_page():
 
 
 def write(path, text):
-    f = DIST / path.strip('/') / 'index.html' if not path.endswith(('.html', '.xml', '.txt')) else DIST / path.strip('/')
+    f = DIST / path.strip('/') / 'index.html' if not path.endswith(('.html', '.xml', '.txt', '.json')) else DIST / path.strip('/')
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(text)
 
@@ -1086,10 +1249,12 @@ def main():
         shutil.rmtree(DIST)
     (DIST / 'assets').mkdir(parents=True)
     shutil.copy(ROOT / 'src/style.css', DIST / 'assets/style.css')
+    shutil.copy(ROOT / 'src/search.js', DIST / 'assets/search.js')
     if (ROOT / 'src/logos').exists():
         shutil.copytree(ROOT / 'src/logos', DIST / 'logos')
     ARTICLES = sorted(round_articles() + derby_article(), key=lambda a: a['date'], reverse=True)
     stats = {t['id']: s for t in TEAMS if (s := team_stats(t['id']))}
+    write('/assets/teams.json', search_index(stats))
     urls = ['/', '/teams/', '/about/', '/league/upl/', '/league/ussr/', '/blog/']
     for tid, S in stats.items():
         idx = S['n'] >= INDEX_MIN or tid in CURRENT
