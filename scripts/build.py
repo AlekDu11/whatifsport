@@ -1001,7 +1001,7 @@ def fixture_insight(h, a, upto='9999'):
                 cands.append((1, f'Грає лідер чемпіонату — «{name(lead)}».'))
     if not cands and meet:
         w, d_, l = rec(meet, h)
-        cands.append((0, f'Очні матчі: {w}–{d_}–{l} на користь «{name(h) if w >= l else name(a)}».' if w != l else f'Очні матчі: {w} перемог у кожного, {d_} нічиїх.'))
+        cands.append((0, f'Очні матчі: {w}–{d_}–{l} на користь «{name(h) if w >= l else name(a)}».' if w != l else f'Очні матчі: по {w} {plural(w, "перемозі", "перемоги", "перемог")} в кожного, {d_} {plural(d_, "нічия", "нічиї", "нічиїх")}.'))
     return max(cands)[1] if cands else ''
 
 
@@ -1212,6 +1212,7 @@ def next_card(tid):
     return (f'<div class="card now"><div class="k-acc">Наступний матч</div><div class="nm">{crest(h, 30)} {e(name(h))} — {e(name(a))} {crest(a, 30)}</div>'
             f'<div class="note">{e(when(d, tm))} · {"вдома" if h == tid else "у гостях"} · {rnd}-й тур</div>'
             + (f'<p>{e(ins)}</p>' if ins else '')
+            + (('<h3 class="h3 mt8">На що звернути увагу</h3><ul class="sw">' + ''.join(f'<li>{e(x)}</li>' for x in mu) + '</ul>') if (mu := matchup_lines(tid, a if h == tid else h, h == tid)) else '')
             + (f'<p class="note">{e(fp)}</p>' if (fp := fixture_pattern(h, a)) else '')
             + (f'<p class="note">Ще {len(pp)} {plural(len(pp), "перенесений матч", "перенесені матчі", "перенесених матчів")} без нової дати.</p>' if pp else '')
             + (f'<p>{more}</p>' if more else '') + '</div>')
@@ -1288,7 +1289,12 @@ def team_page(tid, S, index):
     ov = []
     if current:
         ov.append(f'<section class="two">{next_card(tid)}{form_card(tid)}</section>')
-    ov.append(f'<section><h2 class="h">Головне в цифрах</h2>{insight_cards(club_insights(tid, S))}</section>')
+    ts_ = table_state(tid) if current else ''
+    if ts_:
+        ov.append(f'<section><h2 class="h">Де команда зараз</h2>{ts_}</section>')
+        ov.append(strengths_block(tid))
+    else:
+        ov.append(f'<section><h2 class="h">Головне в цифрах</h2>{insight_cards(club_insights(tid, S))}</section>')
     S_ = play_style(tid) if tid in CURRENT else None
     if S_:
         _sc, lead_ = style_cards(tid)
@@ -2726,6 +2732,176 @@ def dots_html(ms, t, fn):
     return f'<div class="dots" aria-hidden="true">{"".join(out)}</div>'
 
 
+# ---------- useful analytics: the club against the rest of the league ----------
+# key: (better is 'hi' or 'lo', text for a strength, text for a weakness, unit formatter)
+METRICS = {
+    'gf': ('hi', 'Атака: {v} гола за матч', 'Атака: лише {v} гола за матч', lambda v: dec(v, 1)),
+    'ga': ('lo', 'Оборона: {v} пропущеного за матч', 'Оборона: {v} пропущеного за матч', lambda v: dec(v, 1)),
+    'home': ('hi', 'Удома: {v} очка за матч', 'Удома: лише {v} очка за матч', lambda v: dec(v, 1)),
+    'away': ('hi', 'На виїзді: {v} очка за матч', 'На виїзді: лише {v} очка за матч', lambda v: dec(v, 1)),
+    'cs': ('hi', '«Сухі» матчі: {v}', '«Сухі» матчі: лише {v}', lambda v: str(int(v))),
+    'first': ('hi', 'Забиває першим у {v} матчах', 'Забиває першим лише в {v} матчах', lambda v: str(int(v))),
+    'comeback': ('hi', 'Після пропущеного першим гола набирає {v} очка за матч', 'Після пропущеного першим гола — {v} очка за матч', lambda v: dec(v, 1)),
+    'drop': ('lo', 'Втратив лише {v} очок після того, як забив першим', 'Втратив {v} очок після того, як забив першим', lambda v: str(int(v))),
+    'ga15': ('lo', 'Пропустив лише {v} у перші 15 хвилин', 'Пропустив {v} у перші 15 хвилин', lambda v: str(int(v))),
+    'gf_late': ('hi', 'Забив {v} після 75-ї хвилини', 'Забив лише {v} після 75-ї хвилини', lambda v: str(int(v))),
+    'ga_late': ('lo', 'Пропустив лише {v} після 75-ї хвилини', 'Пропустив {v} після 75-ї хвилини', lambda v: str(int(v))),
+    'top': ('hi', 'Проти першої вісімки: {v} очка за матч', 'Проти першої вісімки: {v} очка за матч', lambda v: dec(v, 1)),
+    'bottom': ('hi', 'Проти другої вісімки: {v} очка за матч', 'Проти другої вісімки: лише {v} очка за матч', lambda v: dec(v, 1)),
+}
+_LM = None
+
+
+def league_metrics():
+    """{team: {metric: value}} for every current club, plus ranks {team: {metric: 1..16}} (1 = best)."""
+    global _LM
+    if _LM is not None:
+        return _LM
+    vals = {}
+    pos = {r[0]: i for i, r in enumerate(TABLES[CUR][0], 1)} if CUR in TABLES else {}
+    pts = lambda gf, ga: 3 if gf > ga else 1 if gf == ga else 0
+    for t in CURRENT:
+        ms = season_ms(t)
+        if len(ms) < 5:
+            continue
+        v = {}
+        sides = [gfga(m, t) for m in ms]
+        v['gf'] = sum(x for x, _ in sides) / len(ms)
+        v['ga'] = sum(y for _, y in sides) / len(ms)
+        hm = [m for m in ms if m[1] == t]
+        am = [m for m in ms if m[2] == t]
+        if hm:
+            v['home'] = sum(pts(m[3], m[4]) for m in hm) / len(hm)
+        if am:
+            v['away'] = sum(pts(m[4], m[3]) for m in am) / len(am)
+        v['cs'] = sum(1 for _, y in sides if y == 0)
+        for key, half in (('top', lambda o: pos.get(o, 99) <= 8), ('bottom', lambda o: pos.get(o, 0) > 8)):
+            mm = [m for m in ms if half(m[2] if m[1] == t else m[1])]
+            if len(mm) >= 3:
+                v[key] = sum(pts(*gfga(m, t)) for m in mm) / len(mm)
+        S = play_style(t)
+        if S:
+            v['first'] = len(S['first'])
+            if len(S['behind']) >= 3:
+                v['comeback'] = sum({'W': 3, 'D': 1, 'L': 0}[r] for r in S['behind']) / len(S['behind'])
+            if len(S['first']) >= 4:
+                v['drop'] = S['pts_lost']
+            v['ga15'] = S['ag'].get('1–15', 0)
+            v['gf_late'], v['ga_late'] = S['late']
+            v['gf15'] = S['for'].get('1–15', 0)
+        vals[t] = v
+    ranks = {t: {} for t in vals}
+    for k, (better, *_r) in list(METRICS.items()) + [('gf15', ('hi',))]:
+        have = [t for t in vals if k in vals[t]]
+        order = sorted(have, key=lambda t: -vals[t][k] if better == 'hi' else vals[t][k])
+        for t in have:
+            # equal values share the better place
+            ranks[t][k] = 1 + sum(1 for x in order if (vals[x][k] > vals[t][k] if better == 'hi' else vals[x][k] < vals[t][k]))
+    _LM = (vals, ranks, len(vals))
+    return _LM
+
+
+def rank_word(r, n, good):
+    if good:
+        return 'найкраще в лізі' if r == 1 else f'{r}-е місце в лізі'
+    w = n - r + 1
+    return 'найгірше в лізі' if w == 1 else f'{w}-й з кінця показник у лізі'
+
+
+def strengths(t, k=3):
+    vals, ranks, n = league_metrics()
+    if t not in vals:
+        return [], []
+    good, bad = [], []
+    for key, (better, st, wk, fmt) in METRICS.items():
+        if key not in ranks[t]:
+            continue
+        r = ranks[t][key]
+        v = vals[t][key]
+        if r <= 3:
+            line = st.format(v=fmt(v))
+            if key == 'drop' and not v:
+                line = f'Жодного втраченого очка, коли забивав першим ({vals[t]["first"]} {plural(int(vals[t]["first"]), "матч", "матчі", "матчів")})'
+            if key in ('ga15', 'ga_late') and not v:
+                line = 'Не пропустив жодного гола ' + ('у перші 15 хвилин' if key == 'ga15' else 'після 75-ї хвилини')
+            good.append((r, line + f' — {rank_word(r, n, True)}.'))
+        elif r >= n - 2:
+            bad.append((n - r, wk.format(v=fmt(v)) + f' — {rank_word(r, n, False)}.'))
+    good.sort()
+    bad.sort()
+    return [x[1] for x in good[:k]], [x[1] for x in bad[:k]]
+
+
+def strengths_block(t):
+    g, b = strengths(t)
+    if not g and not b:
+        return ''
+    nm = name(t).split(' / ')[0]
+    li = lambda xs, cls: ''.join(f'<li class="{cls}">{e(x)}</li>' for x in xs)
+    return (f'<section><h2 class="h">Сильні сторони і слабкі місця</h2><div class="two">'
+            + (f'<div class="card"><h3 class="h3">У чому «{e(nm)}» серед найкращих</h3><ul class="sw">{li(g, "plus")}</ul></div>' if g else '')
+            + (f'<div class="card"><h3 class="h3">Де «{e(nm)}» втрачає</h3><ul class="sw">{li(b, "minus")}</ul></div>' if b else '')
+            + '</div><p class="note mt8">Порівняння з усіма клубами УПЛ цього сезону.</p></section>')
+
+
+def matchup_lines(t, o, home):
+    """What to watch in the next game: where one side's strength meets the other's weakness."""
+    vals, ranks, n = league_metrics()
+    if t not in vals or o not in vals:
+        return []
+    T_, O = name(t).split(' / ')[0], name(o).split(' / ')[0]
+    rt, ro, vt, vo = ranks[t], ranks[o], vals[t], vals[o]
+    out = []
+
+    def top(r):
+        return r <= 4
+
+    def low(r):
+        return r >= n - 3
+    pairs = [
+        ('gf', 'ga', lambda a, b, x, y: f'Атака «{a}» ({dec(x["gf"], 1)} гола за матч, {rank_word(ranks[a_id]["gf"], n, True)}) проти оборони «{b}», яка пропускає {dec(y["ga"], 1)} за матч.'),
+        ('gf_late', 'ga_late', lambda a, b, x, y: f'Кінцівка: «{a}» забив {x["gf_late"]} після 75-ї хвилини, а «{b}» саме тоді пропустив {y["ga_late"]}.'),
+        ('gf15', 'ga15', lambda a, b, x, y: f'Старт матчу: «{b}» пропустив {y["ga15"]} у перші 15 хвилин, а «{a}» забиває на старті частіше за більшість ({x["gf15"]}).'),
+    ]
+    for side in ((t, o), (o, t)):
+        a_id, b_id = side
+        for ka, kb, txt in pairs:
+            if ka in ranks[a_id] and kb in ranks[b_id] and top(ranks[a_id][ka]) and low(ranks[b_id][kb]):
+                out.append((ranks[a_id][ka] + (n - ranks[b_id][kb]), txt(name(a_id).split(' / ')[0], name(b_id).split(' / ')[0], vals[a_id], vals[b_id])))
+    h, a = (t, o) if home else (o, t)
+    if 'home' in vals[h] and 'away' in vals[a]:
+        hv, av = vals[h]['home'], vals[a]['away']
+        if abs(hv - av) >= .6:
+            out.append((5, f'«{name(h).split(" / ")[0]}» удома набирає {dec(hv, 1)} очка за матч, «{name(a).split(" / ")[0]}» на виїзді — {dec(av, 1)}.'))
+    if 'comeback' in vals[t] and 'first' in vals[o] and low(rt.get('comeback', 0)) and top(ro.get('first', 99)):
+        out.append((3, f'«{O}» часто забиває першим ({vo["first"]} матчів), а «{T_}» після пропущеного першим гола набирає лише {dec(vt["comeback"], 1)} очка за матч.'))
+    out.sort()
+    return [x[1] for x in out[:3]]
+
+
+def table_state(t):
+    """Big numbers for where the club stands: place, points, pace, gaps above and below."""
+    if CUR not in TABLES:
+        return ''
+    rows = TABLES[CUR][0]
+    i = next((k for k, r in enumerate(rows) if r[0] == t), None)
+    if i is None:
+        return ''
+    r = rows[i]
+    P, Pts = r[1], r[7]
+    games = (len(rows) - 1) * 2
+    pace = round(Pts / P * games) if P else 0
+    chips = [(f'{i + 1}-е', 'місце в таблиці'), (str(Pts), f'{plural(Pts, "очко", "очки", "очок")} за {P} {plural(P, "матч", "матчі", "матчів")}'),
+             (f'≈{pace}', f'{plural(pace, "очко", "очки", "очок")} за сезон, якщо темп збережеться ({games} турів)')]
+    if i > 0:
+        d = rows[i - 1][7] - Pts
+        chips.append((str(d) if d else '=', f'{plural(d, "очко", "очки", "очок")} до {i}-го місця' if d else f'стільки ж очок, як у {i}-го місця'))
+    if i < len(rows) - 1:
+        d = Pts - rows[i + 1][7]
+        chips.append((f'+{d}' if d else '=', f'відрив від {i + 2}-го місця' if d else f'стільки ж очок, як у {i + 2}-го місця'))
+    return '<div class="chips">' + ''.join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in chips) + '</div>'
+
+
 def season_scorers_block(label):
     sc = report_scorers(label) if label in report_seasons() else {}
     if not sc:
@@ -3051,8 +3227,19 @@ def home_page(stats):
         rows, official = TABLES[CUR]
         tbl = (f'<section class="card"><div class="sec-head"><h2 class="h">Таблиця УПЛ {e(CUR)}</h2><a href="/league/upl/{slug_season(CUR)}/">Повна таблиця →</a></div>'
                f'{table_html(CUR, rows, official, compact=True)}</section>')
-    fresh = ''.join(f'<a class="row-link" href="/blog/{x["slug"]}/"><span class="sec sec-{section_of(x)[0]}">{e(section_of(x)[1])} · {e(day(x["date"]))}</span><b>{e(x["title"])}</b></a>'
-                    for x in ARTICLES[:6])
+    # a mix of sections, newest first: match news, analysis, facts — not six facts in a row
+    pools = {sec[0]: [x for x in ARTICLES if section_of(x)[0] == sec[0]] for sec in SECTIONS}
+    pick = []
+    for i in range(6):
+        for sec in ('novyny', 'analityka', 'novyny', 'fakty'):
+            pool = pools.get(sec) or []
+            if pool and len(pick) < 6:
+                pick.append(pool.pop(0))
+        if len(pick) >= 6:
+            break
+    pick.sort(key=lambda x: x['date'], reverse=True)
+    fresh = ''.join(f'<a class="fresh-i" href="/blog/{x["slug"]}/"><img src="{cover_url(x["slug"])}" alt="" loading="lazy" width="96" height="50">'
+                    f'<span><span class="sec sec-{section_of(x)[0]}">{e(section_of(x)[1])} · {e(day(x["date"]))}</span><b>{e(x["title"])}</b></span></a>' for x in pick)
     total = len(DATA['matches'])
     picker = ''.join(f'<button type="button" class="pick" data-club="{k}" title="{e(name(k))}">{crest(k, 34)}<span>{e(short(k))}</span></button>' for k in sorted(CURRENT, key=name))
     desc = f'Український футбол простими словами: матчі й таблиця УПЛ {CUR}, що означає кожен результат, «Спитай» із відповідями з цифрами, історія {len(stats)} клубів.'
@@ -3062,8 +3249,8 @@ def home_page(stats):
     p.append(ask_box())
     p.append(f'<section class="card myclub" id="myclub-box"><div class="mc-empty"><h2 class="h">Мій клуб</h2><p>Обери свій клуб — і головна показуватиме його місце, відставання від лідера і наступний матч.</p>'
              f'<div class="picks">{picker}</div></div><div class="mc-full" hidden></div></section>')
-    p.append(f'<section class="two home-cols">{matches_block()}{tbl}</section>')
-    p.append(f'<section class="card"><div class="sec-head"><h2 class="h">Свіже</h2><a href="/blog/">Усі новини →</a></div>{fresh}</section>')
+    p.append(f'<section class="two home-cols"><div class="col">{matches_block()}'
+             f'<div class="card fresh"><div class="sec-head"><h2 class="h">Свіже</h2><a href="/blog/">Усі новини →</a></div>{fresh}</div></div>{tbl}</section>')
     p.append(foot())
     return '\n'.join(p)
 
