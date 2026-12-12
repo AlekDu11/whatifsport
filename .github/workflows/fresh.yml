@@ -34,10 +34,12 @@ jobs:
       - name: Mark the day (daily stories appear only after a fresh deploy)
         run: date -u +%F > data/last_run.txt
       - name: Check the site still builds
+        id: build
         run: python3 scripts/build.py
       - name: Cover images for new stories
         run: python3 scripts/covers.py
       - name: Commit if anything changed
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}   # keep freshly fetched data even if the build check failed
         run: |
           git add data/fresh.json data/unmatched.json data/fixtures.json data/standings.json data/clubs.json data/news.json data/colors.json data/last_run.txt data/players.json src/logos src/covers
           if git diff --cached --quiet; then echo "No new matches"; exit 0; fi

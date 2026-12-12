@@ -523,6 +523,11 @@ def leaders(label):
     for tag, tid, txt in cards:
         bad = ' bad' if tag == 'Аутсайдер' else ''
         out.append(f'<div class="card lead"><div class="tag{bad}">{e(tag)}</div><div class="who">{crest(tid, 40)}<a href="/team/{tid}/">{e(name(tid))}</a></div><p>{e(txt)}</p></div>')
+    scorers = sorted(((k, v) for k, v in PLAYERS.items() if v.get('g')), key=lambda kv: (-kv[1]['g'], kv[1].get('min') or 0)) if label == CUR else []
+    if scorers:
+        k, v = scorers[0]
+        out.append(f'<div class="card lead"><div class="tag">Бомбардир</div><div class="who">{crest(v["club"], 40)}<a href="{p_url(k)}">{e(p_name(v))}</a></div>'
+                   f'<p>{v["g"]} {plural(v["g"], "гол", "голи", "голів")} за {v["apps"]} {plural(v["apps"], "матч", "матчі", "матчів")} · {e(name(v["club"]))}</p></div>')
     return '<div class="grid">' + ''.join(out) + '</div>'
 
 
@@ -2071,8 +2076,8 @@ def player_page(k):
         elif g:
             s2 += f' На його рахунку {g} {plural(g, "гол", "голи", "голів")} — у середньому гол кожні {round(mins / g)} хвилин.'
             scored = [x for x in games if x[6]]
-            best = max(scored, key=lambda x: x[6])
-            if best[6] >= 2:
+            best = max(scored, key=lambda x: x[6]) if scored else None
+            if best and best[6] >= 2:
                 s2 += f' Найкращий матч — {day(best[0])} проти «{name(best[2] if best[1] == club else best[1])}»: {best[6]} {plural(best[6], "гол", "голи", "голів")}.'
         else:
             s2 += ' Голів у цьому сезоні поки немає.'
@@ -2295,11 +2300,19 @@ def main():
     urls += [f'/blog/{s_[0]}/' for s_ in SECTIONS]
     write('/players/', players_index())
     urls.append('/players/')
+    bad = 0
     for k in PLAYERS:
-        u, idx_, html_ = player_page(k)
+        try:            # one odd record must never break the whole site
+            u, idx_, html_ = player_page(k)
+        except Exception as ex:
+            bad += 1
+            print(f'! player {k}: {ex!r}')
+            continue
         write(u, html_)
         if idx_:
             urls.append(u)
+    if bad:
+        print(f'! {bad} player pages skipped')
     write('/h2h/', h2h_index())
     urls.append('/h2h/')
     for k, v in H2H_PAIRS.items():

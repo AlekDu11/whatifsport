@@ -268,7 +268,7 @@ def players_update(club_ids, season_label):
         old = {'season': season_label, 'players': {}}
     pl = old['players']
     today = date.today()
-    seen = set()
+    seen, todo = set(), []
     for t, cid in club_ids.items():
         try:
             page = fetch(f'{BASE}/ua/clubs/view/{cid}?viewType=list')
@@ -281,15 +281,25 @@ def players_update(club_ids, season_label):
             cur = pl.get(k, {})
             cur.update(row)
             cur['club'] = t
+            pl[k] = cur
             fresh = cur.get('checked') and (today - date.fromisoformat(cur['checked'])).days < (1 if cur.get('apps') else 7)
             if not fresh:
-                try:
-                    cur.update(player_page(fetch(f'{BASE}/ua/people/view/{k}')))
-                    cur['checked'] = today.isoformat()
-                    time.sleep(0.25)
-                except Exception as ex:
-                    print(f'! player {k}: {ex}')
-            pl[k] = cur
+                todo.append(k)
+
+    def one(k):
+        try:
+            data = player_page(fetch(f'{BASE}/ua/people/view/{k}'))
+            time.sleep(0.2)
+            return k, data
+        except Exception as ex:
+            print(f'! player {k}: {ex}')
+            return k, None
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=4) as ex:      # 4 at a time: fast enough, still gentle with upl.ua
+        for k, data in ex.map(one, todo):
+            if data is not None:
+                pl[k].update(data)
+                pl[k]['checked'] = today.isoformat()
     for k in list(pl):        # players no longer registered by any current club keep their data but lose the club
         if k not in seen:
             pl[k]['club_left'] = pl[k].pop('club', pl[k].get('club_left'))
