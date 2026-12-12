@@ -180,7 +180,7 @@ def head(title, desc, path, index=True, extra=''):
 
 
 def foot():
-    return f'''<footer>Дані: архів результатів <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ліцензія ODC-By), матчі по {day(DATA["last_match"])}. Кубки України та СРСР поки не враховані. Очки в графіках — 3 за перемогу для всіх років.</footer></div></body></html>'''
+    return f'''<footer>Дані: архів результатів <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ліцензія ODC-By) і <a href="https://upl.ua/">офіційний календар УПЛ</a> для матчів після вересня 2025; останній матч у базі — {day(DATA["last_match"])}. Єврокубки після вересня 2025 поки не додані. Кубки України та СРСР поки не враховані. Очки в графіках — 3 за перемогу для всіх років.</footer></div></body></html>'''
 
 
 def season_chart(S):
@@ -372,7 +372,7 @@ def teams_page(stats):
 def about_page():
     p = [head('Про дані WhatIfSpot: звідки цифри і як ми їх рахуємо', 'Джерело даних, що враховано, що ні, і як рахуються очки, серії та рекорди на WhatIfSpot.', '/about/')]
     p.append(f'''<div class="crumbs"><a href="/">Головна</a> · Про дані</div><section style="padding-top:12px"><h1 class="h">Про дані</h1></section>
-<section class="card"><p>Усі цифри порахувані з відкритого архіву <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ліцензія Open Data Commons Attribution). Ми беремо {num(len(DATA["matches"]))} матчів українських клубів: чемпіонат СРСР (1936–1991), чемпіонат України (з 1992) і єврокубки. Останній матч у базі — {day(DATA["last_match"])}.</p>
+<section class="card"><p>Усі цифри порахувані з відкритого архіву <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ліцензія Open Data Commons Attribution). Ми беремо {num(len(DATA["matches"]))} матчів українських клубів: чемпіонат СРСР (1936–1991), чемпіонат України (з 1992) і єврокубки. Матчі чемпіонату України після вересня 2025 ми щодня беремо з <a href="https://upl.ua/">офіційного календаря УПЛ</a>. Останній матч у базі — {day(DATA["last_match"])}.</p>
 <p><b>Що поки не враховано:</b> кубки України та СРСР, нижчі ліги, автори голів.</p>
 <p><b>Очки.</b> Щоб порівнювати епохи, ми рахуємо 3 очки за перемогу для всіх років, хоча в СРСР давали 2.</p>
 <p><b>Серії</b> рахуються лише в матчах чемпіонату, у порядку дат.</p>
