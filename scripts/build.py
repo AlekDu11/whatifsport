@@ -13,6 +13,7 @@ Run locally:  python3 scripts/build.py
 import html
 import json
 import os
+import re
 import shutil
 from collections import defaultdict
 from datetime import date
@@ -532,8 +533,8 @@ def team_story(tid, S):
     nm = t['uk']
     ps = []
     s1 = f'«{nm}» — футбольний клуб з міста {t["city"]}'
-    if c.get('founded') and c['founded'][:4].isdigit():
-        s1 += f', заснований {day(c["founded"])} року'
+    if founded(c):
+        s1 += f', заснований {founded(c)} року'
     s1 += '.'
     if c.get('stadium'):
         s1 += f' Домашня арена — стадіон {c["stadium"]}.'
@@ -583,12 +584,20 @@ def team_story(tid, S):
     return ps
 
 
+def founded(c):
+    f = c.get('founded', '')
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', f):
+        return day(f)
+    m = re.search(r'\b(1[89]\d\d|20\d\d)\b', f)
+    return m.group(1) if m else ''
+
+
 def info_card(tid, S):
     t, c = T[tid], CLUBS.get(tid, {})
     hist = upl_history(tid)
     rows = [('Місто', t['city'])]
-    if c.get('founded') and c['founded'][:4].isdigit():
-        rows.append(('Засновано', day(c['founded'])))
+    if founded(c):
+        rows.append(('Засновано', founded(c)))
     for k, lab in (('stadium', 'Стадіон'), ('coach', 'Головний тренер'), ('president', 'Президент')):
         if c.get(k):
             rows.append((lab, c[k]))
