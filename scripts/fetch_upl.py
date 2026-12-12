@@ -9,6 +9,7 @@ for those seasons, because the archive has a few wrong or doubled results there.
 
 Writes data/fresh.json      {"from_season", "matches": [[date, home, away, gh, ga, "upl"]], "rounds": {"date|home|away": round}}
        data/fixtures.json   upcoming matches of the current season [[date, kickoff, home, away, round, "upl"]]
+                            + postponed: [[round, original date or '', home, away]] — no new date yet
        data/standings.json  official tables {"2023/24": [[team, P, W, D, L, GF, GA, Pts], ...]}
        data/unmatched.json  club names upl.ua uses that UPL_NAMES / teams.json do not know yet (add them by hand)
        src/logos/<team>.png club crests (downloaded once)
@@ -94,6 +95,14 @@ def fixtures(page):
         if day and day >= today and not SCORE.match(res):
             t = re.match(r'^(\d\d?:\d\d)$', res)
             yield rnd, day, t.group(1) if t else '', a, b
+
+
+def postponed(page):
+    """Yield (round, original date or None, home name, away name) for unplayed matches whose day has passed or has no date: postponed games."""
+    today = date.today().isoformat()
+    for rnd, day, a, b, res in parse_all(page):
+        if (day is None or day < today) and not SCORE.match(res):
+            yield rnd, day, a, b
 
 
 def table(page):
@@ -202,7 +211,7 @@ def main(backfill):
     today = date.today()
     cur = today.year if today.month >= 7 else today.year - 1
     years = sorted(SEASONS, reverse=True) if backfill else [y for y in SEASONS if y == cur]
-    unmatched, logos, upcoming, added, club_ids = {}, {}, [], 0, {}
+    unmatched, logos, upcoming, added, club_ids, moved = {}, {}, [], 0, {}, []
 
     def tid(nm, where):
         t = UPL_NAMES.get(nm)
@@ -234,6 +243,10 @@ def main(backfill):
                 h, w = tid(a, 'fixtures'), tid(b, 'fixtures')
                 if h and w:
                     upcoming.append([d, t, h, w, rnd, 'upl'])
+            for rnd, d, a, b in postponed(page):
+                h, w = tid(a, 'postponed'), tid(b, 'postponed')
+                if h and w:
+                    moved.append([rnd, d or '', h, w])
         tbl = []
         for nm, cid, *nums in table(fetch(URL.format(tab='table', id=SEASONS[y]))):
             t = tid(nm, 'table ' + label(y))
@@ -252,7 +265,7 @@ def main(backfill):
     sp.write_text(json.dumps(standings, ensure_ascii=False, separators=(',', ':')))
     if cur in years:
         (ROOT / 'data/fixtures.json').write_text(json.dumps(
-            {'source': 'upl.ua official calendar', 'updated': stamp, 'matches': sorted(upcoming)},
+            {'source': 'upl.ua official calendar', 'updated': stamp, 'matches': sorted(upcoming), 'postponed': sorted(moved)},
             ensure_ascii=False, separators=(',', ':')))
     (ROOT / 'data/unmatched.json').write_text(json.dumps(unmatched, ensure_ascii=False, indent=1))
     # club crests: the calendar shows a 40 px thumbnail (/glide/uploads/…); the original file lives at /uploads/…

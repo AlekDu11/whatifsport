@@ -22,9 +22,9 @@ def main_colour(path):
         if a < 200:
             continue
         h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
-        if l > 0.9 or l < 0.08 or s < 0.25:      # skip white, black and greys: we want the club colour
+        if l > 0.9 or l < 0.16 or s < 0.3:      # skip white, near-black and greys: we want the club colour
             continue
-        counts[(r // 24 * 24 + 12, g // 24 * 24 + 12, b // 24 * 24 + 12)] += 1
+        counts[(r // 24 * 24 + 12, g // 24 * 24 + 12, b // 24 * 24 + 12)] += 0.5 + s   # vivid colours win over dull ones
     if not counts:
         return None
     r, g, b = counts.most_common(1)[0][0]

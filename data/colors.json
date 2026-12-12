@@ -6,7 +6,7 @@
  "dnipro-1": "#fcb424",
  "dnipro": "#0cb4e4",
  "dynamo-kyiv": "#0c6ccc",
- "epitsentr": "#24243c",
+ "epitsentr": "#e49ccc",
  "fc-lviv": "#243c6c",
  "hoverla-uzhhorod": "#243c54",
  "inhulets": "#cc2424",
@@ -15,8 +15,8 @@
  "kudrivka": "#243c9c",
  "livyi-bereh": "#fccc0c",
  "lnz-cherkasy": "#9c84b4",
- "mariupol": "#e4843c",
- "metalist-1925": "#3c0c24",
+ "mariupol": "#240c84",
+ "metalist-1925": "#540c24",
  "metalist-kharkiv": "#fcfc24",
  "metalurh-zaporizhzhia": "#243c84",
  "mynai": "#9ccce4",
@@ -31,6 +31,6 @@
  "veres-rivne": "#e42424",
  "volyn-lutsk": "#fc3c24",
  "vorskla-poltava": "#e4243c",
- "zirka-kropyvnytskyi": "#240c0c",
+ "zirka-kropyvnytskyi": "#fcfc0c",
  "zorya-luhansk": "#fc0c0c"
 }

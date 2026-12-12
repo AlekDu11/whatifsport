@@ -39,12 +39,35 @@ TEAMS = load('teams.json')
 T = {t['id']: t for t in TEAMS}
 NAMES = load('names_uk.json')
 DATA = load('matches.json')
+# Archive fixes (found by review, Dec 2026):
+# - the archive files Metalurh Donetsk's 1997–2003 seasons under its legal successor «Stal Kamianske» (merged in 2015);
+# - a handful of stray «ussr» rows after 1991 (Arsenal Kyiv, Nyva Vinnytsia) are not Soviet league games.
+for _m in DATA['matches']:
+    for _i in (1, 2):
+        if _m[_i] == 'stal-kamianske' and _m[0] < '2015-07-01':
+            _m[_i] = 'metalurh-donetsk'
+DATA['matches'] = [_m for _m in DATA['matches'] if not (_m[5] == 'ussr' and _m[0] >= '1992-01-01')]
 FR = load('fresh.json', {})
 STANDINGS = load('standings.json', {})
 FIXTURES = [m for m in load('fixtures.json', {'matches': []})['matches'] if m[0] >= TODAY]
 ROUNDS = FR.get('rounds', {})
+POSTPONED = load('fixtures.json', {}).get('postponed', [])   # [[round, planned date or '', home, away]] — no new date yet
 CLUBS = load('clubs.json', {})
 COLORS = load('colors.json', {})   # main crest colour per club (scripts/crest_colors.py)
+
+
+def _readable(hexc):
+    """Lighten crest colours that would vanish on the dark background (e.g. navy, maroon)."""
+    r, g, b = (int(hexc[i:i + 2], 16) for i in (1, 3, 5))
+    lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+    if lum >= 0.33:
+        return hexc
+    k = min(0.75, (0.33 - lum) / (1 - lum) + 0.12)
+    r, g, b = (round(c + (255 - c) * k) for c in (r, g, b))
+    return f'#{r:02x}{g:02x}{b:02x}'
+
+
+COLORS = {k: _readable(v) for k, v in COLORS.items()}
 NEWS = load('news.json', [])
 import hashlib  # noqa: E402
 CSS_V = hashlib.md5((ROOT / 'src/style.css').read_bytes()).hexdigest()[:8]   # cache-busting: new styles reach every browser at once
@@ -209,7 +232,12 @@ def champion(label):
     return rows[0][0] if rows else None
 
 
+PODIUM_1992 = ['tavriya-simferopol', 'dynamo-kyiv', 'dnipro']   # official: final Tavria 1:0 Dynamo; Dnipro bronze
+
+
 def place(tid, label):
+    if label == '1992':
+        return (PODIUM_1992.index(tid) + 1, 20) if tid in PODIUM_1992 else None
     rows, _ = TABLES[label]
     for i, r in enumerate(rows, 1):
         if r[0] == tid:
@@ -226,7 +254,7 @@ def medals(tid):
             g += 1
             continue
         p = place(tid, lab)
-        if p and lab != '1992':
+        if p:
             if p[0] == 2 and champion(lab) != tid:
                 s += 1
             elif p[0] == 3:
@@ -332,6 +360,7 @@ def head(title, desc, path, index=True, extra=''):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}{path}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#0B0E13">
 <link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{extra}</head><body>
 <header class="bar"><div class="wrap"><nav class="top"><a class="logo" href="/">WhatIf<span>Spot</span></a>
 <div class="search"><input id="qs" type="search" placeholder="Знайти команду" aria-label="Знайти команду" autocomplete="off"><div id="qsr" class="qsr" hidden></div></div>
@@ -382,7 +411,7 @@ def form_html(items):
 
 
 FORM_NOTE = ('<div class="legend form-legend"><span><i class="fW"></i>перемога</span><span><i class="fD"></i>нічия</span>'
-             '<span><i class="fL"></i>поразка</span><span class="note">Останні 5 матчів, найсвіжіший — праворуч. Наведіть на рахунок, щоб побачити суперника.</span></div>')
+             '<span><i class="fL"></i>поразка</span><span class="note">Останні 5 матчів, найсвіжіший — праворуч. Наведіть або натисніть на рахунок, щоб побачити суперника.</span></div>')
 
 
 def table_html(label, rows, official, compact=False, highlight=None):
@@ -394,12 +423,12 @@ def table_html(label, rows, official, compact=False, highlight=None):
         hl = ' hl' if tid == highlight else ''
         frm = '' if compact else f'<td class="hide-s">{form_html(form_of(tid, label))}</td>'
         body.append(f'<tr class="{zone}{hl}"><td class="n pos">{i}</td><td>{link(tid, True)}</td><td class="n">{P}</td>'
-                    f'<td class="n hide-s">{W}</td><td class="n hide-s">{D}</td><td class="n hide-s">{L}</td>'
-                    f'<td class="n hide-s">{GF}:{GA}</td><td class="n">{GF - GA:+d}</td><td class="n b">{Pts}</td>{frm}</tr>')
+                    f'<td class="n">{W}</td><td class="n">{D}</td><td class="n">{L}</td>'
+                    f'<td class="n hide-s">{GF}:{GA}</td><td class="n">{(f"{GF - GA:+d}" if GF != GA else '0')}</td><td class="n b">{Pts}</td>{frm}</tr>')
     fh = '' if compact else '<th class="hide-s">Останні 5 матчів</th>'
-    src = 'Офіційна таблиця upl.ua.' if official else 'Таблиця розрахована з результатів матчів; можливі незначні розбіжності з офіційною.'
-    return (f'<div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Команда</th><th class="n">І</th><th class="n hide-s">В</th>'
-            f'<th class="n hide-s">Н</th><th class="n hide-s">П</th><th class="n hide-s">М’ячі</th><th class="n">±</th><th class="n">О</th>{fh}</tr></thead>'
+    src = 'Офіційна таблиця upl.ua.' if official else 'Таблиця складена з результатів усіх матчів сезону; при рівності очок — очні матчі, різниця і забиті м’ячі.'
+    return (f'<div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Команда</th><th class="n">І</th><th class="n">В</th>'
+            f'<th class="n">Н</th><th class="n">П</th><th class="n hide-s">М’ячі</th><th class="n">±</th><th class="n">О</th>{fh}</tr></thead>'
             f'<tbody>{"".join(body)}</tbody></table></div>{"" if compact else FORM_NOTE}<div class="note mt8">{src}</div>')
 
 
@@ -444,6 +473,9 @@ def next_round_html():
     games = [m for m in FIXTURES if m[4] == rnd][:8]
     rows = ''.join(f'<div class="fx"><div class="when">{e(when(d, t))}</div><div class="teams">{link(h, True)}<span class="vs">—</span>{link(w, True)}</div>'
                    f'<div class="note">історія: {e(h2h_line(h, w))}</div></div>' for d, t, h, w, _r, _c in games)
+    pp = [m for m in POSTPONED if m[0] == rnd]
+    if pp:
+        rows += ''.join(f'<div class="fx moved"><div class="when">перенесено · нова дата ще не відома</div><div class="teams">{link(h, True)}<span class="vs">—</span>{link(w, True)}</div></div>' for _r, _d, h, w in pp)
     return f'<section class="card"><h2 class="h">{rnd}-й тур УПЛ {e(CUR)}</h2><div class="fxs">{rows}</div><div class="note mt8">Розклад — з офіційного календаря УПЛ, київський час.</div></section>'
 
 
@@ -478,7 +510,7 @@ def path_chart(label, focus=None):
         return ''
     teams = list(path[-1][1])
     n = max(len(x[1]) for x in path)
-    W, H, L, R, TOP, BOT = 1000, 40 + n * 26, 40, 200 if not focus else 30, 20, 20 + (n - 1) * 26
+    W, H, L, R, TOP, BOT = 1000, 40 + n * 30, 40, 270 if not focus else 60, 20, 20 + (n - 1) * 30
     X = lambda i: L + i / (len(path) - 1) * (W - L - R)
     Y = lambda p: TOP + (p - 1) / max(n - 1, 1) * (BOT - TOP)
     out = [f'<svg viewBox="0 0 {W} {H + 30}" role="img" aria-label="Місце в таблиці після кожного туру, {e(label)}" class="bump">']
@@ -498,10 +530,16 @@ def path_chart(label, focus=None):
             stroke, w, op = col, 2.5, .9
         line = ' '.join(f'{X(i):.0f},{Y(p):.0f}' for i, p in pts)
         last_i, last_p = pts[-1]
-        lab = ''
-        if not focus:
-            lab = f'<text x="{X(last_i) + 12:.0f}" y="{Y(last_p) + 5:.0f}" font-size="14" fill="#E8ECF1">{e(name(t))}</text>'
-        dots = ''.join(f'<circle cx="{X(i):.0f}" cy="{Y(p):.0f}" r="{4 if (focus and t == focus) or not focus else 0}" fill="{stroke}"><title>{e(name(t))}: {p}-е місце після {path[i][0]}-го туру</title></circle>' for i, p in pts)
+        lx, ly = W - R + 14, Y(last_p)
+        big = 24 if (focus and t == focus) else 20
+        if (ROOT / f'src/logos/{t}.png').exists():
+            logo = f'<image href="/logos/{t}.png" x="{lx:.0f}" y="{ly - big / 2:.0f}" width="{big}" height="{big}"><title>{e(name(t))}</title></image>'
+        else:
+            logo = f'<circle cx="{lx + big / 2:.0f}" cy="{ly:.0f}" r="{big / 2 - 1}" fill="#1A202A" stroke="#2F3744"/>'
+        lab = logo + (f'<text x="{lx + big + 8:.0f}" y="{ly + 5:.0f}" font-size="14" fill="#E8ECF1">{e(name(t))}</text>' if not focus else '')
+        if focus:   # connector from the last point to the crest column
+            lab = f'<line x1="{X(last_i):.0f}" y1="{ly:.0f}" x2="{lx - 3:.0f}" y2="{ly:.0f}" stroke="{stroke}" stroke-width="1" stroke-dasharray="2 3"/>' + lab
+        dots = '' if (focus and t != focus) else ''.join(f'<circle cx="{X(i):.0f}" cy="{Y(p):.0f}" r="4" fill="{stroke}"><title>{e(name(t))}: {p}-е місце після {path[i][0]}-го туру</title></circle>' for i, p in pts)
         out.append(f'<g class="ln" opacity="{op}"><polyline points="{line}" fill="none" stroke="{stroke}" stroke-width="{w}" stroke-linejoin="round"/>{dots}{lab}</g>')
     out.append('</svg>')
     return ''.join(out)
@@ -591,6 +629,10 @@ def match_of_day():
 def places_chart(tid):
     """Place in the UPL by season: higher dot = better place; gold, silver, bronze dots are medals."""
     labs = [l for l in SEASONS if l != '1992']
+    played = [i for i, lab in enumerate(labs) if place(tid, lab)]
+    if played:   # start where the club's top-flight story starts (at least 8 seasons wide)
+        lo = max(0, min(played[0], len(labs) - 8) - 1)
+        labs = labs[lo:]
     pts = []
     for i, lab in enumerate(labs):
         p = place(tid, lab)
@@ -619,7 +661,7 @@ def places_chart(tid):
         c = col[1] if champ else col.get(p, '#E8ECF1') if lab not in UNFINISHED and lab != CUR else '#E8ECF1'
         r = 8 if (champ or p <= 3) else 5
         out.append(f'<circle cx="{X(i):.0f}" cy="{Y(p):.0f}" r="{r}" fill="{c}"><title>{e(lab)}: {p}-е місце з {n}</title></circle>')
-    step = max(1, len(labs) // 8)
+    step = max(1, round(len(labs) / 8))
     for i in range(0, len(labs), step):
         out.append(f'<text x="{X(i):.0f}" y="{H - 14}" fill="#8B95A3" font-size="15" text-anchor="middle">{labs[i][:4]}</text>')
     out.append('</svg>')
@@ -654,9 +696,14 @@ def facts(S, tid):
 
 def fixtures_block(tid):
     rows = [m for m in FIXTURES if tid in (m[2], m[3])][:5]
-    if not rows:
+    pp = [m for m in POSTPONED if tid in (m[2], m[3])]
+    if not rows and not pp:
         return ''
     li = []
+    for rnd, _d, h, w in pp:
+        opp = w if h == tid else h
+        li.append(f'<div class="fx moved"><div class="when">{rnd}-й тур · перенесено, нова дата ще не відома · {"вдома" if h == tid else "у гостях"}</div>'
+                  f'<div class="teams">{link(opp, True)}</div><div class="note">історія: {e(h2h_line(tid, opp))}</div></div>')
     for d, t, h, w, rnd, _c in rows:
         home = h == tid
         opp = w if home else h
@@ -666,10 +713,10 @@ def fixtures_block(tid):
 
 
 def upl_history(tid):
-    """[(season, place, teams)] in the UPL (finished seasons only, spring 1992 excluded)."""
+    """[(season, place, teams)] in the UPL, every season played incl. 1992 and the current one."""
     out = []
     for lab in SEASONS:
-        if lab in ('1992', CUR):
+        if False:
             continue
         pl = place(tid, lab)
         if pl:
@@ -686,7 +733,7 @@ def team_story(tid, S):
     t, c = T[tid], {k: quoted(v) if isinstance(v, str) else v for k, v in CLUBS.get(tid, {}).items()}
     nm = t['uk']
     ps = []
-    s1 = f'«{nm}» — футбольний клуб з міста {t["city"]}'
+    s1 = f'«{nm}» ({t["city"]}) — український футбольний клуб'
     if founded(c):
         s1 += f', заснований {founded(c)} року'
     s1 += '.'
@@ -701,13 +748,16 @@ def team_story(tid, S):
           f'{num(S["W"])} {plural(S["W"], "перемога", "перемоги", "перемог")} ({pct(S["W"], S["n"])}), {num(S["D"])} {plural(S["D"], "нічия", "нічиї", "нічиїх")} '
           f'і {num(S["L"])} {plural(S["L"], "поразка", "поразки", "поразок")}.')
     if hist:
-        best = min(h[1] for h in hist)
-        best_s = [h[0] for h in hist if h[1] == best]
-        s2 += (f' У Прем’єр-лізі команда провела {len(hist)} {plural(len(hist), "завершений сезон", "завершені сезони", "завершених сезонів")}; '
+        done = [h for h in hist if h[0] != CUR and h[0] not in UNFINISHED]
+        best = min(h[1] for h in done) if done else min(h[1] for h in hist)
+        best_s = [h[0] for h in (done or hist) if h[1] == best]
+        s2 += (f' У вищій лізі України команда грає {len(hist)}-й сезон' if tid in CURRENT else f' У вищій лізі України команда провела {len(hist)} {plural(len(hist), "сезон", "сезони", "сезонів")}')
+        s2 += ('; '
                f'найкраще місце — {ordinal(best)}' + (f' ({", ".join(best_s[:3])}{"…" if len(best_s) > 3 else ""})' if best > 1 else '') + '.')
-    if g or sv or b:
-        s2 += (f' На рахунку клубу {g} {plural(g, "чемпіонство", "чемпіонства", "чемпіонств")} України, {sv} {plural(sv, "срібло", "срібла", "срібел")} '
-               f'і {b} {plural(b, "бронза", "бронзи", "бронз")}.')
+    med = [x for x in ((g, "чемпіонство", "чемпіонства", "чемпіонств"), (sv, "срібло", "срібла", "срібел"), (b, "бронза", "бронзи", "бронз")) if x[0]]
+    if med:
+        parts = [f'{x[0]} {plural(*x)}' for x in med]
+        s2 += ' Медалі чемпіонату України: ' + (', '.join(parts[:-1]) + ' і ' + parts[-1] if len(parts) > 1 else parts[0]) + '.'
     su = [k for k, v in S['seasons'] if v['c'] == 'ussr']
     if su:
         s2 += f' У вищій лізі чемпіонату СРСР «{nm}» зіграв {len(su)} {plural(len(su), "сезон", "сезони", "сезонів")}.'
@@ -767,8 +817,9 @@ def info_card(tid, S):
         if c.get(k):
             rows.append((lab, c[k]))
     if hist:
-        rows.append(('Сезонів в УПЛ', str(len(hist) + (1 if tid in CURRENT else 0))))
-        rows.append(('Найкраще місце в УПЛ', ordinal(min(h[1] for h in hist))))
+        rows.append(('Сезонів у вищій лізі України', str(len(hist)) + (' (з поточним)' if tid in CURRENT else '')))
+        done = [h[1] for h in hist if h[0] != CUR and h[0] not in UNFINISHED] or [h[1] for h in hist]
+        rows.append(('Найкраще місце', ordinal(min(done))))
     g, sv, b = S['medals']
     if g:
         rows.append(('Чемпіонства України', str(g)))
@@ -823,7 +874,7 @@ def team_page(tid, S, index):
     title = f'{t["uk"]}: таблиця, розклад, статистика і історія клубу | WhatIfSpot'
     desc = (f'«{t["uk"]}»: ' + (f'{place(tid, CUR)[0]}-е місце в УПЛ {CUR}, ' if tid in CURRENT else '')
             + (f'{g} {plural(g, "чемпіонство", "чемпіонства", "чемпіонств")} України, ' if g else '')
-            + f'{num(S["n"])} матчів з {first[:4]} року. Розклад, форма, місця по сезонах, рекорди, суперники, новини'
+            + f'{num(S["n"])} {plural(S["n"], "матч", "матчі", "матчів")} з {first[:4]} року. Розклад, форма, місця по сезонах, рекорди, суперники, новини'
             + (f', стадіон {c["stadium"]}' if c.get('stadium') else '') + '.')
     extra = ld({'@context': 'https://schema.org', '@graph': [
         {'@type': 'SportsTeam', 'name': t['uk'], 'alternateName': t['en'], 'sport': 'Football',
@@ -840,11 +891,13 @@ def team_page(tid, S, index):
     note = f'<div class="note mt8">{e(t["note"])}</div>' if t.get('note') else ''
     col = COLORS.get(tid)
     p.append(f'''<section class="hero-team{' tinted' if col else ''}"{f' style="--club:{col}"' if col else ''}>{crest(tid, 88)}<div><h1 class="h">{e(t["uk"])}</h1>
-<div class="sub">{e(t["city"])} · у базі з {day(first)} · {num(S["n"])} матчів</div>{now}{note}</div></section>''')
+<div class="sub">{e(t["city"])} · у базі з {day(first)} · {num(S["n"])} {plural(S["n"], "матч", "матчі", "матчів")}</div>{now}{note}</div></section>''')
     trophies = ''
     if g or s_ or b:
-        trophies = (f'<div class="card tile"><div class="k">Медалі УПЛ</div><div class="v medals"><span class="m1">🥇 {g}</span>'
-                    f'<span class="m2">🥈 {s_}</span><span class="m3">🥉 {b}</span></div><div class="s">золото · срібло · бронза</div></div>')
+        ms_ = [(c, ic, n_, lab) for c, ic, n_, lab in (('m1', '🥇', g, 'золото'), ('m2', '🥈', s_, 'срібло'), ('m3', '🥉', b, 'бронза')) if n_]
+        trophies = ('<div class="card tile"><div class="k">Медалі чемпіонату України</div><div class="v medals">'
+                    + ''.join(f'<span class="{c}">{ic} {n_}</span>' for c, ic, n_, _l in ms_)
+                    + '</div><div class="s">' + ' · '.join(l for *_x, l in ms_) + '</div></div>')
     p.append(f'''<section class="grid tiles">{trophies}
 <div class="card tile"><div class="k">Перемоги</div><div class="v w">{num(S["W"])}</div><div class="s">{pct(S["W"], S["n"])} матчів</div></div>
 <div class="card tile"><div class="k">Нічиї · поразки</div><div class="v">{num(S["D"])} · <span class="l">{num(S["L"])}</span></div><div class="s">{pct(S["D"], S["n"])} · {pct(S["L"], S["n"])}</div></div>
@@ -862,7 +915,7 @@ def team_page(tid, S, index):
     if ch:
         p.append(f'<section class="card chart"><h2 class="h">Місце в Прем’єр-лізі по сезонах</h2><div class="scroll">{ch}</div>'
                  f'<div class="legend"><span><i style="background:#F5C542"></i>чемпіон</span><span><i style="background:#C9D1DB"></i>2-е місце</span>'
-                 f'<span><i style="background:#D08A4E"></i>3-є місце</span><span class="note">Чим вище точка — тим краще місце. Наведіть на точку, щоб побачити сезон.</span></div></section>')
+                 f'<span><i style="background:#D08A4E"></i>3-є місце</span><span class="note">Чим вище точка — тим краще місце. Наведіть або натисніть на точку, щоб побачити сезон.</span></div></section>')
     fx = facts(S, tid)
     if fx:
         p.append(f'<section><h2 class="h">Помітили в даних</h2><div class="grid">{fx}</div></section>')
@@ -883,7 +936,11 @@ def team_page(tid, S, index):
         for k, v in reversed(ua):
             pl = place(tid, k) if k in TABLES else None
             mark = '🏆 ' if champion(k) == tid else ''
-            plc = f'{mark}{pl[0]}' if pl and k != '1992' else '—'
+            plc = f'{mark}{pl[0]}' if pl else '—'
+            if k in UNFINISHED and pl:
+                plc = f'{pl[0]} <span class="note">не завершено</span>'
+            elif k == CUR and pl:
+                plc = f'{pl[0]} <span class="note">зараз</span>'
             tr.append(f'<tr><td><a href="/league/upl/{slug_season(k)}/">{e(k)}</a></td><td class="n b">{plc}</td><td class="n">{v["n"]}</td>'
                       f'<td class="n">{v["W"]}–{v["D"]}–{v["L"]}</td><td class="n hide-s">{v["gf"]}:{v["ga"]}</td></tr>')
         p.append(f'<section class="card"><h2 class="h">Сезони в Прем’єр-лізі</h2><div class="scroll"><table class="tbl"><thead><tr><th>Сезон</th><th class="n">Місце</th><th class="n">Матчі</th><th class="n">В–Н–П</th><th class="n hide-s">М’ячі</th></tr></thead><tbody>{"".join(tr)}</tbody></table></div></section>')
@@ -892,27 +949,29 @@ def team_page(tid, S, index):
         p.append(f'<section class="card"><details><summary class="h2s">Чемпіонат СРСР — {len(su)} {plural(len(su), "сезон", "сезони", "сезонів")}</summary>'
                  f'<div class="scroll"><table class="tbl"><thead><tr><th>Сезон</th><th class="n">Матчі</th><th class="n">В–Н–П</th><th class="n">М’ячі</th></tr></thead><tbody>{tr}</tbody></table></div></details></section>')
     p.append(faq(tid, S))
-    p.append(f'''<section class="card"><h2 class="h">Спитай про {e(t["uk"])}</h2>
-<form class="ask" onsubmit="return false"><label class="sr" for="q">Питання</label><input id="q" placeholder="Наприклад: як грали проти Шахтаря після 2014 року?" disabled><button type="button" disabled>Скоро</button></form>
-<div class="note mt8">ШІ-відповіді на будь-які питання з графіком і списком матчів — у розробці.</div></section>''')
+    # the «Спитай» AI field returns here once it works (hidden: a disabled teaser looks broken)
     p.append(foot())
     return '\n'.join(p)
 
 
 # ---------- league pages ----------
+MONTHS_NOM = ['', 'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень']
+
+
 def season_results(label):
+    """Every result of the season: by round where upl.ua gives round numbers, otherwise by month."""
     ms = [m for m in DATA['matches'] if m[5] == 'upl' and season_of(m[0], 'upl')[0] == label]
     by = defaultdict(list)
+    has_rounds = any(ROUNDS.get('|'.join(m[:3])) for m in ms)
     for m in ms:
-        by[ROUNDS.get('|'.join(m[:3]))].append(m)
+        by[ROUNDS.get('|'.join(m[:3])) if has_rounds else m[0][:7]].append(m)
+    keys = sorted((k for k in by if k), reverse=True)
     out = []
-    keys = sorted((k for k in by if k), reverse=True) or [None]
-    for k in keys[:3] if label == CUR else keys:
-        games = by[k] if k else ms[-8:]
+    for k in keys:
         rows = ''.join(f'<tr><td class="note">{e(day(d, False))}</td><td class="r">{link(h, True)}</td><td class="n score">{gh}:{ga}</td><td>{link(a, True)}</td></tr>'
-                       for d, h, a, gh, ga, _c in sorted(games))
-        title = f'{k}-й тур' if k else 'Останні матчі'
-        out.append(f'<details{" open" if k == keys[0] else ""}><summary>{title}</summary><div class="scroll"><table class="tbl res"><tbody>{rows}</tbody></table></div></details>')
+                       for d, h, a, gh, ga, _c in sorted(by[k]))
+        title = f'{k}-й тур' if has_rounds else f'{MONTHS_NOM[int(k[5:])]} {k[:4]}'
+        out.append(f'<details{" open" if k == keys[0] else ""}><summary>{title} · {len(by[k])} {plural(len(by[k]), "матч", "матчі", "матчів")}</summary><div class="scroll"><table class="tbl res"><tbody>{rows}</tbody></table></div></details>')
     return ''.join(out)
 
 
@@ -985,7 +1044,7 @@ def season_page(label):
         p.append(f'<section class="card"><h2 class="h">Турнірна таблиця</h2>{table_html(label, rows, official)}</section>')
         pc = path_chart(label)
         if pc:
-            p.append(f'<section class="card"><h2 class="h">Шлях сезону</h2><div class="sub">Місце кожного клубу після кожного туру. Наведіть на лінію, щоб виділити команду.</div><div class="chart scroll">{pc}</div></section>')
+            p.append(f'<section class="card"><h2 class="h">Шлях сезону</h2><div class="sub">Місце кожного клубу після кожного туру. Наведіть або натисніть на лінію, щоб виділити команду.</div><div class="chart scroll">{pc}</div></section>')
     if cur:
         p.append(next_round_html())
     res = season_results(label)
@@ -1102,8 +1161,11 @@ def round_articles():
         games = sorted(idx[tuple(k.split('|'))] for k in keys if tuple(k.split('|')) in idx)
         if len(games) < 4:
             continue
-        last = games[-1][0]
-        when_played = sorted(g[0] for g in games)[len(games) // 2]   # postponed games must not move the review's date
+        mid = date.fromisoformat(sorted(g[0] for g in games)[len(games) // 2])
+        late = [g for g in games if abs((date.fromisoformat(g[0]) - mid).days) > 5]   # postponed games, played weeks later
+        games = [g for g in games if g not in late]
+        last = max(g[0] for g in games)
+        when_played = last          # the review is dated by the round's last game, never by a postponed one
         first = min(g[0] for g in games)
         prev = date.fromordinal(date.fromisoformat(first).toordinal() - 1).isoformat()
         pos_before = {r[0]: i for i, r in enumerate(table_through(lab, prev), 1)}
@@ -1126,6 +1188,8 @@ def round_articles():
         ups = ''.join(f'<li><b>Сенсація:</b> {e(name(w))} ({pos_before[w]}-е місце до туру) обіграв {e(name(l))} ({pos_before[l]}-е) — {gh}:{ga}.</li>'
                       for d, w, l, gh, ga, _h in upsets)
         top = table_html(lab, after[:6], False, compact=True)
+        if late:
+            res += ''.join(f'<tr class="moved"><td class="note">перенесено, {e(day(d, False))}</td><td class="r">{link(h, True)}</td><td class="n score">{gh}:{ga}</td><td>{link(a, True)}</td><td class="note hide-s"></td></tr>' for d, h, a, gh, ga, _c in late)
         body = (f'<p class="lead-p">{e(lead)}</p><h2 class="h">Результати</h2><div class="scroll"><table class="tbl res"><tbody>{res}</tbody></table></div>'
                 + (f'<ul class="list">{ups}</ul>' if ups else '')
                 + f'<h2 class="h">Верхівка таблиці після туру</h2>{top}'
@@ -1201,9 +1265,7 @@ def home_page(stats):
 <section><h2 class="h">Лідери сезону {e(CUR)}</h2>{leaders(CUR) if CUR in TABLES else ""}</section>
 {match_of_day()}
 <section class="two">{tbl}<div>{next_round_html()}<section class="card"><h2 class="h">Свіже в блозі</h2><div class="posts mini">{posts}</div><p class="mt8"><a href="/blog/">Усі огляди →</a></p></section></div></section>
-<section><h2 class="h">Клуби УПЛ {e(CUR)}</h2><div class="clubs">{clubs}</div><p class="mt8"><a href="/teams/">Усі {len(stats)} команд, включно з історичними →</a></p></section>
-<section class="card"><h2 class="h">Спитай про футбол що завгодно</h2>
-<form class="ask" onsubmit="return false"><label class="sr" for="q">Питання</label><input id="q" placeholder="Наприклад: хто найнезручніший суперник для Динамо?" disabled><button type="button" disabled>Скоро</button></form></section>''')
+<section><h2 class="h">Клуби УПЛ {e(CUR)}</h2><div class="clubs">{clubs}</div><p class="mt8"><a href="/teams/">Усі {len(stats)} команд, включно з історичними →</a></p></section>''')
     p.append(foot())
     return '\n'.join(p)
 
@@ -1232,7 +1294,8 @@ def about_page():
 <p><b>Таблиці до 2015/16</b> розраховані з результатів (2 очки за перемогу до 1994/95, 3 — пізніше; при рівності — очні матчі, різниця і забиті м’ячі). Чемпіони — за офіційними підсумками.</p>
 <p><b>Поки не враховано:</b> кубки України та СРСР, нижчі ліги, автори голів, єврокубки після вересня 2025.</p>
 <p><b>Серії</b> рахуються лише в матчах чемпіонату, у порядку дат. <b>Огляди турів</b> складаються автоматично з результатів.</p>
-<p>Знайшли помилку? Напишіть нам — виправимо.</p></section>''')
+<p>Знайшли помилку? <a href="https://github.com/AlekDu11/whatifsport/issues/new" rel="nofollow">Напишіть нам</a> — виправимо.</p>
+<p><b>Очки у вічній таблиці й графіках</b> рахуються як 3 за перемогу для всіх років, щоб сезони можна було порівнювати між собою. У таблицях самих сезонів до 1994/95 — 2 очки, як було тоді.</p></section>''')
     p.append(foot())
     return '\n'.join(p)
 
@@ -1250,6 +1313,7 @@ def main():
     (DIST / 'assets').mkdir(parents=True)
     shutil.copy(ROOT / 'src/style.css', DIST / 'assets/style.css')
     shutil.copy(ROOT / 'src/search.js', DIST / 'assets/search.js')
+    shutil.copy(ROOT / 'src/favicon.svg', DIST / 'favicon.svg')
     if (ROOT / 'src/logos').exists():
         shutil.copytree(ROOT / 'src/logos', DIST / 'logos')
     ARTICLES = sorted(round_articles() + derby_article(), key=lambda a: a['date'], reverse=True)

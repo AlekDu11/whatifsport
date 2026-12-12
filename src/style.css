@@ -129,3 +129,12 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
   .motd-row{gap:8px}.motd-team b{font-size:15px}.motd-team .crest{width:44px;height:44px}
   .olab{font-size:11px}.hero-team.tinted{padding:16px}
 }
+/* review fixes */
+.tbl td.note,.fx .when{white-space:nowrap}
+.fx.moved .when{color:var(--bad)}tr.moved td{opacity:.75}
+.tip{position:fixed;z-index:50;max-width:260px;background:var(--card2);border:1px solid var(--line2);color:var(--white);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.5);pointer-events:none}
+@media(max-width:640px){
+  .tbl{font-size:13px}.tbl td,.tbl th{padding-left:5px;padding-right:5px}
+  .tbl .club span,.tbl a{white-space:normal}
+  .chart svg{min-width:720px}
+}

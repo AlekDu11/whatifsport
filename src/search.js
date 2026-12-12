@@ -3,6 +3,7 @@
   var box = document.getElementById('qs'), res = document.getElementById('qsr');
   if (!box) return;
   var data = null, sel = -1;
+  var pl = function (n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'матч' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'матчі' : 'матчів'; };
   var norm = function (s) { return (s || '').toLowerCase().replace(/['’ʼ`«»"]/g, '').replace(/ё/g, 'е'); };
   function load(cb) {
     if (data) return cb();
@@ -20,7 +21,7 @@
       .slice(0, 8);
     sel = -1;
     res.innerHTML = hits.length ? hits.map(function (t) {
-      return '<a href="/team/' + t.id + '/"><b>' + t.uk + '</b><span>' + t.city + (t.cur ? ' · УПЛ' : '') + ' · ' + t.n.toLocaleString('uk') + ' матчів</span></a>';
+      return '<a href="/team/' + t.id + '/"><b>' + t.uk + '</b><span>' + t.city + (t.cur ? ' · УПЛ' : '') + ' · ' + t.n.toLocaleString('uk') + ' ' + pl(t.n) + '</span></a>';
     }).join('') : '<div class="none">Нічого не знайдено</div>';
     res.hidden = false;
   }
@@ -37,4 +38,26 @@
     } else if (ev.key === 'Escape') { res.hidden = true; box.blur(); }
   });
   document.addEventListener('click', function (ev) { if (!ev.target.closest('.search')) res.hidden = true; });
+})();
+
+// Tap tooltips: on phones there is no hover, so a tap shows the same hint a mouse would (form chips, chart dots).
+(function () {
+  var tip = null, timer = null;
+  function textOf(el) {
+    if (el.getAttribute && el.getAttribute('title')) return el.getAttribute('title');
+    var t = el.querySelector && el.querySelector(':scope > title');
+    return t ? t.textContent : '';
+  }
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('.form span, svg circle');
+    if (!el) return;
+    var txt = textOf(el);
+    if (!txt) return;
+    ev.preventDefault();   // a chip inside a link shows its hint instead of navigating
+    if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; document.body.appendChild(tip); }
+    tip.textContent = txt;
+    var x = Math.min(ev.clientX + 10, window.innerWidth - 270), y = ev.clientY + 14;
+    tip.style.left = Math.max(8, x) + 'px'; tip.style.top = y + 'px'; tip.hidden = false;
+    clearTimeout(timer); timer = setTimeout(function () { tip.hidden = true; }, 3500);
+  });
 })();
