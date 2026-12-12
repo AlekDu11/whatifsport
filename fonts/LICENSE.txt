@@ -1,0 +1,1 @@
+Inter and Inter Display by Rasmus Andersson — SIL Open Font License 1.1 (https://github.com/rsms/inter). Used for article cover images (scripts/covers.py).

@@ -44,3 +44,8 @@ Start with UKRAINE ONLY (≈335 indexable pages at full size), make every page r
 - «Спитай» (home top + every team page): src/ask.js answers from /assets/m.json (all matches, compact). It parses clubs (any case, stop-words list), years, tournament, home/away and question type; shows the matches behind every number. Real LLM can be layered on later — it must still take numbers only from this data.
 - Archive fixes in build.py: Metalurh Donetsk 1997–2003 rows (archive labels them Stal Kamianske), stray post-1991 «ussr» rows dropped; 1992 podium in PODIUM_1992.
 - Scaling plan (owner): all clubs and national teams later — keep code free of Ukraine-only assumptions (colours from crests, search index, ask index are generic).
+
+## Blog sections and covers (Dec 2026)
+- Sections (SECTIONS in build.py): /blog/novyny/ (news_articles: our report for every UPL match from NEWS_FROM, grammar-safe headlines «A» — «B» 2:1: <hook>), /blog/analityka/ (previews, round reviews, form_table_articles after every round), /blog/fakty/ («Цифри клубу», this_day_articles «Цей день в історії» daily, derby). Article URLs stay /blog/<slug>/.
+- Covers: scripts/covers.py draws a 1200×630 JPEG per article (brand mark, section pill, title, crests, score) into src/covers/ from dist/assets/articles.json; run build → covers → build. Used as og:image, card and article image. Fonts: fonts/ (Inter, OFL). `--all` redraws after a design change.
+- Brand: dark #0B0E13, lime #C6F432, ring-and-dot mark, «WhatIf» white + «Spot» lime.

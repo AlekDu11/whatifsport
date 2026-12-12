@@ -154,3 +154,22 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
 .pv-form{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pv-form>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pv-res{font-size:18px}
 @media(max-width:640px){.ask{flex-direction:column}.ask button{padding:12px}}
+/* blog: sections, covers */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tabs a{border:1px solid var(--line2);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--text)}
+.tabs a.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.post-card{padding:0;overflow:hidden;display:flex;flex-direction:column;color:var(--white);transition:transform .15s,border-color .15s}
+.post-card:hover{transform:translateY(-2px);border-color:var(--line2)}
+.post-card img{width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;display:block;background:var(--bg2)}
+.post-card .pc-b{padding:14px 16px 16px}.post-card b{display:block;margin-top:6px;line-height:1.35}
+.post-card p{color:var(--muted);margin:8px 0 0;font-size:14px;line-height:1.5}
+.posts.lead1{grid-template-columns:1fr}.post-card.big{display:grid;grid-template-columns:1.1fr 1fr;align-items:center}
+.post-card.big b{font-size:24px}.post-card.big .pc-b{padding:22px 26px}
+.blog-sec{margin-top:30px}.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sec{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.sec-novyny{color:var(--acc)}.sec-analityka{color:#7CC7FF}.sec-fakty{color:var(--gold)}
+.post .cover{width:100%;height:auto;border-radius:12px;margin-bottom:16px;display:block}
+.posts.mini{grid-template-columns:1fr}.posts.mini .post-card{flex-direction:row;align-items:center}
+.posts.mini .post-card img{width:120px;flex:0 0 120px}.posts.mini .post-card .pc-b{padding:10px 14px}
+@media(max-width:640px){.post-card.big{grid-template-columns:1fr}.post-card.big b{font-size:19px}}
