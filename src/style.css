@@ -218,3 +218,4 @@ nav.top{flex-wrap:nowrap}.logo{flex:0 0 auto}
 .story-p{color:var(--text);line-height:1.65;margin:0 0 14px}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .h3{font-size:15px;margin:4px 0 8px;color:var(--white)}
+.nowrap{white-space:nowrap}

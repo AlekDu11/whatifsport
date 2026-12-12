@@ -1980,6 +1980,12 @@ def p_age(p, on=None):
     return t.year - y - ((t.month, t.day) < (m, d))
 
 
+def short(t):
+    """Short club name for tight tables: «Металіст 1925 / Харків» → «Металіст 1925», «Полісся Житомир» → «Полісся»."""
+    n = name(t).split(' / ')[0]
+    return n if n.split()[0] in ('ЛНЗ',) or len(n.split()) == 1 or n.split()[-1].isdigit() else n.split()[0]
+
+
 def p_link(k):
     return f'<a href="{p_url(k)}">{e(p_name(PLAYERS[k]))}</a>'
 
@@ -2034,7 +2040,7 @@ def season_players_block():
         return ''
 
     def tbl(items, col, val):
-        rows = ''.join(f'<tr><td class="n pos">{i}</td><td>{p_link(k)}</td><td>{crest(v["club"], 18)} <span class="note">{e(name(v["club"]))}</span></td><td class="n b">{val(v)}</td></tr>'
+        rows = ''.join(f'<tr><td class="n pos">{i}</td><td>{p_link(k)}</td><td class="nowrap" title="{e(name(v["club"]))}">{crest(v["club"], 18)} <span class="note">{e(short(v["club"]))}</span></td><td class="n b">{val(v)}</td></tr>'
                        for i, (k, v) in enumerate(items, 1))
         return f'<div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th><th class="n">{col}</th></tr></thead><tbody>{rows}</tbody></table></div>'
     goals = sorted((x for x in pl if x[1].get('g')), key=lambda kv: (-kv[1]['g'], kv[1].get('min') or 0))[:15]
