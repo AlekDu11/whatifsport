@@ -15,6 +15,7 @@ Writes data/fresh.json      {"from_season", "matches": [[date, home, away, gh, g
        src/logos/<team>.png club crests (downloaded once)
        data/clubs.json      club facts from upl.ua club pages (founded, coach, stadium, president, site), weekly
        data/news.json       UPL news headlines (title, date, link) tagged by club
+       data/reports.json    match reports: goals with minutes (penalties, own goals), cards, substitutions, line-ups
        data/players.json    squads of the current clubs + each player's UPL season (games, minutes, goals, cards, match log)
 """
 import html
@@ -309,6 +310,125 @@ def players_update(club_ids, season_label, year=None):
     print(f'players: {len(seen)} registered, {sum(1 for v in pl.values() if v.get("apps"))} have played')
 
 
+# ---------- match reports: goals, cards, substitutions, line-ups (/ua/report/view/<id>) ----------
+# Event classes on upl.ua: type-score-1 goal, -2 own goal (listed on the side of the player who put it in his own net),
+# -3 penalty goal, -4 missed penalty; type-card-0 yellow, -1 second yellow, -2 red; type-change substitution (off<br>on).
+EV_KIND = {'score-1': 'g', 'score-2': 'og', 'score-3': 'pen', 'score-4': 'pm', 'card-0': 'y', 'card-1': 'yr', 'card-2': 'r', 'change': 's'}
+REPORTS_V = 1
+REPORTS_PER_RUN = 600          # older seasons are filled in over a few daily runs, gently
+
+
+def report_page(page):
+    """{'s': [gh, ga], 'xi': {'H': [ids], 'A': [ids]}, 'bench': {...}, 'ev': [[minute, side, kind, id or name, (id on)]], 'names': {id: name}}"""
+    names, side_of, xi, bench = {}, {}, {'H': [], 'A': []}, {'H': [], 'A': []}
+    # the two line-up blocks come in page order: home first, then away
+    blocks = page.split('class="list-title"')
+    side_i = -1
+    for blk in blocks[1:]:
+        title = _txt(blk[:blk.find('</div>')].lstrip('>'))
+        if title.startswith('Стартовий'):
+            side_i += 1
+        sd = 'HA'[min(max(side_i, 0), 1)]
+        for pid, nm in re.findall(r'/people/view/(\d+)">[\s\S]*?class="player-name">([^<]+)</div>', blk):
+            nm = re.sub(r'\s+', ' ', html.unescape(nm)).replace(' (К)', '').strip()
+            names[pid] = nm
+            side_of[(sd, nm)] = pid
+            if title.startswith('Стартовий'):
+                xi[sd].append(int(pid))
+            elif title.startswith('Запасні'):
+                bench[sd].append(int(pid))
+    sc = re.search(r'class="center-part">[\s\S]*?class="resualt">\s*(\d+)\s*:\s*(\d+)', page)
+    ev = []
+    info = page[page.find('class="match-info"'):]
+    for kind, chunk in re.findall(r'class="event type-([a-z]+-?\d?)">([\s\S]*?)(?=class="event type-|class="list-title"|$)', info):
+        if kind not in EV_KIND:
+            continue
+        pt = chunk.find('class="point"')
+        left = chunk[:pt]
+        sd = 'H' if 'class="players"' in left else 'A'
+        pl = re.search(r'class="players">([\s\S]*?)</div>', chunk)
+        mn = re.search(r'class="point">\s*([^<]*?)\s*</div>', chunk)
+        if not (pl and mn):
+            continue
+        who = [re.sub(r'\s+', ' ', html.unescape(x)).strip() for x in re.split(r'<br\s*/?>', pl.group(1)) if x.strip()]
+        ids = [int(side_of[(sd, w)]) if (sd, w) in side_of else w for w in who]
+        ev.append([mn.group(1).replace("'", ''), sd, EV_KIND[kind]] + ids[:2])
+    return {'s': [int(sc.group(1)), int(sc.group(2))] if sc else None, 'xi': xi, 'bench': bench, 'ev': ev, 'names': names}
+
+
+def reports_update(found):
+    """data/reports.json — one entry per played UPL match since 2015/16, keyed by upl.ua report id.
+    found: {report id: [date, home, away]} from the calendars read in this run.
+    New matches and those from the last three days are (re)read; older seasons fill in REPORTS_PER_RUN at a time."""
+    import time
+    p = ROOT / 'data/reports.json'
+    old = json.loads(p.read_text()) if p.exists() else {}
+    if old.get('v') != REPORTS_V:
+        old = {'v': REPORTS_V, 'matches': {}, 'people': {}, 'todo': {}}
+    ms, people, todo = old['matches'], old['people'], old.setdefault('todo', {})
+    todo.update({k: v for k, v in found.items() if k not in ms})
+    recent = (date.today().toordinal() - 3)
+    redo = [k for k, v in found.items() if k in ms and date.fromisoformat(v[0]).toordinal() >= recent]
+    # newest first, so the current season is always complete before history is filled in
+    queue = redo + sorted(todo, key=lambda k: todo[k][0], reverse=True)[:REPORTS_PER_RUN]
+
+    def one(k):
+        try:
+            data = report_page(fetch(f'{BASE}/ua/report/view/{k}'))
+            time.sleep(0.2)
+            return k, data
+        except Exception as ex:
+            print(f'! report {k}: {ex}')
+            return k, None
+    from concurrent.futures import ThreadPoolExecutor
+    got = 0
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for k, data in ex.map(one, queue):
+            if not data or not data['s']:
+                continue
+            meta = found.get(k) or todo.get(k)
+            people.update(data.pop('names'))
+            ms[k] = {'d': meta[0], 'h': meta[1], 'a': meta[2], **data}
+            todo.pop(k, None)
+            got += 1
+    p.write_text(json.dumps(old, ensure_ascii=False, separators=(',', ':')))
+    print(f'reports: {got} read, {len(ms)} stored, {len(todo)} still to read')
+
+
+def report_ids(years, known_tid):
+    """{report id: [date, home, away]} for every played match in the given seasons' calendars."""
+    out = {}
+    for y in years:
+        try:
+            page = fetch(URL.format(tab='calendar', id=SEASONS[y]))
+        except Exception as ex:
+            print(f'! calendar {y}: {ex}')
+            continue
+        out.update(_rids(page, known_tid))
+    return out
+
+
+def _rids(page, known_tid):
+    out = {}
+    body = page[page.find('list-tours'):]
+    marks = list(TOKEN.finditer(body))
+    day = None
+    for i, m in enumerate(marks):
+        chunk = body[m.end(): marks[i + 1].start() if i + 1 < len(marks) else len(body)]
+        if m.group(1) == 'tour-date':
+            d = re.search(r'(\d\d)\.(\d\d)\.(\d{4})', chunk)
+            day = f'{d.group(3)}-{d.group(2)}-{d.group(1)}' if d else None
+        elif m.group(1) == 'tour-match':
+            rid = re.search(r'/report/view/(\d+)', chunk)
+            r = RESULT.search(chunk)
+            teams = {t.group(1): html.unescape(t.group(3)).strip() for t in TEAM.finditer(chunk)}
+            if rid and day and r and SCORE.match(r.group(1).strip()) and len(teams) == 2:
+                h, a = known_tid(teams['first']), known_tid(teams['second'])
+                if h and a:
+                    out[rid.group(1)] = [day, h, a]
+    return out
+
+
 def label(y):
     return f'{y}/{str(y + 1)[2:]}'
 
@@ -325,6 +445,9 @@ def main(backfill):
     years = sorted(SEASONS, reverse=True) if backfill else [y for y in SEASONS if y == cur]
     unmatched, logos, upcoming, added, club_ids, moved = {}, {}, [], 0, {}, []
 
+    found = {}
+    known_tid = lambda nm: UPL_NAMES.get(nm) if UPL_NAMES.get(nm) in known else None
+
     def tid(nm, where):
         t = UPL_NAMES.get(nm)
         if t not in known:
@@ -335,6 +458,7 @@ def main(backfill):
     for y in years:
         page = fetch(URL.format(tab='calendar', id=SEASONS[y]))
         n = 0
+        found.update(_rids(page, known_tid))
         for rnd, d, a, b, res in parse_all(page, logos):
             s = SCORE.match(res)
             if not (d and s and d <= today.isoformat()):
@@ -398,6 +522,18 @@ def main(backfill):
     news_update()
     if club_ids:
         players_update(club_ids, label(cur), cur)
+    rp = ROOT / 'data/reports.json'
+    rj = json.loads(rp.read_text()) if rp.exists() else {}
+    if rj.get('v') != REPORTS_V or not rj.get('listed'):
+        # first run: list the report pages of every older season once; reports_update keeps them in «todo»
+        found.update(report_ids([y for y in SEASONS if y not in years], known_tid))
+    try:
+        reports_update(found)
+        rj = json.loads(rp.read_text())
+        rj['listed'] = True
+        rp.write_text(json.dumps(rj, ensure_ascii=False, separators=(',', ':')))
+    except Exception as ex:               # reports must never stop the data update
+        print(f'! reports: {ex}')
     print(f'+{added} new/changed results, {len(rows)} upl.ua matches, {len(upcoming)} fixtures, {got} new logos, '
           f'unknown clubs: {sorted(unmatched) or "none"}')
 
