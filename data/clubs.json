@@ -1,0 +1,144 @@
+{
+ "polissya-zhytomyr": {
+  "upl_id": 1814,
+  "checked": "2026-12-12",
+  "founded": "1959",
+  "president": "Буткевич Геннадій Владиславович",
+  "coach": "Ротань Руслан Петрович",
+  "site": "polissyafc.com",
+  "stadium": "«Центральний міський стадіон »Полісся\""
+ },
+ "shakhtar-donetsk": {
+  "upl_id": 28,
+  "checked": "2026-12-12",
+  "founded": "1936-05-24",
+  "president": "Ахметов Рінат Леонідович",
+  "coach": "Туран Арда",
+  "site": "shakhtar.com",
+  "stadium": "«Арена Львів»"
+ },
+ "dynamo-kyiv": {
+  "upl_id": 7,
+  "checked": "2026-12-12",
+  "founded": "1927-05-13",
+  "president": "Суркіс Ігор Михайлович",
+  "coach": "Кєндзьорек Мачей",
+  "site": "fcdynamo.com",
+  "stadium": "«Динамо» ім. В. Лобановського"
+ },
+ "karpaty-lviv": {
+  "upl_id": 1864,
+  "checked": "2026-12-12",
+  "founded": "1963-01-18",
+  "coach": "Фернандес Діас Франсіско Хав’єр",
+  "site": "fckarpaty.org.ua",
+  "stadium": "«Україна»"
+ },
+ "lnz-cherkasy": {
+  "upl_id": 1813,
+  "checked": "2026-12-12",
+  "founded": "2006",
+  "president": "Кравченко Віктор Дмитрович",
+  "coach": "Пономарьов Віталій Юрійович",
+  "site": "fc-lnz.com",
+  "stadium": "«Черкаси-Арена»"
+ },
+ "metalist-1925": {
+  "upl_id": 1810,
+  "checked": "2026-12-12",
+  "founded": "2016-08-17",
+  "president": "Бойко Богдан Володимирович",
+  "coach": "Бартуловіч Младен",
+  "site": "fckharkiv.com",
+  "stadium": "«Арена Лівий Берег»"
+ },
+ "zorya-luhansk": {
+  "upl_id": 11,
+  "checked": "2026-12-12",
+  "founded": "1923",
+  "president": "Гєллєр Євген Борисович",
+  "coach": "Скрипник Віктор Анатолійович",
+  "site": "fczorya.com",
+  "stadium": "«Динамо» ім. В. Лобановського"
+ },
+ "bukovyna-chernivtsi": {
+  "upl_id": 1270,
+  "checked": "2026-12-12",
+  "founded": "1958",
+  "president": "Сафроняк Андрій Петрович",
+  "coach": "Шищенко Сергій Юрійович",
+  "site": "bukfc.com",
+  "stadium": "«Україна»"
+ },
+ "kolos-kovalivka": {
+  "upl_id": 1806,
+  "checked": "2026-12-12",
+  "founded": "2012",
+  "president": "Засуха Андрій Анатолійович",
+  "coach": "Костишин Руслан Володимирович",
+  "site": "koloskovalivka.com",
+  "stadium": "«Колос»"
+ },
+ "livyi-bereh": {
+  "upl_id": 1847,
+  "checked": "2026-12-12",
+  "founded": "2017",
+  "president": "Лавренко Микола Миколайович",
+  "coach": "Рябоконь Олександр Дмитрович",
+  "site": "fclb.com.ua",
+  "stadium": "«Арена Лівий Берег»"
+ },
+ "epitsentr": {
+  "upl_id": 1821,
+  "checked": "2026-12-12",
+  "founded": "2020-06-27",
+  "president": "Черноног Іван Андрійович",
+  "coach": "Нагорняк Сергій Миколайович",
+  "site": "fcepicentr.com.ua",
+  "stadium": "«Тернопільський міський стадіон ім. Р.Шухевича»"
+ },
+ "chornomorets-odesa": {
+  "upl_id": 27,
+  "checked": "2026-12-12",
+  "founded": "1936-03-26",
+  "coach": "Григорчук Роман Йосипович",
+  "site": "chornomorets.ua",
+  "stadium": "«Чорноморець»"
+ },
+ "obolon-kyiv": {
+  "upl_id": 1565,
+  "checked": "2026-12-12",
+  "founded": "2013",
+  "president": "Слободян Олександр В’ячеславович",
+  "coach": "Антоненко Олександр Сергійович",
+  "site": "fc.obolon.ua",
+  "stadium": "«Оболонь Арена»"
+ },
+ "veres-rivne": {
+  "upl_id": 1811,
+  "checked": "2026-12-12",
+  "founded": "1957",
+  "president": "Надєїн Іван Олексійович",
+  "coach": "Шандрук Олег Миколайович",
+  "site": "nkveres.com",
+  "stadium": "«Авангард»"
+ },
+ "kryvbas": {
+  "upl_id": 1478,
+  "checked": "2026-12-12",
+  "founded": "2020",
+  "president": "Караманіц Костянтин Федорович",
+  "coach": "Петраков Олександр Васильович",
+  "site": "fckryvbas.com",
+  "stadium": "«Гірник»"
+ },
+ "kudrivka": {
+  "upl_id": 1854,
+  "checked": "2026-12-12",
+  "founded": "1980",
+  "president": "Солодаренко Роман Васильович",
+  "coach": "Задорожній Євген Олександрович",
+  "site": "fckudrivka.com",
+  "stadium": "«Авангард»"
+ }
+}
