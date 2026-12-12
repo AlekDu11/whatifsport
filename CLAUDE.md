@@ -77,3 +77,9 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - Home: «Матчі УПЛ» first (Результати / Найближчі, Flashscore-like rows with one line of meaning: result_insight = hook of our news; fixture_insight = streaks, head-to-head dominance, table neighbours), then «Спитай», «Мій клуб» picker, compact table + «Свіже».
 - Club page = hero + tabs (Огляд · Матчі · Склад · Історія · Новини; all content in HTML, src/search.js switches tabs, #tab-<key> deep links). Огляд: next match, form, «Головне в цифрах» (club_insights: 6 cards, big number + one sentence), Спитай, short history, main rivalry, latest news.
 - Keep new features inside this structure; do not add blocks to the overview without removing one.
+
+## Roadmap (owner, Dec 2026)
+1. Finish Ukraine: every page in the simplified style (season, player, h2h), live scores if upl.ua allows, match reports (scorers), player careers since 2015/16, Ukrainian Cup.
+2. Young, little-known players = SEO opportunity (queries big sites don't answer). Later: rubric/articles — debuts (first UPL appearance, detectable from players.json), youngest scorers, «молоді таланти» by club, U21 player of the round.
+3. Then the «Збірні» (national teams) section.
+4. Then another country, reusing the finished templates.
