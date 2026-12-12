@@ -294,3 +294,14 @@ tr.mine td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 @media(max-width:640px){.mrow{grid-template-columns:40px 1fr auto;padding:6px 12px}}
 .hero-pad{height:22px}
 .h2h-top{justify-content:center;text-align:center}.h2h-top .ch-t{flex:0 1 auto}
+
+/* charts */
+.chart{width:100%;height:auto;display:block;margin:6px 0 4px;overflow:visible}
+.chart text{font-family:Inter,system-ui,sans-serif}
+.chart .cl{fill:var(--text);font-size:14px}.chart .cv{fill:var(--white);font-size:13px;font-weight:700}
+.chart .cin{fill:#0B0E13;font-size:13px;font-weight:800}.chart .cs{fill:var(--muted2);font-size:12px}
+.chart .axis{stroke:var(--line2);stroke-width:1}.chart .half{stroke:var(--line2);stroke-dasharray:4 4}
+.chart .hit{cursor:pointer}.chart .hit:hover{opacity:.85}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.dots{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}.dots i{width:14px;height:14px;border-radius:50%;cursor:pointer}
+.dots i.on{background:var(--acc)}.dots i.off{border:2px solid var(--line2);background:transparent}

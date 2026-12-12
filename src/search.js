@@ -50,7 +50,7 @@
     return t ? t.textContent : '';
   }
   document.addEventListener('click', function (ev) {
-    var el = ev.target.closest('.form span, svg circle');
+    var el = ev.target.closest('.form span, svg circle, svg .hit, .dots i');
     if (!el) return;
     var txt = textOf(el);
     if (!txt) return;

@@ -1064,7 +1064,7 @@ def club_insights(tid, S):
 
 
 def insight_cards(items):
-    return '<div class="ins-grid">' + ''.join(f'<div class="ins {tone}"><div class="ins-n">{e(big)}</div><p>{e(txt)}</p></div>' for big, txt, tone in items) + '</div>'
+    return '<div class="ins-grid">' + ''.join(f'<div class="ins {it[2]}"><div class="ins-n">{e(it[0])}</div>{it[3] if len(it) > 3 else ""}<p>{e(it[1])}</p></div>' for it in items) + '</div>'
 
 
 # ---------- «Що повторюється найчастіше»: how often simple match scenarios came true ----------
@@ -1129,14 +1129,14 @@ def patterns(t, upto='9999', n=10, where=None, top=3):
         lift = r - scen_base((g, k), upto)
         if lift < .12:
             continue
-        out.append((r + lift, g, hits, len(ms), txt.replace('{c}', f'«{name(t).split(" / ")[0]}»'), (g, k)))
-    out.sort(reverse=True)
+        out.append((r + lift, g, hits, len(ms), txt.replace('{c}', f'«{name(t).split(" / ")[0]}»'), (g, k), fn))
+    out.sort(key=lambda x: -x[0])
     picked, used = [], set()
-    for sc, g, hits, nn, txt, key in out:
+    for sc, g, hits, nn, txt, key, fn in out:
         if g in used:
             continue
         used.add(g)
-        picked.append((hits, nn, txt, key))
+        picked.append((hits, nn, txt, key, dots_html(ms, t, fn)))
         if len(picked) == top:
             break
     return picked
@@ -1151,11 +1151,11 @@ def pattern_cards(t):
     """Club overview: up to 4 cards — the last 10 matches overall, then home and away."""
     items, keys = [], set()
     for where, n in ((None, 10), ('home', 8), ('away', 8)):
-        for hits, nn, txt, key in patterns(t, n=n, where=where, top=2):
+        for hits, nn, txt, key, dots in patterns(t, n=n, where=where, top=2):
             if key[0] in keys and not (where and hits == nn and key not in keys):
                 continue
             keys |= {key[0], key}
-            items.append((f'{hits} з {nn}', f'{_where_txt(where, nn)}: {txt}.', 'good' if hits == nn else 'neutral'))
+            items.append((f'{hits} з {nn}', f'{_where_txt(where, nn)}: {txt}.', 'good' if hits == nn else 'neutral', dots))
     return items[:4]
 
 
@@ -1289,14 +1289,16 @@ def team_page(tid, S, index):
     if current:
         ov.append(f'<section class="two">{next_card(tid)}{form_card(tid)}</section>')
     ov.append(f'<section><h2 class="h">Головне в цифрах</h2>{insight_cards(club_insights(tid, S))}</section>')
-    sc_, lead_ = style_cards(tid) if tid in CURRENT else ([], '')
-    if sc_:
+    S_ = play_style(tid) if tid in CURRENT else None
+    if S_:
+        _sc, lead_ = style_cards(tid)
         ov.append(f'<section><h2 class="h">Як «{e(name(tid).split(" / ")[0])}» виграє</h2>' + (f'<p class="story-p">{e(lead_)}</p>' if lead_ else '')
-                  + f'{insight_cards(sc_)}<p class="note">За протоколами матчів УПЛ цього сезону: хто забив першим, на якій хвилині й чим усе закінчилося.</p></section>')
+                  + f'<div class="two">{chart_first_goal(tid, S_)}{chart_goal_times(tid, S_)}</div>'
+                  f'<p class="note mt8">За протоколами {S_["n"]} {plural(S_["n"], "матчу", "матчів", "матчів")} УПЛ цього сезону. Наведіть або натисніть на стовпчик, щоб побачити число.</p></section>')
     pc = pattern_cards(tid) if tid in CURRENT else []
     if pc:
         ov.append(f'<section><h2 class="h">Що повторюється найчастіше</h2>{insight_cards(pc)}'
-                  '<p class="note">Як часто прості сценарії справджувалися в останніх матчах. Це підсумок минулих ігор, а не прогноз.</p></section>')
+                  '<p class="note">Кожна точка — один матч, найсвіжіший праворуч; зелена — сценарій справдився. Це підсумок минулих ігор, а не прогноз.</p></section>')
     ov.append(ask_box(tid))
     ov.append(f'<section class="two">{history_card(tid, S)}{rival_card(tid, S)}</section>')
     mine = [x for x in ARTICLES if tid in x.get('clubs', [])]
@@ -2635,6 +2637,93 @@ def report_seasons():
             out.append(lab)
         _COMPLETE = sorted(out)
     return _COMPLETE
+
+
+# ---------- charts: server-rendered SVG (no JS needed; <title> = hover, tap via search.js) ----------
+C_GOOD, C_BAD, C_MID = '#C6F432', '#FF8A5C', '#5B6573'
+
+
+def chart_first_goal(t, S):
+    """Two (three) stacked bars: matches where the club scored first / conceded first / 0:0, split into W–D–L."""
+    nm = name(t).split(' / ')[0]
+    rows = [('Забив першим', S['first']), ('Пропустив першим', S['behind'])]
+    if S['nil']:
+        rows.append(('Без голів', ['D'] * S['nil']))
+    W, x0, bh, gap = 420, 0, 26, 16
+    scale = (W - x0 - 30) / max(1, max(len(r) for _, r in rows))
+    out, y = [], 8
+    for lab, rs in rows:
+        out.append(f'<text x="0" y="{y + 14}" class="cl">{e(lab)}</text>')
+        y += 22
+        x = x0
+        segs = [(k, rs.count(k)) for k in 'WDL' if rs.count(k)]
+        for i, (k, c) in enumerate(segs):
+            w = c * scale - (2 if i < len(segs) - 1 else 0)
+            col = {'W': C_GOOD, 'D': C_MID, 'L': C_BAD}[k]
+            word = {'W': plural(c, 'перемога', 'перемоги', 'перемог'), 'D': plural(c, 'нічия', 'нічиї', 'нічиїх'), 'L': plural(c, 'поразка', 'поразки', 'поразок')}[k]
+            out.append(f'<rect class="hit" x="{x:.1f}" y="{y}" width="{max(w, 2):.1f}" height="{bh}" rx="4" fill="{col}"><title>{e(lab)}: {c} {word}</title></rect>')
+            if w >= 22:
+                out.append(f'<text x="{x + w / 2:.1f}" y="{y + 18}" text-anchor="middle" class="cin">{c}</text>')
+            x += c * scale
+        out.append(f'<text x="{x + 8:.1f}" y="{y + 18}" class="cv">{len(rs)}</text>')
+        y += bh + gap
+    leg = ''.join(f'<span><i style="background:{c}"></i>{w}</span>' for c, w in ((C_GOOD, 'перемога'), (C_MID, 'нічия'), (C_BAD, 'поразка')))
+    svg = (f'<svg class="chart" viewBox="0 0 {W} {y - gap + 8}" role="img" aria-label="Результати «{e(nm)}» залежно від першого гола">'
+           + ''.join(out) + '</svg>')
+    f, b = S['first'], S['behind']
+    cap = (f'Коли «{nm}» забиває першим: {wdl_s(f)}. Коли першим забиває суперник: {wdl_s(b)}.' if f and b else '')
+    return (f'<div class="card"><h3 class="h3">Хто забив першим — і чим закінчилось</h3>{svg}<div class="legend">{leg}</div>'
+            + (f'<p class="note">{e(cap)} Числа — кількість матчів.</p>' if cap else '') + '</div>')
+
+
+def chart_goal_times(t, S):
+    """Mirrored columns per 15 minutes: goals scored above the line, conceded below; dashed line = half-time."""
+    nm = name(t).split(' / ')[0]
+    labs = [b[2] for b in BUCKETS]
+    F = [S['for'].get(l, 0) for l in labs]
+    A = [S['ag'].get(l, 0) for l in labs]
+    top = max(F + A + [1])
+    W, H, pad, lab_h = 440, 220, 18, 22
+    mid = pad + (H - 2 * pad - lab_h) * (max(F + [1]) / (max(F + [1]) + max(A + [1])))
+    up, down = mid - pad, H - lab_h - pad - mid
+    unit = min(up / max(F + [1]), down / max(A + [1]))
+    cw = (W - 20) / len(labs)
+    bw = min(46, cw * .56)
+    out = [f'<line x1="10" x2="{W - 10}" y1="{mid:.1f}" y2="{mid:.1f}" class="axis"/>']
+    hx = 10 + cw * 3
+    out.append(f'<line x1="{hx:.1f}" x2="{hx:.1f}" y1="{pad - 6}" y2="{H - lab_h - 4}" class="half"/>'
+               f'<text x="{hx + 5:.1f}" y="{pad + 4}" class="cs">перерва</text>')
+    for i, l in enumerate(labs):
+        cx = 10 + cw * i + cw / 2
+        f, a = F[i], A[i]
+        if f:
+            h = f * unit
+            out.append(f'<rect class="hit" x="{cx - bw / 2:.1f}" y="{mid - h - 1:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="4" fill="{C_GOOD}"><title>{l} хв: забито {f}</title></rect>'
+                       f'<text x="{cx:.1f}" y="{mid - h - 6:.1f}" text-anchor="middle" class="cv">{f}</text>')
+        if a:
+            h = a * unit
+            out.append(f'<rect class="hit" x="{cx - bw / 2:.1f}" y="{mid + 1:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="4" fill="{C_BAD}"><title>{l} хв: пропущено {a}</title></rect>'
+                       f'<text x="{cx:.1f}" y="{mid + h + 15:.1f}" text-anchor="middle" class="cv">{a}</text>')
+        out.append(f'<text x="{cx:.1f}" y="{H - 4}" text-anchor="middle" class="cs">{l}′</text>')
+    leg = f'<span><i style="background:{C_GOOD}"></i>забиті</span><span><i style="background:{C_BAD}"></i>пропущені</span>'
+    h1, h2 = S['h1'], S['h2']
+    best = max(range(len(labs)), key=lambda i: F[i])
+    cap = (f'Перший тайм {h1[0]}:{h1[1]}, другий — {h2[0]}:{h2[1]}. Найбільше голів «{nm}» забиває на {labs[best]}-й хвилині ({F[best]} з {sum(F)}).'
+           if sum(F) else '')
+    lf, la = S['late']
+    if lf + la >= 4:
+        cap += ' ' + ('Після 75-ї хвилини команда сильніша за суперників' if lf >= la + 2 else 'Останні 15 хвилин — слабке місце' if la >= lf + 2 else 'Кінцівки рівні') + f' ({lf}:{la}).'
+    svg = f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="Голи «{e(nm)}» за хвилинами матчу">' + ''.join(out) + '</svg>'
+    return f'<div class="card"><h3 class="h3">Коли забиває й пропускає</h3>{svg}<div class="legend">{leg}</div><p class="note">{e(cap)}</p></div>'
+
+
+def dots_html(ms, t, fn):
+    """One dot per match, oldest → newest: filled when the scenario came true."""
+    out = []
+    for m in ms:
+        hit = fn(*gfga(m, t))
+        out.append(f'<i class="{"on" if hit else "off"}" title="{e(day(m[0]))}: {e(name(m[1]))} {m[3]}:{m[4]} {e(name(m[2]))}"></i>')
+    return f'<div class="dots" aria-hidden="true">{"".join(out)}</div>'
 
 
 def season_scorers_block(label):
