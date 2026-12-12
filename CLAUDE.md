@@ -70,3 +70,10 @@ We will not rank for «Динамо Київ» or «УПЛ таблиця» soon
 - Pages: /player/<translit-name>-<upl id>/ (permanent), squad block on team pages (#sklad), «Гравці сезону» on the current season page, /players/, players in the header search, top scorer in season leaders. Player pages indexable at ≥10 games.
 - upl.ua also has: player stats for every season since 2015/16 (same URL, other season ids), squads since 1996/97, match reports /ua/report/view/<id> (scorers, lineups), and the Ukrainian Cup (tournament id on the player page) — next sources to use.
 - The bot rebases before pushing and commits fetched data even if the build check fails (a full player refetch takes ~6 min).
+
+## Simplified site (owner, Dec 2026)
+Owner found the site «patched». Product idea in one line: open a page → in 10 seconds understand the main thing about your club or match, in plain words, with numbers you can trust. Prototype: Design canvas 0e8fcde2… page «Спрощена версія».
+- Menu: УПЛ · Клуби · Гравці · Новини + «Спитай» + «Мій клуб» chip (localStorage `wis_club`, data from /assets/now.json).
+- Home: «Матчі УПЛ» first (Результати / Найближчі, Flashscore-like rows with one line of meaning: result_insight = hook of our news; fixture_insight = streaks, head-to-head dominance, table neighbours), then «Спитай», «Мій клуб» picker, compact table + «Свіже».
+- Club page = hero + tabs (Огляд · Матчі · Склад · Історія · Новини; all content in HTML, src/search.js switches tabs, #tab-<key> deep links). Огляд: next match, form, «Головне в цифрах» (club_insights: 6 cards, big number + one sentence), Спитай, short history, main rivalry, latest news.
+- Keep new features inside this structure; do not add blocks to the overview without removing one.

@@ -98,3 +98,77 @@
     show(0, false);
   });
 })();
+
+// Club page tabs (all content is in the HTML for search engines; tabs only show one part at a time).
+(function () {
+  var links = document.querySelectorAll('[data-tab-link]');
+  if (!links.length) return;
+  function show(k, push) {
+    var pane = document.querySelector('[data-tab="' + k + '"]');
+    if (!pane) return;
+    document.querySelectorAll('[data-tab]').forEach(function (p) { p.hidden = p !== pane; });
+    document.querySelectorAll('.ctabs [data-tab-link]').forEach(function (a) { a.classList.toggle('on', a.dataset.tabLink === k); });
+    if (push) history.replaceState(null, '', '#tab-' + k);
+  }
+  links.forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault(); show(a.dataset.tabLink, true);
+      var nav = document.querySelector('.ctabs'); if (nav && a.closest('.tabpane')) window.scrollTo({ top: nav.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' });
+    });
+  });
+  var m = location.hash.match(/^#tab-(\w+)/);
+  if (m) show(m[1], false);
+  else if (location.hash === '#sklad') show('sklad', false);
+})();
+
+// Home: results / upcoming switch.
+(function () {
+  document.querySelectorAll('[data-mt]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-mt]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('[data-mpane]').forEach(function (p) { p.hidden = p.dataset.mpane !== b.dataset.mt; });
+    });
+  });
+})();
+
+// «Мій клуб»: one club remembered in this browser; shown in the header, on the home page and as a star on its page.
+(function () {
+  var KEY = 'wis_club', club = null;
+  try { club = localStorage.getItem(KEY); } catch (e) {}
+  var data = null;
+  function save(k) { try { k ? localStorage.setItem(KEY, k) : localStorage.removeItem(KEY); } catch (e) {} club = k; render(); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function render() {
+    document.querySelectorAll('.mystar').forEach(function (b) {
+      var on = b.dataset.club === club;
+      b.classList.toggle('on', on); b.textContent = on ? '★ Мій клуб' : '☆ Зробити моїм клубом';
+    });
+    var chip = document.getElementById('myclub-chip'), box = document.getElementById('myclub-box');
+    document.querySelectorAll('tr.mine').forEach(function (r) { r.classList.remove('mine'); });
+    if (club) document.querySelectorAll('.tbl a[href="/team/' + club + '/"]').forEach(function (a) { var tr = a.closest('tr'); if (tr) tr.classList.add('mine'); });
+    if (!club) { if (chip) chip.hidden = true; if (box) { box.querySelector('.mc-empty').hidden = false; box.querySelector('.mc-full').hidden = true; } return; }
+    function fill() {
+      var c = data && data[club];
+      if (!c) return;
+      if (chip) { chip.hidden = false; chip.href = '/team/' + club + '/'; chip.innerHTML = (c.crest ? '<img src="' + c.crest + '" alt="" width="20" height="20">' : '') + '<span>' + esc(c.name) + '</span>'; }
+      if (box) {
+        box.querySelector('.mc-empty').hidden = true;
+        var f = box.querySelector('.mc-full'); f.hidden = false;
+        f.style.setProperty('--club', c.color);
+        f.innerHTML = (c.crest ? '<img class="mc-crest" src="' + c.crest + '" alt="" width="56" height="56">' : '') +
+          '<div class="mc-t"><div class="k-acc">Мій клуб</div><b>' + esc(c.name) + ' — ' + c.place + '-е місце, ' + c.pts + ' очк.</b>' +
+          '<p>' + (c.place > 1 ? 'Відставання від лідера — ' + c.gap + ' очк.' : 'Лідер чемпіонату.') + (c.next ? ' Наступний матч: ' + esc(c.next) + '.' : '') + '</p></div>' +
+          '<a class="btn" href="/team/' + club + '/">Відкрити клуб</a><button type="button" class="mc-change">Змінити</button>';
+        f.querySelector('.mc-change').onclick = function () { save(null); };
+      }
+    }
+    if (data) fill();
+    else fetch('/assets/now.json').then(function (r) { return r.json(); }).then(function (d) { data = d; fill(); }).catch(function () {});
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.mystar, .pick');
+    if (!b) return;
+    save(b.classList.contains('mystar') && b.dataset.club === club ? null : b.dataset.club);
+  });
+  render();
+})();
