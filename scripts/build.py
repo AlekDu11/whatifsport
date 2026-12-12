@@ -53,6 +53,9 @@ FIXTURES = [m for m in load('fixtures.json', {'matches': []})['matches'] if m[0]
 ROUNDS = FR.get('rounds', {})
 POSTPONED = load('fixtures.json', {}).get('postponed', [])   # [[round, planned date or '', home, away]] — no new date yet
 CLUBS = load('clubs.json', {})
+_RJ = load('reports.json', {})
+REP = {(r['d'], r['h'], r['a']): r for r in _RJ.get('matches', {}).values() if r.get('s')}
+PEOPLE = _RJ.get('people', {})
 COLORS = load('colors.json', {})   # main crest colour per club (scripts/crest_colors.py)
 
 
@@ -1286,6 +1289,10 @@ def team_page(tid, S, index):
     if current:
         ov.append(f'<section class="two">{next_card(tid)}{form_card(tid)}</section>')
     ov.append(f'<section><h2 class="h">Головне в цифрах</h2>{insight_cards(club_insights(tid, S))}</section>')
+    sc_, lead_ = style_cards(tid) if tid in CURRENT else ([], '')
+    if sc_:
+        ov.append(f'<section><h2 class="h">Як «{e(name(tid).split(" / ")[0])}» виграє</h2>' + (f'<p class="story-p">{e(lead_)}</p>' if lead_ else '')
+                  + f'{insight_cards(sc_)}<p class="note">За протоколами матчів УПЛ цього сезону: хто забив першим, на якій хвилині й чим усе закінчилося.</p></section>')
     pc = pattern_cards(tid) if tid in CURRENT else []
     if pc:
         ov.append(f'<section><h2 class="h">Що повторюється найчастіше</h2>{insight_cards(pc)}'
@@ -1500,7 +1507,7 @@ def season_page(label):
                  f'<div class="chart scroll">{pc}</div></section>') if pc else ''
     posts = [a for a in ARTICLES if a.get('season') == label]
     reviews = ('<section class="posts" data-page="12">' + ''.join(post_card(a) for a in posts) + '</section>') if posts else ''
-    tabs = [('tablytsia', 'Таблиця', main), ('matchi', 'Матчі', matches), ('hravtsi', 'Гравці', season_players_block() if cur else ''),
+    tabs = [('tablytsia', 'Таблиця', main), ('matchi', 'Матчі', matches), ('hravtsi', 'Гравці', season_players_block() if cur else season_scorers_block(label)),
             ('shliakh', 'Шлях сезону', path_html), ('ohliady', 'Огляди турів', reviews)]
     p.append(tabbed(hero, tabs))
     p.append(foot())
@@ -2070,6 +2077,7 @@ def news_articles():
         fh_, fa_ = form_of(h, lab, before=d), form_of(a, lab, before=d)
         body = (f'<p class="lead-p">{e(p1)}</p>' + (f'<p>{e(p2)}</p>' if p2 else '')
                 + f'<p class="pv-res">{link(h, True)} <b>{gh}:{ga}</b> {link(a, True)}</p>'
+                + (f'<h2 class="h">Голи</h2><p>{gl_}</p>' if (gl_ := goals_html(d, h, a)) else '')
                 + f'<h2 class="h">Історія протистояння</h2><p>{e(p3)}</p>'
                 + (f'<div class="scroll"><table class="tbl res"><tbody>{last5}</tbody></table></div>' if last5 else '')
                 + (f'<p><a href="{h2h_url(h, a)}">Уся історія зустрічей {e(name(h))} — {e(name(a))} →</a></p>' if h2h_url(h, a) else '')
@@ -2316,7 +2324,7 @@ def players_index():
               f'Усі {n} гравців клубів Прем’єр-ліги {P_SEASON}: склади за позиціями, матчі, хвилини, голи і картки. Бомбардири сезону.', '/players/'),
          crumbs(('Гравці', None)),
          f'<section class="hero-league"><h1 class="h">Гравці УПЛ {e(P_SEASON)}</h1><div class="sub">{n} гравців 16 клубів: склади, матчі, хвилини, голи і картки — з офіційних даних УПЛ.</div></section>',
-         season_players_block(), blocks, foot()]
+         season_players_block(), alltime_scorers_block(), blocks, foot()]
     return '\n'.join(p)
 
 
@@ -2431,6 +2439,245 @@ def squad_block(tid):
             f'{more}<div class="note mt8">Заявка і статистика — з офіційного сайту УПЛ, лише матчі чемпіонату.</div></section>')
 
 
+# ---------- match reports (data/reports.json from upl.ua): who scored and when ----------
+def mint(x):
+    """«90+2» → 92, «45+1» → 46 (for order and time buckets; stoppage time counts at the end of its half)."""
+    b, _, ex = str(x).partition('+')
+    try:
+        return int(b) + (int(ex) / 100 if ex else 0)
+    except ValueError:
+        return 0
+
+
+def rep_goals(d, h, a):
+    """[(minute text, team that got the goal, scorer id or name, 'g'|'pen'|'og')] in time order; None without a report."""
+    r = REP.get((d, h, a))
+    if not r:
+        return None
+    out = []
+    for ev in r['ev']:
+        mn, sd, kind = ev[0], ev[1], ev[2]
+        if kind not in ('g', 'pen', 'og'):
+            continue
+        side = h if sd == 'H' else a
+        team = side if kind != 'og' else (a if side == h else h)
+        out.append((mn, team, ev[3] if len(ev) > 3 else '', kind))
+    out.sort(key=lambda g: mint(g[0]))
+    if sum(1 for g in out if g[1] == h) != r['s'][0] or sum(1 for g in out if g[1] == a) != r['s'][1]:
+        return None          # report and score disagree: better nothing than a wrong line
+    return out
+
+
+def person(pid):
+    return PEOPLE.get(str(pid), str(pid))
+
+
+def surname(pid):
+    nm = person(pid)
+    w = nm.split()
+    if len(w) > 1 and w[0].endswith('.'):
+        return w[-1]
+    return w[0] if w else nm
+
+
+def scorer_html(pid, full=False):
+    k = str(pid)
+    if k in PLAYERS:
+        return f'<a href="{p_url(k)}">{e(person(pid) if full else surname(pid))}</a>'
+    return e(person(pid) if full else surname(pid))
+
+
+def goals_html(d, h, a):
+    """«Динамо»: Михайленко 46', Піхальонок 79' · «Кудрівка»: Михавко 67' (автогол)"""
+    gs = rep_goals(d, h, a)
+    if not gs:
+        return ''
+    parts = []
+    for t in (h, a):
+        mine = [g for g in gs if g[1] == t]
+        if mine:
+            parts.append(f'<b>{e(name(t))}</b>: ' + ', '.join(
+                f'{scorer_html(g[2])} {e(g[0])}’' + (' (пен.)' if g[3] == 'pen' else ' (автогол)' if g[3] == 'og' else '') for g in mine))
+    return ' · '.join(parts)
+
+
+def goals_text(d, h, a):
+    gs = rep_goals(d, h, a)
+    if not gs:
+        return ''
+    bits = []
+    for mn, t, pid, kind in gs:
+        who = person(pid)
+        bits.append(f'{mn}’ — ' + (f'автогол: {who} («{name(h if t == a else a)}»)' if kind == 'og' else f'{who} («{name(t)}»)' + (', з пенальті' if kind == 'pen' else '')))
+    return '; '.join(bits)
+
+
+BUCKETS = [(0, 15, '1–15'), (15, 30, '16–30'), (30, 45, '31–45'), (45, 60, '46–60'), (60, 75, '61–75'), (75, 200, '76–90')]
+
+
+def bucket(mn):
+    m = int(mint(str(mn).split('+')[0]))      # stoppage time belongs to its half's last bucket
+    for lo, hi, lab in BUCKETS:
+        if m <= hi and (m > lo or lo == 0):
+            return lab
+    return '76–90'
+
+
+def play_style(t, label=None):
+    """How the club's season goes, from the match reports: who scores first, what follows, when the goals come."""
+    ms = [m for m in season_ms(t, label) if rep_goals(m[0], m[1], m[2]) is not None]
+    if len(ms) < 5:
+        return None
+    S = {'n': len(ms), 'first': [], 'behind': [], 'nil': 0, 'for': {}, 'ag': {}, 'h1': [0, 0], 'h2': [0, 0], 'late': [0, 0], 'pts_lost': 0, 'pts_won': 0}
+    for m in ms:
+        gs = rep_goals(m[0], m[1], m[2])
+        gf, ga = gfga(m, t)
+        res = 'W' if gf > ga else 'D' if gf == ga else 'L'
+        if not gs:
+            S['nil'] += 1
+        elif gs[0][1] == t:
+            S['first'].append(res)
+            if res != 'W':
+                S['pts_lost'] += 3 if res == 'L' else 2
+        else:
+            S['behind'].append(res)
+            if res != 'L':
+                S['pts_won'] += 3 if res == 'W' else 1
+        for mn, team, pid, kind in gs:
+            mine = team == t
+            (S['for'] if mine else S['ag'])[bucket(mn)] = (S['for'] if mine else S['ag']).get(bucket(mn), 0) + 1
+            half = 'h1' if int(mint(str(mn).split('+')[0])) <= 45 else 'h2'
+            S[half][0 if mine else 1] += 1
+            if mint(mn) > 75:
+                S['late'][0 if mine else 1] += 1
+    return S
+
+
+def wdl_s(rs):
+    return f'{rs.count("W")}–{rs.count("D")}–{rs.count("L")}'
+
+
+def style_cards(t):
+    S = play_style(t)
+    if not S:
+        return [], ''
+    nm = name(t).split(' / ')[0]
+    out = []
+    n = S['n']
+    f, b = S['first'], S['behind']
+    if f:
+        out.append((f'{len(f)} з {n}', f'матчів сезону «{nm}» забив першим. Після цього — {wdl_s(f)} (перемоги, нічиї, поразки).', 'good' if f.count('W') * 3 >= len(f) * 2 else 'neutral'))
+    if b:
+        saved = len(b) - b.count('L')
+        out.append((wdl_s(b), f'коли «{nm}» пропускав першим ({len(b)} {plural(len(b), "матч", "матчі", "матчів")}): ' +
+                    (f'відігрався або переміг у {saved}.' if saved else 'жодного разу не врятував очок.'), 'good' if saved * 2 >= len(b) else 'bad'))
+    tf = sum(S['for'].values())
+    if tf >= 4:
+        top = max(S['for'].items(), key=lambda kv: kv[1])
+        out.append((f'{top[1]} з {tf}', f'голів «{nm}» забив на {top[0]}-й хвилині — найрезультативніший відрізок матчу.', 'neutral'))
+    lf, la = S['late']
+    if lf + la >= 4:
+        out.append((f'{lf}:{la}', f'голи після 75-ї хвилини (забиті й пропущені). ' + ('Команда сильна наприкінці матчів.' if lf >= la + 2 else 'Останні 15 хвилин — слабке місце.' if la >= lf + 2 else 'Кінцівки рівні.'), 'good' if lf >= la + 2 else 'bad' if la >= lf + 2 else 'neutral'))
+    h1, h2 = S['h1'], S['h2']
+    if sum(h1) + sum(h2) >= 6:
+        out.append((f'{h1[0]}:{h1[1]} · {h2[0]}:{h2[1]}', 'голи в першому і другому таймах (забиті й пропущені).', 'neutral'))
+    # the headline: the winning scenario, said plainly
+    lead = ''
+    if len(f) >= 3 and f.count('W') * 2 > len(f):
+        wr = f.count('W') / len(f)
+        lead = (f'Найвиграшніший сценарій для «{nm}» цього сезону — забити першим: тоді {f.count("W")} {plural(f.count("W"), "перемога", "перемоги", "перемог")} з {len(f)}'
+                + (f', а коли першим забивав суперник — лише {b.count("W")} з {len(b)}.' if b and b.count('W') / len(b) < wr - .2 else '.'))
+    return out[:5], lead
+
+
+def report_scorers(label=None, tid=None):
+    """{scorer id: [goals, penalties, team]} for a UPL season (or all seasons with reports), own goals left out."""
+    out = {}
+    for (d, h, a), r in REP.items():
+        if label and season_of(d, 'upl')[0] != label:
+            continue
+        gs = rep_goals(d, h, a)
+        for mn, t, pid, kind in gs or []:
+            if kind == 'og' or not isinstance(pid, int) or (tid and t != tid):
+                continue
+            x = out.setdefault(pid, [0, 0, t, set()])
+            x[0] += 1
+            x[1] += kind == 'pen'
+            x[2] = t
+            x[3].add(t)
+    return out
+
+
+def scorers_table(sc, limit=20, page=0):
+    rows = sorted(sc.items(), key=lambda kv: (-kv[1][0], kv[1][1]))[:limit]
+    if not rows:
+        return ''
+    body = ''.join(f'<tr><td class="n pos">{i}</td><td>{scorer_html(pid, True)}</td><td class="nowrap">{crest(v[2], 18)} <span class="note">{e(short(v[2]))}</span></td>'
+                   f'<td class="n b">{v[0]}</td><td class="n note">{v[1] or ""}</td></tr>' for i, (pid, v) in enumerate(rows, 1))
+    return (f'<div class="scroll"><table class="tbl"{f' data-page="{page}"' if page else ''}><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th><th class="n">Голи</th><th class="n">з пен.</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div>')
+
+
+_COMPLETE = None
+
+
+def report_seasons():
+    """UPL seasons where every played match has a usable report — newest backwards, without gaps."""
+    global _COMPLETE
+    if _COMPLETE is None:
+        from collections import Counter
+        allm = Counter(season_of(m[0], 'upl')[0] for m in DATA['matches'] if m[5] == 'upl')
+        got = Counter(season_of(d, 'upl')[0] for (d, h, a) in REP if rep_goals(d, h, a) is not None)
+        out = []
+        for lab in sorted(allm, reverse=True):
+            if got.get(lab, 0) < allm[lab] or not allm[lab]:
+                break
+            out.append(lab)
+        _COMPLETE = sorted(out)
+    return _COMPLETE
+
+
+def season_scorers_block(label):
+    sc = report_scorers(label) if label in report_seasons() else {}
+    if not sc:
+        return ''
+    top = max(sc.items(), key=lambda kv: (kv[1][0], -kv[1][1]))
+    pid, v = top
+    return (f'<section class="card" id="hravtsi"><h2 class="h">Бомбардири сезону {e(label)}</h2>'
+            f'<p class="story-p">Найкращий бомбардир — {scorer_html(pid, True)} («{e(name(v[2]))}»): {v[0]} {plural(v[0], "гол", "голи", "голів")}'
+            + (f', з них {v[1]} з пенальті' if v[1] else '') + '.</p>'
+            f'{scorers_table(sc)}<p class="note">За протоколами матчів на upl.ua; автоголи не враховано.</p></section>')
+
+
+def alltime_scorers_block():
+    seas = report_seasons()
+    if len(seas) < 3:
+        return ''
+    sc = {}
+    for lab in seas:
+        for pid, v in report_scorers(lab).items():
+            x = sc.setdefault(pid, [0, 0, v[2], set()])
+            x[0] += v[0]
+            x[1] += v[1]
+            x[2] = v[2]          # seasons go oldest → newest, so the last club wins
+    if not sc:
+        return ''
+    return (f'<section class="card"><h2 class="h">Бомбардири УПЛ з {e(seas[0])}</h2>'
+            f'<p class="note">Усі голи в Прем’єр-лізі за протоколами upl.ua, сезони {e(seas[0])} — {e(seas[-1])}. Клуб — останній, за який гравець забивав.</p>'
+            f'{scorers_table(sc, 100, 20)}</section>')
+
+
+def player_goals(pid):
+    """[(date, minute, 'g'|'pen'|'og', team)] — every goal of this player in the match reports."""
+    out = []
+    for (d, h, a), r in REP.items():
+        gs = rep_goals(d, h, a)
+        for mn, t, who, kind in gs or []:
+            if who == pid:
+                out.append((d, mn, kind, t))
+    return sorted(out, key=lambda x: (x[0], mint(x[1])))
+
+
 def season_players_block():
     pl = [(k, v) for k, v in PLAYERS.items() if v.get('apps')]
     if not pl:
@@ -2494,6 +2741,20 @@ def player_page(k):
             s2 += f' Коли {nm} проводив на полі від 45 хвилин, «{name(club)}» здобув {w} {plural(w, "перемогу", "перемоги", "перемог")}, {dr} {plural(dr, "нічию", "нічиї", "нічиїх")} і {len(on) - w - dr} {plural(len(on) - w - dr, "поразку", "поразки", "поразок")}.'
     else:
         s2 = f'У сезоні {P_SEASON} {nm} ще не виходив на поле в матчах Прем’єр-ліги.' + (' Він у списку Б — це молоді гравці клубу до 21 року.' if p.get('list') == 'Б' else '')
+    pg = [x for x in player_goals(int(k)) if x[2] != 'og']
+    pg_cur = [x for x in pg if season_of(x[0], 'upl')[0] == P_SEASON]
+    gmin = {}
+    for d_, mn, kind, _t in pg_cur:
+        gmin.setdefault(d_, []).append(f'{mn}’' + (' пен.' if kind == 'pen' else ''))
+    if pg_cur and g:
+        h2 = sum(1 for x in pg_cur if int(mint(str(x[1]).split('+')[0])) > 45)
+        pens = sum(1 for x in pg_cur if x[2] == 'pen')
+        s2 += (f' {"Більшість голів" if h2 * 2 > len(pg_cur) else "Голи"} {"він забиває" if h2 * 2 > len(pg_cur) else "розподілені так"}: {len(pg_cur) - h2} у першому таймі, {h2} — у другому'
+               + (f'; {pens} з пенальті' if pens else '') + '.')
+    pg = [x for x in pg if season_of(x[0], 'upl')[0] in report_seasons() or season_of(x[0], 'upl')[0] == P_SEASON]
+    seas_pg = sorted({season_of(x[0], 'upl')[0] for x in pg})
+    if len(seas_pg) >= 2:
+        s2 += f' Усього в Прем’єр-лізі з {seas_pg[0]} — {len(pg)} {plural(len(pg), "гол", "голи", "голів")} за протоколами матчів.'
     ins = []
     if apps:
         ins.append((str(apps), f'{plural(apps, "матч", "матчі", "матчів")} УПЛ {P_SEASON}' + (f' (у заявці на {p["sq"]})' if p.get('sq') else '') + f', {num(mins)} {plural(mins, "хвилина", "хвилини", "хвилин")} на полі — ≈{round(mins / apps)} за гру.', 'neutral'))
@@ -2520,7 +2781,7 @@ def player_page(k):
     card = '<div class="card"><h2 class="h">Профіль</h2>' + ''.join(f'<div class="kv"><span>{e(a)}</span><b>{e(b)}</b></div>' for a, b in kv) + '</div>'
     rows = ''
     for d, h, a, gh, ga, mm, gg, yy, rr in reversed(games):
-        mark = ('⚽' * gg) + ('🟨' * yy) + ('🟥' * rr)
+        mark = (('⚽ ' + ', '.join(gmin[d])) if gmin.get(d) and len(gmin[d]) == gg else '⚽' * gg) + (' ' if gg else '') + ('🟨' * yy) + ('🟥' * rr)
         rows += (f'<tr><td class="note">{e(day(d))}</td><td class="r">{link(h, True) if h in T else e(h)}</td><td class="n score">{gh}:{ga}</td><td>{link(a, True) if a in T else e(a)}</td>'
                  f'<td class="n">{mm}′</td><td>{mark}</td></tr>')
     log = (f'<section class="card"><h2 class="h">Матчі сезону {e(P_SEASON)}</h2><div class="scroll"><table class="tbl res" data-page="15"><tbody>{rows}</tbody></table></div></section>' if rows else '')
@@ -2530,6 +2791,9 @@ def player_page(k):
     qa.append((f'Скільки матчів зіграв {nm} у сезоні {P_SEASON}?', f'{apps} {plural(apps, "матч", "матчі", "матчів")} УПЛ, {num(mins)} {plural(mins, "хвилина", "хвилини", "хвилин")} на полі.'))
     if gk:
         qa.append((f'Скільки «сухих» матчів у {nm}?', f'{cs} у сезоні {P_SEASON}.'))
+    if len(seas_pg) >= 2:
+        per = ', '.join(f'{lab} — {sum(1 for x in pg if season_of(x[0], "upl")[0] == lab)}' for lab in seas_pg)
+        qa.append((f'Скільки голів забив {nm} у Прем’єр-лізі?', f'{len(pg)} {plural(len(pg), "гол", "голи", "голів")}: {per}.'))
     else:
         qa.append((f'Скільки голів забив {nm} у сезоні {P_SEASON}?', f'{g} {plural(g, "гол", "голи", "голів")} у Прем’єр-лізі.'))
     if p.get('h'):
