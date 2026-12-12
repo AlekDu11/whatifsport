@@ -44,4 +44,5 @@ jobs:
           git config user.name "whatifsport-bot"
           git config user.email "whatifsport-bot@users.noreply.github.com"
           git commit -m "Fresh matches $(date -u +%F)"
-          git push
+          # someone may have pushed code while we were fetching: replay our data commit on top and retry
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
