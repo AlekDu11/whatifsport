@@ -182,7 +182,7 @@
 
 /* Live scores: rows and match heroes with data-live="date|home|away|HH:MM" ask /api/live (upl.ua via our function, cached 45 s)
    only while a match can be on (5 min before kick-off … 3 h after), once a minute. */
-(function () {
+window.wisLive = function () {
   const els = Array.from(document.querySelectorAll('[data-live]'));
   if (!els.length) return;
   const kyiv = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
@@ -228,4 +228,51 @@
     setTimeout(tick, 60000);
   }
   tick();
+};
+window.wisLive();
+
+
+/* Home «day of football»: filters (Усі · LIVE · Завершені · Розклад) and the date picker (/assets/days.json, today ± 7 days). */
+(function () {
+  const box = document.getElementById('fs-day');
+  if (!box) return;
+  const sel = document.getElementById('fs-d');
+  const none = document.querySelector('.fs-none');
+  let filt = 'all', days = null;
+  function apply() {
+    let shown = 0;
+    box.querySelectorAll('.fs-grp').forEach((g) => {
+      let n = 0;
+      g.querySelectorAll('.mrow').forEach((r) => {
+        const st = r.classList.contains('is-live') ? 'live' : r.dataset.st;
+        const ok = filt === 'all' || st === filt;
+        r.hidden = !ok;
+        if (ok) n++;
+      });
+      g.hidden = !n;
+      shown += n;
+    });
+    none.hidden = shown > 0;
+  }
+  document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => {
+    filt = b.dataset.f;
+    document.querySelectorAll('[data-f]').forEach((x) => x.classList.toggle('on', x === b));
+    apply();
+  }));
+  async function go(d) {
+    if (!days) days = await (await fetch('/assets/days.json')).json();
+    box.innerHTML = days[d] || '';
+    box.dataset.date = d;
+    sel.value = d;
+    apply();
+    if (window.wisLive) window.wisLive();
+  }
+  sel.addEventListener('change', () => go(sel.value));
+  document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+    const i = sel.selectedIndex + Number(b.dataset.step);
+    if (i >= 0 && i < sel.options.length) go(sel.options[i].value);
+  }));
+  // live rows change status while the page is open: re-filter every minute
+  setInterval(apply, 60000);
+  apply();
 })();

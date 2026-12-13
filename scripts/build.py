@@ -4707,38 +4707,128 @@ def now_json():
     return json.dumps(out, ensure_ascii=False, separators=(',', ':'))
 
 
+# ---------- home page, Flashscore-style: a day of football across every competition we cover ----------
+HOME_DAYS = 7                           # the date picker covers today ± this many days (/assets/days.json)
+
+
+def _row(href, status, st, teams, scores, live='', insight='', win=None):
+    """One compact match row: status | two team lines | score column | one line of meaning under the teams."""
+    (h_html, a_html), (gh, ga) = teams, scores
+    wh = ' w' if win == 'h' else ''
+    wa = ' w' if win == 'a' else ''
+    sc = f'<span class="mr-s"><b>{gh}</b><b>{ga}</b></span>' if gh is not None else '<span class="mr-s mr-empty"><b>–</b><b>–</b></span>'
+    return (f'<a class="mrow" href="{href}" data-st="{st}"{live}><span class="mr-l">{status}</span>'
+            f'<span class="mr-m"><span class="mr-team{wh}">{h_html}</span><span class="mr-team{wa}">{a_html}</span>'
+            + (f'<span class="mr-i">{e(insight)}</span>' if insight else '') + f'</span>{sc}</a>')
+
+
+def _grp(flag_html, country, comp, href, rows):
+    return (f'<div class="fs-grp"><a class="fs-gh" href="{href}">{flag_html}<span><b>{e(country)}:</b> {e(comp)}</span><em class="fs-more">Таблиця →</em></a>'
+            f'{"".join(rows)}</div>') if rows else ''
+
+
+def day_groups(d):
+    out = []
+    # Ukraine
+    rows = []
+    for m in sorted((m for m in DATA['matches'] if m[5] == 'upl' and m[0] == d), key=lambda m: m[1]):
+        _d, h, a, gh, ga = m[:5]
+        ins, _href = result_insight(d, h, a)
+        rows.append(_row(match_url(d, h, a) or f'/team/{h}/', 'Кін.', 'fin', (f'{crest(h, 16)}{e(short(h))}', f'{crest(a, 16)}{e(short(a))}'), (gh, ga),
+                         insight=ins or '', win='h' if gh > ga else 'a' if ga > gh else None))
+    for fd, tm, h, a, rnd, _c in sorted((f for f in FIXTURES if f[0] == d), key=lambda f: f[1]):
+        live = f' data-live="{fd}|{h}|{a}|{tm}"' if tm and shift(TODAY, -1) <= fd <= shift(TODAY, 1) else ''
+        rows.append(_row(match_url(fd, h, a) or f'/team/{h}/', e(tm) if tm else '—', 'sched', (f'{crest(h, 16)}{e(short(h))}', f'{crest(a, 16)}{e(short(a))}'), (None, None),
+                         live=live, insight=fixture_insight(h, a) or ''))
+    out.append(_grp(cflag(NT, 12), 'Україна', 'Прем’єр-ліга', f'/league/upl/{slug_season(CUR)}/', rows))
+    # foreign leagues
+    for code in LG:
+        rows = []
+        lab = lg_season(d)
+        pos = {r[0]: i for i, r in enumerate(lg_table(code, lab, shift(d, -1)), 1)} if lab in lg_seasons(code) else {}
+        for m in (m for m in LG[code]['matches'] if m[0] == d):
+            _d, h, a, gh, ga = m
+            ins = f'{pos[h]}-е місце проти {pos[a]}-го' if h in pos and a in pos else ''
+            rows.append(_row(lg_h2h_url(h, a) or lg_url(h), 'Кін.', 'fin', (f'{lg_badge(h, 15)}{e(lg_name(h))}', f'{lg_badge(a, 15)}{e(lg_name(a))}'), (gh, ga),
+                             insight=ins, win='h' if gh > ga else 'a' if ga > gh else None))
+        for f in (f for f in LG[code]['fixtures'] if f[0] == d):
+            _d, tm, h, a, _r = f
+            ins = f'{pos[h]}-е місце проти {pos[a]}-го' if h in pos and a in pos else ''
+            rows.append(_row(lg_h2h_url(h, a) or lg_url(h), e(tm) if tm else '—', 'sched', (f'{lg_badge(h, 15)}{e(lg_name(h))}', f'{lg_badge(a, 15)}{e(lg_name(a))}'), (None, None), insight=ins))
+        c = LG_COUNTRY[code]
+        out.append(_grp(cflag(c[1], 12), c[0], 'Прем’єр-ліга', lg_league_url(code), rows))
+    # national teams (results)
+    ms = [m for m in INTL if m[0] == d and (m[1] in NT_TEAMS or m[2] in NT_TEAMS)]
+    ms.sort(key=lambda m: (0 if NT in (m[1], m[2]) else 1, m[5], m[1]))
+    rows = [_row(nt_h2h_url(m[1], m[2]) or nt_url(m[1]) or '/zbirni/', 'Кін.', 'fin', (f'{cflag(m[1])}&nbsp;{e(cname(m[1]))}', f'{cflag(m[2])}&nbsp;{e(cname(m[2]))}'),
+                 (m[3], m[4]), insight=tname(m[5]), win='h' if m[3] > m[4] else 'a' if m[4] > m[3] else None) for m in ms[:40]]
+    out.append(_grp('<span class="fs-globe">🌍</span>', 'Світ', 'збірні', '/zbirni/', rows))
+    return ''.join(out)
+
+
+def day_label(d):
+    if d == TODAY:
+        return 'Сьогодні'
+    if d == shift(TODAY, -1):
+        return 'Вчора'
+    if d == shift(TODAY, 1):
+        return 'Завтра'
+    dd = date.fromisoformat(d)
+    return f'{["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"][dd.weekday()]} {dd.day:02d}/{dd.month:02d}'
+
+
+def days_json():
+    return json.dumps({d: day_groups(d) for d in (shift(TODAY, k) for k in range(-HOME_DAYS, HOME_DAYS + 1))}, ensure_ascii=False, separators=(',', ':'))
+
+
 def home_page(stats):
-    tbl = ''
-    if CUR in TABLES:
-        rows, official = TABLES[CUR]
-        tbl = (f'<section class="card"><div class="sec-head"><h2 class="h">Таблиця УПЛ {e(CUR)}</h2><a href="/league/upl/{slug_season(CUR)}/">Повна таблиця →</a></div>'
-               f'{table_html(CUR, rows, official, compact=True)}</section>')
-    # a mix of sections, newest first: match news, analysis, facts — not six facts in a row
+    days = [shift(TODAY, k) for k in range(-HOME_DAYS, HOME_DAYS + 1)]
+    opts = ''.join(f'<option value="{d}"{" selected" if d == TODAY else ""}>{day_label(d)}</option>' for d in days)
+    today_html = day_groups(TODAY)
+    pinned = [(cflag(NT, 12), 'Україна · УПЛ', f'/league/upl/{slug_season(CUR)}/')]
+    pinned += [(cflag(LG_COUNTRY[c][1], 12), f'{LG_COUNTRY[c][0]} · Прем’єр-ліга', lg_league_url(c)) for c in LG]
+    pinned += [('<span class="fs-globe">🌍</span>', 'Збірні', '/zbirni/'), (cflag(NT, 12), 'Збірна України', '/zbirni/ukraina/')]
+    side = ('<aside class="fs-side"><div class="fs-st">Закріплені</div>' + ''.join(f'<a href="{u}">{f}<span>{e(t)}</span></a>' for f, t, u in pinned)
+            + '<div class="fs-st">Розділи</div><a href="/players/">Гравці УПЛ</a><a href="/players/molodi/">Молоді таланти</a><a href="/h2h/">Протистояння</a><a href="/blog/">Новини й аналітика</a></aside>')
     pools = {sec[0]: [x for x in ARTICLES if section_of(x)[0] == sec[0]] for sec in SECTIONS}
     pick = []
-    for i in range(6):
+    for _i in range(6):
         for sec in ('novyny', 'analityka', 'novyny', 'fakty'):
             pool = pools.get(sec) or []
-            if pool and len(pick) < 6:
+            if pool and len(pick) < 5:
                 pick.append(pool.pop(0))
-        if len(pick) >= 6:
+        if len(pick) >= 5:
             break
     pick.sort(key=lambda x: x['date'], reverse=True)
     fresh = ''.join(f'<a class="fresh-i" href="/blog/{x["slug"]}/"><img src="{cover_url(x["slug"])}" alt="" loading="lazy" width="96" height="50">'
                     f'<span><span class="sec sec-{section_of(x)[0]}">{e(section_of(x)[1])} · {e(day(x["date"]))}</span><b>{e(x["title"])}</b></span></a>' for x in pick)
-    total = len(DATA['matches'])
     picker = ''.join(f'<button type="button" class="pick" data-club="{k}" title="{e(name(k))}">{crest(k, 34)}<span>{e(short(k))}</span></button>' for k in sorted(CURRENT, key=name))
-    desc = f'Український футбол простими словами: матчі й таблиця УПЛ {CUR}, що означає кожен результат, «Спитай» із відповідями з цифрами, історія {len(stats)} клубів.'
-    p = [head('WhatIfSpot — український футбол простими словами: матчі, таблиця, аналітика', desc, '/')]
-    p.append(f'<section class="hero slim"><h1 class="h">Український футбол простими словами</h1>'
-             f'<p>Спитай що завгодно про клуби, матчі й гравців — отримаєш точну відповідь із цифрами з {num(total)} матчів і списком матчів, на яких вона ґрунтується.</p></section>')
-    p.append(ask_box())
-    p.append(f'<section class="card myclub" id="myclub-box"><div class="mc-empty"><h2 class="h">Мій клуб</h2><p>Обери свій клуб — і головна показуватиме його місце, відставання від лідера і наступний матч.</p>'
-             f'<div class="picks">{picker}</div></div><div class="mc-full" hidden></div></section>')
-    p.append(f'<section class="two home-cols"><div class="col">{matches_block()}'
-             f'<div class="card fresh"><div class="sec-head"><h2 class="h">Свіже</h2><a href="/blog/">Усі новини →</a></div>{fresh}</div></div>{tbl}</section>')
-    p.append(foot())
-    return '\n'.join(p)
+    main_ = (f'<section class="card fs-main"><h1 class="sr">Футбол сьогодні: результати й розклад матчів</h1><div class="fs-bar"><div class="fs-filt" role="tablist">'
+             '<button type="button" class="on" data-f="all">Усі</button><button type="button" data-f="live">LIVE</button>'
+             '<button type="button" data-f="fin">Завершені</button><button type="button" data-f="sched">Розклад</button></div>'
+             f'<div class="fs-date"><button type="button" data-step="-1" aria-label="Попередній день">‹</button><select id="fs-d" aria-label="Дата">{opts}</select>'
+             f'<button type="button" data-step="1" aria-label="Наступний день">›</button></div></div>'
+             f'<div id="fs-day" data-date="{TODAY}">{today_html or ""}</div><p class="fs-none" hidden>Матчів за цим фільтром немає.</p>'
+             '<p class="note fs-legend">Під кожним матчем — один рядок суті: серія, місце в таблиці або що означає результат.</p></section>')
+    # tables under the day: УПЛ | England, one tab each
+    tbs = []
+    if CUR in TABLES:
+        tbs.append(('upl', 'Україна', table_html(CUR, TABLES[CUR][0], TABLES[CUR][1], compact=True), f'/league/upl/{slug_season(CUR)}/'))
+    for code in LG:
+        cur_ = lg_cur(code)
+        tbs.append((code, LG_COUNTRY[code][0], lg_table_html(code, cur_, lg_table(code, cur_), True), lg_league_url(code)))
+    if tbs:
+        main_ += ('<section class="card fs-tables"><div class="sec-head"><h2 class="h">Таблиці</h2><div class="fs-filt">'
+                  + ''.join(f'<button type="button" data-mt="t-{k}"{" class=on" if i == 0 else ""}>{e(lab)}</button>' for i, (k, lab, _h, _u) in enumerate(tbs)) + '</div></div>'
+                  + ''.join(f'<div data-mpane="t-{k}"{"" if i == 0 else " hidden"}>{h}<a href="{u}">Повна таблиця →</a></div>' for i, (k, _l, h, u) in enumerate(tbs)) + '</section>')
+        main_ = f'<div class="fs-center">{main_}</div>'
+    right = (f'<aside class="fs-right">{ask_box()}'
+             f'<section class="card myclub" id="myclub-box"><div class="mc-empty"><h2 class="h">Мій клуб</h2><p>Обери свій клуб — тут з’явиться його місце і наступний матч.</p>'
+             f'<div class="picks">{picker}</div></div><div class="mc-full" hidden></div></section>'
+             f'<section class="card fresh"><div class="sec-head"><h2 class="h">Свіже</h2><a href="/blog/">Усі →</a></div>{fresh}</section></aside>')
+    desc = f'Футбол сьогодні: результати, розклад і LIVE-рахунки УПЛ, англійської Прем’єр-ліги та збірних — з одним рядком суті під кожним матчем.'
+    return '\n'.join([head('WhatIfSpot — футбол сьогодні: результати, розклад, LIVE, таблиці', desc, '/'),
+                      f'<div class="fs">{side}{main_}{right}</div>', foot()])
 
 
 def teams_page(stats):
@@ -4800,6 +4890,7 @@ def main():
     write('/assets/m.json', ask_index())
     write('/assets/now.json', now_json())
     write('/assets/live.json', live_json())
+    write('/assets/days.json', days_json())
     # newest stories for scripts/telegram_post.py
     write('/assets/feed.json', json.dumps([{'slug': a['slug'], 'title': a['title'], 'lead': a.get('lead', ''), 'date': a.get('date', '')}
                                            for a in sorted(ARTICLES, key=lambda a: a.get('date', ''), reverse=True)[:80]], ensure_ascii=False))

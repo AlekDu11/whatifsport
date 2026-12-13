@@ -148,3 +148,11 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   (≥10 meetings, alphabetical). No crests (trademarks): coloured initials badge. Player career rows link to /klub/ by qid.
 - To add a league: <code>_teams.json (+ qids via enwiki titles), import_league.py, LEAGUES in fetch_openfootball.py,
   LG_CODES + LG_COUNTRY in build.py.
+
+## Home = a day of football (Flashscore-like, Dec 2026)
+- `home_page()`: left — pinned competitions + sections; centre — filters Усі · LIVE · Завершені · Розклад, date picker
+  (today ± HOME_DAYS=7; other days come from /assets/days.json = `days_json()`), groups per competition (`day_groups`:
+  УПЛ with result/fixture insight, each foreign league with table places, national teams with the tournament), then
+  «Таблиці» tabs (УПЛ | Англія); right — «Спитай», «Мій клуб», «Свіже». Our twist vs Flashscore: one line of meaning
+  under every match, no odds. Rows keep `.mrow` + data-live so LIVE works; src/search.js `window.wisLive()` re-runs
+  after a day switch. New competitions: add a block to `day_groups` and a pinned link.
