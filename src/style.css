@@ -412,3 +412,5 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 .res tr.rW td.score{color:var(--acc)}.res tr.rL td.score{color:var(--bad)}
 .snav{display:flex;gap:14px;margin-top:6px;font-size:13px}
 .res tr.rW td.score a{color:var(--acc)}.res tr.rL td.score a{color:var(--bad)}
+.kitb{display:inline-block;vertical-align:middle;flex:0 0 auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}.ch-top>.kitb{filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.spills{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:8px}.spills a{padding:7px 0;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg2);font-size:13px;color:var(--text)}.spills a:hover{border-color:var(--acc);color:var(--acc)}

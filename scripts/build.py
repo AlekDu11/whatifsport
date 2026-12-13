@@ -3976,13 +3976,40 @@ def lg_league_url(code, lab=None):
     return f'/liha/{s}/' + (f'{lg_slug_season(lab)}/' if lab else '')
 
 
-def lg_badge(t, size=20):
-    """No club crests (they are trademarks): a coloured badge with the club's initials."""
-    nm = lg_name(t)
+def _lum(hx):
+    r, g, b = (int(hx[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def lg_kit_svg(t):
+    """A shield in the club's kit colours with its initials — our own simple badge, not the club's crest (a trademark)."""
+    cfg = LG[LG_TEAM[t]]['cfg']['teams'][t]
+    c1, c2, pat = cfg.get('kit') or ('#3A4A5C', '#FFFFFF', 'solid')
+    nm = cfg['uk']
     w = [x for x in re.split(r'[\s-]+', nm) if x]
     ini = (w[0][0] + (w[1][0] if len(w) > 1 else w[0][1])).upper()
-    hue = sum(map(ord, t)) * 37 % 360
-    return f'<span class="cbadge" style="width:{size}px;height:{size}px;font-size:{max(8, size * 0.42):.0f}px;background:hsl({hue} 45% 32%)">{e(ini)}</span>'
+    shield = 'M50 3 L95 15 V52 C95 80 75 99 50 109 C25 99 5 80 5 52 V15 Z'
+    fill = {
+        'stripes': ''.join(f'<rect x="{x}" y="0" width="12" height="112" fill="{c2}"/>' for x in (14, 38, 62, 86)),
+        'hoops': ''.join(f'<rect x="0" y="{y}" width="100" height="12" fill="{c2}"/>' for y in (18, 42, 66, 90)),
+        'halves': f'<rect x="50" y="0" width="50" height="112" fill="{c2}"/>',
+        'sleeves': f'<rect x="0" y="0" width="100" height="30" fill="{c2}"/>',
+        'band': f'<path d="M-10 30 L30 -10 L110 70 L70 110 Z" fill="{c2}" transform="rotate(0)" opacity=".95"/>',
+        'solid': f'<rect x="0" y="86" width="100" height="10" fill="{c2}"/>',
+    }.get(pat, '')
+    tc = '#0B0E13' if _lum(c1) > .6 else '#FFFFFF'
+    sc = '#FFFFFF' if tc == '#0B0E13' else '#0B0E13'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112"><defs><clipPath id="s"><path d="{shield}"/></clipPath></defs>'
+            f'<g clip-path="url(#s)"><rect width="100" height="112" fill="{c1}"/>{fill}</g>'
+            f'<path d="{shield}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/>'
+            f'<circle cx="50" cy="56" r="25" fill="{c1}" stroke="{c2}" stroke-width="3"/>'
+            f'<text x="50" y="66" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="27" fill="{tc}" '
+            f'stroke="{sc}" stroke-width="0.6" letter-spacing="-1">{e(ini)}</text></svg>')
+
+
+def lg_badge(t, size=20):
+    """Club badge: our kit-colour shield (dist/kits/<id>.svg) — club crests are trademarks, so we don't copy them."""
+    return f'<img class="kitb" src="/kits/{t}.svg" width="{size}" height="{round(size * 1.12)}" alt="" loading="lazy">'
 
 
 def lg_link(t, badge=True):
@@ -4222,7 +4249,7 @@ def lg_club_page(t):
         qa.append((f'Коли наступний матч «{nm}»?', f'{day(f[0])}{", " + f[1] if f[1] else ""}: {lg_name(f[2])} — {lg_name(f[3])}.'))
     p_ = [head(f'{nm}: Прем’єр-ліга, сезони, суперники, гравці | WhatIfSpot',
                f'«{nm}» ({country}) у Прем’єр-лізі з 1992 року: {len(places)} сезонів, {len(titles)} титулів, місця по сезонах, суперники, матчі й гравці збірних.', lg_url(t), len(places) >= 5),
-          crumbs(('Ліги', '/liha/'), (country, lg_league_url(code)), (nm, None)), tabbed(hero, tabs, f'hsl({sum(map(ord, t)) * 37 % 360} 45% 32%)'), qa_block(qa),
+          crumbs(('Ліги', '/liha/'), (country, lg_league_url(code)), (nm, None)), tabbed(hero, tabs, (cfg.get('kit') or ['#3A4A5C'])[0] if (cfg.get('kit') or ['#3A4A5C'])[0].upper() not in ('#FFFFFF', '#FFF200', '#FBEE23', '#FDB913') else (cfg.get('kit') or ['', '#3A4A5C'])[1]), qa_block(qa),
           ld({'@context': 'https://schema.org', '@type': 'SportsTeam', 'name': nm, 'sport': 'Football', 'sameAs': f'https://www.wikidata.org/wiki/{cfg["qid"]}' if cfg.get('qid') else None}), foot()]
     return '\n'.join(p_)
 
@@ -4323,7 +4350,7 @@ def lg_league_page(code):
                  + '</ul><div class="pairs mt8">' + ''.join(f'<a href="{lg_league_url(code, lab)}">{lab}<small>{e(lg_name(t))} · {pts} очок</small></a>' for lab, t, pts in reversed(champs)) + '</div></div>'))
     right = (o(2, ('<div class="card sm"><div class="k-acc">Найближчі матчі</div><div class="scroll"><table class="tbl res">' + ''.join(lg_fix_row(f) for f in fx) + '</table></div></div>') if fx else '')
              + o(3, '<div class="card sm"><div class="k-acc">Останні результати</div><div class="scroll"><table class="tbl res">' + ''.join(lg_row(m) for m in reversed(recent)) + '</table></div></div>')
-             + o(4, '<div class="card sm"><div class="k-acc">Усі сезони</div><div class="pairs">' + ''.join(f'<a href="{lg_league_url(code, lab)}">{lab}</a>' for lab in reversed(lg_seasons(code))) + '</div></div>'))
+             + o(4, '<div class="card sm"><div class="k-acc">Усі сезони</div><div class="spills">' + ''.join(f'<a href="{lg_league_url(code, lab)}">{lab}</a>' for lab in reversed(lg_seasons(code))) + '</div></div>'))
     hero = (f'<div class="ch-top"><div class="nt-flag">{cflag("England", 60)}</div><div class="ch-t"><h1 class="h">Прем’єр-ліга (Англія)</h1>'
             f'<div class="sub">{len(lg_seasons(code))} сезонів з 1992/93 · {num(len(ms))} матчів · {len(LG[code]["cfg"]["teams"])} клубів</div></div></div>')
     stale = LG[code]['updated']
@@ -4848,6 +4875,9 @@ def main():
                 urls.append(u)
         print(f'{len(NT_TEAMS)} national teams, {np_} national head-to-heads, {nq_} national team players')
     if LG:
+        (DIST / 'kits').mkdir(exist_ok=True)
+        for t_ in LG_TEAM:
+            (DIST / f'kits/{t_}.svg').write_text(lg_kit_svg(t_))
         write('/liha/', leagues_index())
         urls.append('/liha/')
         nl_ = 0

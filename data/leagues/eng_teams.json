@@ -13,7 +13,12 @@
     "Arsenal"
    ],
    "qid": "Q9617",
-   "founded": "1886"
+   "founded": "1886",
+   "kit": [
+    "#EF0107",
+    "#FFFFFF",
+    "sleeves"
+   ]
   },
   "aston-villa": {
    "uk": "Астон Вілла",
@@ -23,7 +28,12 @@
     "Aston Villa FC"
    ],
    "qid": "Q18711",
-   "founded": "1874"
+   "founded": "1874",
+   "kit": [
+    "#670E36",
+    "#95BFE5",
+    "sleeves"
+   ]
   },
   "bournemouth": {
    "uk": "Борнмут",
@@ -33,7 +43,12 @@
     "Bournemouth"
    ],
    "qid": "Q19568",
-   "founded": "1899"
+   "founded": "1899",
+   "kit": [
+    "#DA291C",
+    "#000000",
+    "stripes"
+   ]
   },
   "brentford": {
    "uk": "Брентфорд",
@@ -43,7 +58,12 @@
     "Brentford FC"
    ],
    "qid": "Q19571",
-   "founded": "1889"
+   "founded": "1889",
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "stripes"
+   ]
   },
   "brighton": {
    "uk": "Брайтон",
@@ -54,7 +74,12 @@
     "Brighton"
    ],
    "qid": "Q19453",
-   "founded": "1901"
+   "founded": "1901",
+   "kit": [
+    "#0057B8",
+    "#FFFFFF",
+    "stripes"
+   ]
   },
   "burnley": {
    "uk": "Бернлі",
@@ -64,7 +89,12 @@
     "Burnley"
    ],
    "qid": "Q19458",
-   "founded": "1882"
+   "founded": "1882",
+   "kit": [
+    "#6C1D45",
+    "#99D6EA",
+    "sleeves"
+   ]
   },
   "chelsea": {
    "uk": "Челсі",
@@ -74,7 +104,12 @@
     "Chelsea FC"
    ],
    "qid": "Q9616",
-   "founded": "1905"
+   "founded": "1905",
+   "kit": [
+    "#034694",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "crystal-palace": {
    "uk": "Крістал Пелас",
@@ -84,7 +119,12 @@
     "Crystal Palace FC"
    ],
    "qid": "Q19467",
-   "founded": "1905"
+   "founded": "1905",
+   "kit": [
+    "#1B458F",
+    "#C4122E",
+    "stripes"
+   ]
   },
   "everton": {
    "uk": "Евертон",
@@ -94,7 +134,12 @@
     "Everton FC"
    ],
    "qid": "Q5794",
-   "founded": "1878"
+   "founded": "1878",
+   "kit": [
+    "#003399",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "fulham": {
    "uk": "Фулгем",
@@ -104,7 +149,12 @@
     "Fulham FC"
    ],
    "qid": "Q18708",
-   "founded": "1879"
+   "founded": "1879",
+   "kit": [
+    "#FFFFFF",
+    "#000000",
+    "solid"
+   ]
   },
   "ipswich-town": {
    "uk": "Іпсвіч Таун",
@@ -115,7 +165,12 @@
     "Ipswich"
    ],
    "qid": "Q9653",
-   "founded": "1878"
+   "founded": "1878",
+   "kit": [
+    "#0044A9",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "leeds-united": {
    "uk": "Лідс Юнайтед",
@@ -126,7 +181,12 @@
     "Leeds"
    ],
    "qid": "Q1128631",
-   "founded": "1919"
+   "founded": "1919",
+   "kit": [
+    "#FFFFFF",
+    "#1D428A",
+    "band"
+   ]
   },
   "leicester-city": {
    "uk": "Лестер Сіті",
@@ -137,7 +197,12 @@
     "Leicester"
    ],
    "qid": "Q19481",
-   "founded": "1884"
+   "founded": "1884",
+   "kit": [
+    "#003090",
+    "#FDBE11",
+    "solid"
+   ]
   },
   "liverpool": {
    "uk": "Ліверпуль",
@@ -147,7 +212,12 @@
     "Liverpool FC"
    ],
    "qid": "Q1130849",
-   "founded": "1892"
+   "founded": "1892",
+   "kit": [
+    "#C8102E",
+    "#F6EB61",
+    "solid"
+   ]
   },
   "luton-town": {
    "uk": "Лутон Таун",
@@ -158,7 +228,12 @@
     "Luton"
    ],
    "qid": "Q18520",
-   "founded": "1885"
+   "founded": "1885",
+   "kit": [
+    "#F78F1E",
+    "#002D62",
+    "band"
+   ]
   },
   "manchester-city": {
    "uk": "Манчестер Сіті",
@@ -169,7 +244,12 @@
     "Man City"
    ],
    "qid": "Q50602",
-   "founded": "1894"
+   "founded": "1894",
+   "kit": [
+    "#6CABDD",
+    "#1C2C5B",
+    "solid"
+   ]
   },
   "manchester-united": {
    "uk": "Манчестер Юнайтед",
@@ -180,7 +260,12 @@
     "Man United"
    ],
    "qid": "Q18656",
-   "founded": "1878"
+   "founded": "1878",
+   "kit": [
+    "#DA291C",
+    "#000000",
+    "solid"
+   ]
   },
   "newcastle-united": {
    "uk": "Ньюкасл Юнайтед",
@@ -191,7 +276,12 @@
     "Newcastle"
    ],
    "qid": "Q18716",
-   "founded": "1892"
+   "founded": "1892",
+   "kit": [
+    "#241F20",
+    "#FFFFFF",
+    "stripes"
+   ]
   },
   "nottingham-forest": {
    "uk": "Ноттінгем Форест",
@@ -202,7 +292,12 @@
     "Nott'm Forest"
    ],
    "qid": "Q19490",
-   "founded": "1865"
+   "founded": "1865",
+   "kit": [
+    "#DD0000",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "sheffield-united": {
    "uk": "Шеффілд Юнайтед",
@@ -212,7 +307,12 @@
     "Sheffield United FC"
    ],
    "qid": "Q19607",
-   "founded": "1889"
+   "founded": "1889",
+   "kit": [
+    "#EE2737",
+    "#FFFFFF",
+    "stripes"
+   ]
   },
   "southampton": {
    "uk": "Саутгемптон",
@@ -222,7 +322,12 @@
     "Southampton FC"
    ],
    "qid": "Q18732",
-   "founded": "1885"
+   "founded": "1885",
+   "kit": [
+    "#D71920",
+    "#FFFFFF",
+    "stripes"
+   ]
   },
   "tottenham": {
    "uk": "Тоттенгем Готспур",
@@ -233,7 +338,12 @@
     "Tottenham"
    ],
    "qid": "Q18741",
-   "founded": "1882"
+   "founded": "1882",
+   "kit": [
+    "#FFFFFF",
+    "#132257",
+    "solid"
+   ]
   },
   "west-ham": {
    "uk": "Вест Гем Юнайтед",
@@ -244,7 +354,12 @@
     "West Ham"
    ],
    "qid": "Q18747",
-   "founded": "1895"
+   "founded": "1895",
+   "kit": [
+    "#7A263A",
+    "#1BB1E7",
+    "sleeves"
+   ]
   },
   "wolves": {
    "uk": "Вулвергемптон",
@@ -255,7 +370,12 @@
     "Wolves"
    ],
    "qid": "Q19500",
-   "founded": "1877"
+   "founded": "1877",
+   "kit": [
+    "#FDB913",
+    "#231F20",
+    "solid"
+   ]
   },
   "sunderland": {
    "uk": "Сандерленд",
@@ -266,7 +386,12 @@
     "Sunderland AFC"
    ],
    "qid": "Q18739",
-   "founded": "1879"
+   "founded": "1879",
+   "kit": [
+    "#EB172B",
+    "#FFFFFF",
+    "stripes"
+   ]
   },
   "coventry-city": {
    "uk": "Ковентрі Сіті",
@@ -277,7 +402,12 @@
     "Coventry"
    ],
    "qid": "Q19580",
-   "founded": "1883"
+   "founded": "1883",
+   "kit": [
+    "#59CBE8",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "hull-city": {
    "uk": "Галл Сіті",
@@ -288,7 +418,12 @@
     "Hull"
    ],
    "qid": "Q19477",
-   "founded": "1904"
+   "founded": "1904",
+   "kit": [
+    "#F5A12D",
+    "#000000",
+    "stripes"
+   ]
   },
   "wimbledon": {
    "uk": "Вімблдон",
@@ -299,7 +434,12 @@
     "Wimbledon"
    ],
    "qid": "Q19482",
-   "founded": "1889"
+   "founded": "1889",
+   "kit": [
+    "#1B3A93",
+    "#FFE600",
+    "band"
+   ]
   },
   "barnsley": {
    "uk": "Барнслі",
@@ -309,7 +449,12 @@
     "Barnsley"
    ],
    "qid": "Q19442",
-   "founded": "1887"
+   "founded": "1887",
+   "kit": [
+    "#D71920",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "birmingham-city": {
    "uk": "Бірмінгем Сіті",
@@ -320,7 +465,12 @@
     "Birmingham"
    ],
    "qid": "Q19444",
-   "founded": "1875"
+   "founded": "1875",
+   "kit": [
+    "#0000FF",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "blackburn-rovers": {
    "uk": "Блекберн Роверс",
@@ -331,7 +481,12 @@
     "Blackburn"
    ],
    "qid": "Q19446",
-   "founded": "1875"
+   "founded": "1875",
+   "kit": [
+    "#009EE0",
+    "#FFFFFF",
+    "halves"
+   ]
   },
   "blackpool": {
    "uk": "Блекпул",
@@ -341,7 +496,12 @@
     "Blackpool"
    ],
    "qid": "Q19449",
-   "founded": "1887"
+   "founded": "1887",
+   "kit": [
+    "#F68712",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "bolton-wanderers": {
    "uk": "Болтон Вондерерз",
@@ -352,7 +512,12 @@
     "Bolton"
    ],
    "qid": "Q19451",
-   "founded": "1874"
+   "founded": "1874",
+   "kit": [
+    "#FFFFFF",
+    "#263C7E",
+    "band"
+   ]
   },
   "bradford-city": {
    "uk": "Бредфорд Сіті",
@@ -363,7 +528,12 @@
     "Bradford"
    ],
    "qid": "Q48879",
-   "founded": "1903"
+   "founded": "1903",
+   "kit": [
+    "#7B0E3A",
+    "#FDB813",
+    "stripes"
+   ]
   },
   "cardiff-city": {
    "uk": "Кардіфф Сіті",
@@ -374,7 +544,12 @@
     "Cardiff"
    ],
    "qid": "Q18662",
-   "founded": "1899"
+   "founded": "1899",
+   "kit": [
+    "#0070B5",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "charlton-athletic": {
    "uk": "Чарльтон Атлетик",
@@ -385,7 +560,12 @@
     "Charlton"
    ],
    "qid": "Q19462",
-   "founded": "1905"
+   "founded": "1905",
+   "kit": [
+    "#D4021D",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "derby-county": {
    "uk": "Дербі Каунті",
@@ -396,7 +576,12 @@
     "Derby"
    ],
    "qid": "Q19470",
-   "founded": "1884"
+   "founded": "1884",
+   "kit": [
+    "#FFFFFF",
+    "#000000",
+    "band"
+   ]
   },
   "huddersfield-town": {
    "uk": "Гаддерсфілд Таун",
@@ -407,7 +592,12 @@
     "Huddersfield"
    ],
    "qid": "Q19473",
-   "founded": "1908"
+   "founded": "1908",
+   "kit": [
+    "#0E63AD",
+    "#FFFFFF",
+    "stripes"
+   ]
   },
   "middlesbrough": {
    "uk": "Мідлсбро",
@@ -417,7 +607,12 @@
     "Middlesbrough"
    ],
    "qid": "Q18661",
-   "founded": "1876"
+   "founded": "1876",
+   "kit": [
+    "#E11B22",
+    "#FFFFFF",
+    "band"
+   ]
   },
   "norwich-city": {
    "uk": "Норвіч Сіті",
@@ -428,7 +623,12 @@
     "Norwich"
    ],
    "qid": "Q18721",
-   "founded": "1902"
+   "founded": "1902",
+   "kit": [
+    "#FFF200",
+    "#00A650",
+    "solid"
+   ]
   },
   "oldham-athletic": {
    "uk": "Олдем Атлетик",
@@ -439,7 +639,12 @@
     "Oldham"
    ],
    "qid": "Q19601",
-   "founded": "1895"
+   "founded": "1895",
+   "kit": [
+    "#004A99",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "portsmouth": {
    "uk": "Портсмут",
@@ -449,7 +654,12 @@
     "Portsmouth"
    ],
    "qid": "Q19604",
-   "founded": "1898"
+   "founded": "1898",
+   "kit": [
+    "#001489",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "qpr": {
    "uk": "Квінз Парк Рейнджерс",
@@ -460,7 +670,12 @@
     "QPR"
    ],
    "qid": "Q18723",
-   "founded": "1882"
+   "founded": "1882",
+   "kit": [
+    "#1D5BA4",
+    "#FFFFFF",
+    "hoops"
+   ]
   },
   "reading": {
    "uk": "Редінг",
@@ -470,7 +685,12 @@
     "Reading"
    ],
    "qid": "Q18729",
-   "founded": "1871"
+   "founded": "1871",
+   "kit": [
+    "#004494",
+    "#FFFFFF",
+    "hoops"
+   ]
   },
   "sheffield-wednesday": {
    "uk": "Шеффілд Венсдей",
@@ -481,7 +701,12 @@
     "Sheffield Weds"
    ],
    "qid": "Q19498",
-   "founded": "1867"
+   "founded": "1867",
+   "kit": [
+    "#0E00F0",
+    "#FFFFFF",
+    "stripes"
+   ]
   },
   "stoke-city": {
    "uk": "Сток Сіті",
@@ -492,7 +717,12 @@
     "Stoke"
    ],
    "qid": "Q18736",
-   "founded": "1863"
+   "founded": "1863",
+   "kit": [
+    "#E03A3E",
+    "#FFFFFF",
+    "stripes"
+   ]
   },
   "swansea-city": {
    "uk": "Свонсі Сіті",
@@ -503,7 +733,12 @@
     "Swansea"
    ],
    "qid": "Q18659",
-   "founded": "1912"
+   "founded": "1912",
+   "kit": [
+    "#FFFFFF",
+    "#000000",
+    "band"
+   ]
   },
   "swindon-town": {
    "uk": "Свіндон Таун",
@@ -514,7 +749,12 @@
     "Swindon"
    ],
    "qid": "Q19634",
-   "founded": "1879"
+   "founded": "1879",
+   "kit": [
+    "#D71920",
+    "#FFFFFF",
+    "solid"
+   ]
   },
   "watford": {
    "uk": "Вотфорд",
@@ -524,7 +764,12 @@
     "Watford"
    ],
    "qid": "Q2714",
-   "founded": "1881"
+   "founded": "1881",
+   "kit": [
+    "#FBEE23",
+    "#ED2127",
+    "band"
+   ]
   },
   "west-brom": {
    "uk": "Вест Бромвіч Альбіон",
@@ -535,7 +780,12 @@
     "West Brom"
    ],
    "qid": "Q18744",
-   "founded": "1878"
+   "founded": "1878",
+   "kit": [
+    "#122F67",
+    "#FFFFFF",
+    "stripes"
+   ]
   },
   "wigan-athletic": {
    "uk": "Віган Атлетик",
@@ -546,7 +796,12 @@
     "Wigan"
    ],
    "qid": "Q18750",
-   "founded": "1932"
+   "founded": "1932",
+   "kit": [
+    "#1D59AF",
+    "#FFFFFF",
+    "stripes"
+   ]
   }
  }
 }
