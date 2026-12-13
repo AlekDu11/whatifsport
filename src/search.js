@@ -8,7 +8,7 @@
   function load(cb) {
     if (data) return cb();
     fetch('/assets/teams.json').then(function (r) { return r.json(); }).then(function (d) {
-      data = d.map(function (r) { return { id: r[0], uk: r[1], city: r[2], key: norm(r[1] + ' ' + r[2] + ' ' + r[3]), n: r[4], cur: r[5], pl: r[6] === 'p', nt: r[6] === 'n', gp: r[6] === 'g' }; });
+      data = d.map(function (r) { return { id: r[0], uk: r[1], city: r[2], key: norm(r[1] + ' ' + r[2] + ' ' + r[3]), n: r[4], cur: r[5], pl: r[6] === 'p', nt: r[6] === 'n', gp: r[6] === 'g', kl: r[6] === 'k' }; });
       cb();
     });
   }
@@ -21,6 +21,7 @@
       .slice(0, 8);
     sel = -1;
     res.innerHTML = hits.length ? hits.map(function (t) {
+      if (t.kl) return '<a href="/klub/' + t.id + '/"><b>' + t.uk + '</b><span>' + t.city + ' · ' + t.n + ' ' + pl(t.n) + '</span></a>';
       if (t.gp) return '<a href="/gravets/' + t.id + '/"><b>' + t.uk + '</b><span>' + t.city + ' · ' + t.n + ' ' + pl(t.n) + '</span></a>';
       if (t.nt) return '<a href="/zbirni/' + t.id + '/"><b>' + t.uk + '</b><span>національна збірна · ' + t.n + ' ' + pl(t.n) + '</span></a>';
       if (t.pl) return '<a href="/player/' + t.id + '/"><b>' + t.uk + '</b><span>' + t.city + ' · ' + t.n + ' ' + pl(t.n) + ' у сезоні</span></a>';

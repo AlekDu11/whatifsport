@@ -135,3 +135,16 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - Fixture rows on the home page and the match-page hero carry data-live="date|home|away|HH:MM"; src/search.js polls once a
   minute only from 5 min before to 3 h after kick-off, shows a red LIVE badge + score, «Кін.» after ~115 min, and opens the
   home «Найближчі» pane when something is live.
+
+## Foreign leagues (Dec 2026) — England first
+- data/leagues/<code>_teams.json: our ids, Ukrainian names, name aliases (archive / openfootball / football-data.co.uk),
+  enwiki title, Wikidata qid, founded. History ← scripts/import_league.py (archive parquet, needs pandas, run once) →
+  data/leagues/<code>.json (1992/93–2024/25). Fresh ← scripts/fetch_openfootball.py (daily in fresh.yml): openfootball
+  (public domain) results + fixtures from 2025/26, plus football-data.co.uk CSV for results openfootball lacks (its
+  volunteers lag weeks behind). Unknown names are printed — add them to aliases.
+- build.py league module (`LG`, `lg_*`): /liha/ (index), /liha/anhliia/ (table, fixtures, results, champions),
+  /liha/anhliia/<yyyy-yy>/ (computed table: 3 pts, GD, GF; deductions ignored — said on the page), /klub/<id>/ (Огляд ·
+  Сезони · Суперники · Матчі · Гравці = national team players whose Wikidata career has the club qid), /klub/<a>-vs-<b>/
+  (≥10 meetings, alphabetical). No crests (trademarks): coloured initials badge. Player career rows link to /klub/ by qid.
+- To add a league: <code>_teams.json (+ qids via enwiki titles), import_league.py, LEAGUES in fetch_openfootball.py,
+  LG_CODES + LG_COUNTRY in build.py.

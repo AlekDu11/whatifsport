@@ -1,0 +1,552 @@
+{
+ "code": "eng",
+ "name": "Прем’єр-ліга",
+ "country": "England",
+ "slug": "anhliia",
+ "from": "1992-08-01",
+ "teams": {
+  "arsenal": {
+   "uk": "Арсенал",
+   "wiki": "Arsenal F.C.",
+   "aliases": [
+    "Arsenal FC",
+    "Arsenal"
+   ],
+   "qid": "Q9617",
+   "founded": "1886"
+  },
+  "aston-villa": {
+   "uk": "Астон Вілла",
+   "wiki": "Aston Villa F.C.",
+   "aliases": [
+    "Aston Villa",
+    "Aston Villa FC"
+   ],
+   "qid": "Q18711",
+   "founded": "1874"
+  },
+  "bournemouth": {
+   "uk": "Борнмут",
+   "wiki": "AFC Bournemouth",
+   "aliases": [
+    "AFC Bournemouth",
+    "Bournemouth"
+   ],
+   "qid": "Q19568",
+   "founded": "1899"
+  },
+  "brentford": {
+   "uk": "Брентфорд",
+   "wiki": "Brentford F.C.",
+   "aliases": [
+    "Brentford",
+    "Brentford FC"
+   ],
+   "qid": "Q19571",
+   "founded": "1889"
+  },
+  "brighton": {
+   "uk": "Брайтон",
+   "wiki": "Brighton & Hove Albion F.C.",
+   "aliases": [
+    "Brighton & Hove Albion",
+    "Brighton & Hove Albion FC",
+    "Brighton"
+   ],
+   "qid": "Q19453",
+   "founded": "1901"
+  },
+  "burnley": {
+   "uk": "Бернлі",
+   "wiki": "Burnley F.C.",
+   "aliases": [
+    "Burnley FC",
+    "Burnley"
+   ],
+   "qid": "Q19458",
+   "founded": "1882"
+  },
+  "chelsea": {
+   "uk": "Челсі",
+   "wiki": "Chelsea F.C.",
+   "aliases": [
+    "Chelsea",
+    "Chelsea FC"
+   ],
+   "qid": "Q9616",
+   "founded": "1905"
+  },
+  "crystal-palace": {
+   "uk": "Крістал Пелас",
+   "wiki": "Crystal Palace F.C.",
+   "aliases": [
+    "Crystal Palace",
+    "Crystal Palace FC"
+   ],
+   "qid": "Q19467",
+   "founded": "1905"
+  },
+  "everton": {
+   "uk": "Евертон",
+   "wiki": "Everton F.C.",
+   "aliases": [
+    "Everton",
+    "Everton FC"
+   ],
+   "qid": "Q5794",
+   "founded": "1878"
+  },
+  "fulham": {
+   "uk": "Фулгем",
+   "wiki": "Fulham F.C.",
+   "aliases": [
+    "Fulham",
+    "Fulham FC"
+   ],
+   "qid": "Q18708",
+   "founded": "1879"
+  },
+  "ipswich-town": {
+   "uk": "Іпсвіч Таун",
+   "wiki": "Ipswich Town F.C.",
+   "aliases": [
+    "Ipswich Town",
+    "Ipswich Town FC",
+    "Ipswich"
+   ],
+   "qid": "Q9653",
+   "founded": "1878"
+  },
+  "leeds-united": {
+   "uk": "Лідс Юнайтед",
+   "wiki": "Leeds United F.C.",
+   "aliases": [
+    "Leeds United",
+    "Leeds United FC",
+    "Leeds"
+   ],
+   "qid": "Q1128631",
+   "founded": "1919"
+  },
+  "leicester-city": {
+   "uk": "Лестер Сіті",
+   "wiki": "Leicester City F.C.",
+   "aliases": [
+    "Leicester City",
+    "Leicester City FC",
+    "Leicester"
+   ],
+   "qid": "Q19481",
+   "founded": "1884"
+  },
+  "liverpool": {
+   "uk": "Ліверпуль",
+   "wiki": "Liverpool F.C.",
+   "aliases": [
+    "Liverpool",
+    "Liverpool FC"
+   ],
+   "qid": "Q1130849",
+   "founded": "1892"
+  },
+  "luton-town": {
+   "uk": "Лутон Таун",
+   "wiki": "Luton Town F.C.",
+   "aliases": [
+    "Luton Town",
+    "Luton Town FC",
+    "Luton"
+   ],
+   "qid": "Q18520",
+   "founded": "1885"
+  },
+  "manchester-city": {
+   "uk": "Манчестер Сіті",
+   "wiki": "Manchester City F.C.",
+   "aliases": [
+    "Manchester City",
+    "Manchester City FC",
+    "Man City"
+   ],
+   "qid": "Q50602",
+   "founded": "1894"
+  },
+  "manchester-united": {
+   "uk": "Манчестер Юнайтед",
+   "wiki": "Manchester United F.C.",
+   "aliases": [
+    "Manchester United",
+    "Manchester United FC",
+    "Man United"
+   ],
+   "qid": "Q18656",
+   "founded": "1878"
+  },
+  "newcastle-united": {
+   "uk": "Ньюкасл Юнайтед",
+   "wiki": "Newcastle United F.C.",
+   "aliases": [
+    "Newcastle United",
+    "Newcastle United FC",
+    "Newcastle"
+   ],
+   "qid": "Q18716",
+   "founded": "1892"
+  },
+  "nottingham-forest": {
+   "uk": "Ноттінгем Форест",
+   "wiki": "Nottingham Forest F.C.",
+   "aliases": [
+    "Nottingham Forest",
+    "Nottingham Forest FC",
+    "Nott'm Forest"
+   ],
+   "qid": "Q19490",
+   "founded": "1865"
+  },
+  "sheffield-united": {
+   "uk": "Шеффілд Юнайтед",
+   "wiki": "Sheffield United F.C.",
+   "aliases": [
+    "Sheffield United",
+    "Sheffield United FC"
+   ],
+   "qid": "Q19607",
+   "founded": "1889"
+  },
+  "southampton": {
+   "uk": "Саутгемптон",
+   "wiki": "Southampton F.C.",
+   "aliases": [
+    "Southampton",
+    "Southampton FC"
+   ],
+   "qid": "Q18732",
+   "founded": "1885"
+  },
+  "tottenham": {
+   "uk": "Тоттенгем Готспур",
+   "wiki": "Tottenham Hotspur F.C.",
+   "aliases": [
+    "Tottenham Hotspur",
+    "Tottenham Hotspur FC",
+    "Tottenham"
+   ],
+   "qid": "Q18741",
+   "founded": "1882"
+  },
+  "west-ham": {
+   "uk": "Вест Гем Юнайтед",
+   "wiki": "West Ham United F.C.",
+   "aliases": [
+    "West Ham United",
+    "West Ham United FC",
+    "West Ham"
+   ],
+   "qid": "Q18747",
+   "founded": "1895"
+  },
+  "wolves": {
+   "uk": "Вулвергемптон",
+   "wiki": "Wolverhampton Wanderers F.C.",
+   "aliases": [
+    "Wolverhampton Wanderers",
+    "Wolverhampton Wanderers FC",
+    "Wolves"
+   ],
+   "qid": "Q19500",
+   "founded": "1877"
+  },
+  "sunderland": {
+   "uk": "Сандерленд",
+   "wiki": "Sunderland A.F.C.",
+   "aliases": [
+    "Sunderland",
+    "Sunderland Afc",
+    "Sunderland AFC"
+   ],
+   "qid": "Q18739",
+   "founded": "1879"
+  },
+  "coventry-city": {
+   "uk": "Ковентрі Сіті",
+   "wiki": "Coventry City F.C.",
+   "aliases": [
+    "Coventry City",
+    "Coventry City FC",
+    "Coventry"
+   ],
+   "qid": "Q19580",
+   "founded": "1883"
+  },
+  "hull-city": {
+   "uk": "Галл Сіті",
+   "wiki": "Hull City A.F.C.",
+   "aliases": [
+    "Hull City",
+    "Hull City AFC",
+    "Hull"
+   ],
+   "qid": "Q19477",
+   "founded": "1904"
+  },
+  "wimbledon": {
+   "uk": "Вімблдон",
+   "wiki": "Wimbledon F.C.",
+   "aliases": [
+    "Afc Wimbledon",
+    "Wimbledon FC",
+    "Wimbledon"
+   ],
+   "qid": "Q19482",
+   "founded": "1889"
+  },
+  "barnsley": {
+   "uk": "Барнслі",
+   "wiki": "Barnsley F.C.",
+   "aliases": [
+    "Barnsley FC",
+    "Barnsley"
+   ],
+   "qid": "Q19442",
+   "founded": "1887"
+  },
+  "birmingham-city": {
+   "uk": "Бірмінгем Сіті",
+   "wiki": "Birmingham City F.C.",
+   "aliases": [
+    "Birmingham City",
+    "Birmingham City FC",
+    "Birmingham"
+   ],
+   "qid": "Q19444",
+   "founded": "1875"
+  },
+  "blackburn-rovers": {
+   "uk": "Блекберн Роверс",
+   "wiki": "Blackburn Rovers F.C.",
+   "aliases": [
+    "Blackburn Rovers",
+    "Blackburn Rovers FC",
+    "Blackburn"
+   ],
+   "qid": "Q19446",
+   "founded": "1875"
+  },
+  "blackpool": {
+   "uk": "Блекпул",
+   "wiki": "Blackpool F.C.",
+   "aliases": [
+    "Blackpool FC",
+    "Blackpool"
+   ],
+   "qid": "Q19449",
+   "founded": "1887"
+  },
+  "bolton-wanderers": {
+   "uk": "Болтон Вондерерз",
+   "wiki": "Bolton Wanderers F.C.",
+   "aliases": [
+    "Bolton Wanderers",
+    "Bolton Wanderers FC",
+    "Bolton"
+   ],
+   "qid": "Q19451",
+   "founded": "1874"
+  },
+  "bradford-city": {
+   "uk": "Бредфорд Сіті",
+   "wiki": "Bradford City A.F.C.",
+   "aliases": [
+    "Bradford City",
+    "Bradford City AFC",
+    "Bradford"
+   ],
+   "qid": "Q48879",
+   "founded": "1903"
+  },
+  "cardiff-city": {
+   "uk": "Кардіфф Сіті",
+   "wiki": "Cardiff City F.C.",
+   "aliases": [
+    "Cardiff City",
+    "Cardiff City FC",
+    "Cardiff"
+   ],
+   "qid": "Q18662",
+   "founded": "1899"
+  },
+  "charlton-athletic": {
+   "uk": "Чарльтон Атлетик",
+   "wiki": "Charlton Athletic F.C.",
+   "aliases": [
+    "Charlton Athletic",
+    "Charlton Athletic FC",
+    "Charlton"
+   ],
+   "qid": "Q19462",
+   "founded": "1905"
+  },
+  "derby-county": {
+   "uk": "Дербі Каунті",
+   "wiki": "Derby County F.C.",
+   "aliases": [
+    "Derby County",
+    "Derby County FC",
+    "Derby"
+   ],
+   "qid": "Q19470",
+   "founded": "1884"
+  },
+  "huddersfield-town": {
+   "uk": "Гаддерсфілд Таун",
+   "wiki": "Huddersfield Town A.F.C.",
+   "aliases": [
+    "Huddersfield Town",
+    "Huddersfield Town AFC",
+    "Huddersfield"
+   ],
+   "qid": "Q19473",
+   "founded": "1908"
+  },
+  "middlesbrough": {
+   "uk": "Мідлсбро",
+   "wiki": "Middlesbrough F.C.",
+   "aliases": [
+    "Middlesbrough FC",
+    "Middlesbrough"
+   ],
+   "qid": "Q18661",
+   "founded": "1876"
+  },
+  "norwich-city": {
+   "uk": "Норвіч Сіті",
+   "wiki": "Norwich City F.C.",
+   "aliases": [
+    "Norwich City",
+    "Norwich City FC",
+    "Norwich"
+   ],
+   "qid": "Q18721",
+   "founded": "1902"
+  },
+  "oldham-athletic": {
+   "uk": "Олдем Атлетик",
+   "wiki": "Oldham Athletic A.F.C.",
+   "aliases": [
+    "Oldham Athletic",
+    "Oldham Athletic AFC",
+    "Oldham"
+   ],
+   "qid": "Q19601",
+   "founded": "1895"
+  },
+  "portsmouth": {
+   "uk": "Портсмут",
+   "wiki": "Portsmouth F.C.",
+   "aliases": [
+    "Portsmouth FC",
+    "Portsmouth"
+   ],
+   "qid": "Q19604",
+   "founded": "1898"
+  },
+  "qpr": {
+   "uk": "Квінз Парк Рейнджерс",
+   "wiki": "Queens Park Rangers F.C.",
+   "aliases": [
+    "Queens Park Rangers",
+    "Queens Park Rangers FC",
+    "QPR"
+   ],
+   "qid": "Q18723",
+   "founded": "1882"
+  },
+  "reading": {
+   "uk": "Редінг",
+   "wiki": "Reading F.C.",
+   "aliases": [
+    "Reading FC",
+    "Reading"
+   ],
+   "qid": "Q18729",
+   "founded": "1871"
+  },
+  "sheffield-wednesday": {
+   "uk": "Шеффілд Венсдей",
+   "wiki": "Sheffield Wednesday F.C.",
+   "aliases": [
+    "Sheffield Wednesday",
+    "Sheffield Wednesday FC",
+    "Sheffield Weds"
+   ],
+   "qid": "Q19498",
+   "founded": "1867"
+  },
+  "stoke-city": {
+   "uk": "Сток Сіті",
+   "wiki": "Stoke City F.C.",
+   "aliases": [
+    "Stoke City",
+    "Stoke City FC",
+    "Stoke"
+   ],
+   "qid": "Q18736",
+   "founded": "1863"
+  },
+  "swansea-city": {
+   "uk": "Свонсі Сіті",
+   "wiki": "Swansea City A.F.C.",
+   "aliases": [
+    "Swansea City",
+    "Swansea City AFC",
+    "Swansea"
+   ],
+   "qid": "Q18659",
+   "founded": "1912"
+  },
+  "swindon-town": {
+   "uk": "Свіндон Таун",
+   "wiki": "Swindon Town F.C.",
+   "aliases": [
+    "Swindon Town",
+    "Swindon Town FC",
+    "Swindon"
+   ],
+   "qid": "Q19634",
+   "founded": "1879"
+  },
+  "watford": {
+   "uk": "Вотфорд",
+   "wiki": "Watford F.C.",
+   "aliases": [
+    "Watford FC",
+    "Watford"
+   ],
+   "qid": "Q2714",
+   "founded": "1881"
+  },
+  "west-brom": {
+   "uk": "Вест Бромвіч Альбіон",
+   "wiki": "West Bromwich Albion F.C.",
+   "aliases": [
+    "West Bromwich Albion",
+    "West Bromwich Albion FC",
+    "West Brom"
+   ],
+   "qid": "Q18744",
+   "founded": "1878"
+  },
+  "wigan-athletic": {
+   "uk": "Віган Атлетик",
+   "wiki": "Wigan Athletic F.C.",
+   "aliases": [
+    "Wigan Athletic",
+    "Wigan Athletic FC",
+    "Wigan"
+   ],
+   "qid": "Q18750",
+   "founded": "1932"
+  }
+ }
+}

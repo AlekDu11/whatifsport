@@ -405,3 +405,10 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 
 .live-b{display:inline-block;padding:1px 6px;border-radius:4px;background:#E5484D;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.04em;animation:livep 1.6s infinite}
 @keyframes livep{50%{opacity:.55}}.mrow.is-live .mr-s b{color:var(--acc)}
+
+.cbadge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:50%;color:#fff;font-weight:800;letter-spacing:-.02em;box-shadow:0 0 0 1px rgba(255,255,255,.15);vertical-align:middle}
+.ch-top>.cbadge{font-family:Unbounded,sans-serif}.lgl{display:inline-flex;align-items:center;gap:7px;color:var(--text)}.lgl:hover{color:var(--acc)}
+.lgt tr.z-top td:first-child{box-shadow:inset 3px 0 0 #7BA5F0}.lgt tr.z-bot td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.res tr.rW td.score{color:var(--acc)}.res tr.rL td.score{color:var(--bad)}
+.snav{display:flex;gap:14px;margin-top:6px;font-size:13px}
+.res tr.rW td.score a{color:var(--acc)}.res tr.rL td.score a{color:var(--bad)}
