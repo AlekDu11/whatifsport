@@ -132,7 +132,7 @@ def scorers(code, cur, alias):
     t0 = page.find('<table', i)
     t1 = page.find('</table>', t0)
     tbl = page[t0:t1]
-    asof = re.search(r'As of (?:matches played on )?([0-9]{1,2} [A-Z][a-z]+ 20[0-9]{2})', H.unescape(re.sub(r'<[^>]+>', ' ', page[i:t0 + 4000])))
+    asof = re.search(r'(?:As of|Updated to)[^0-9]{0,30}([0-9]{1,2} [A-Z][a-z]+ 20[0-9]{2})', H.unescape(re.sub(r'<[^>]+>', ' ', page[i:t1 + 3000])))
 
     class P(HTMLParser):
         def __init__(self):
@@ -165,20 +165,30 @@ def scorers(code, cur, alias):
 
     pr = P()
     pr.feed(tbl)
-    out, rank = [], None
+    out, rank, goals = [], None, None
     for cells, links, flag in pr.rows:
-        if not cells or not cells[-1].isdigit():
+        cells = [c for c in cells]
+        if not cells or cells[0].startswith('Rank'):
             continue
-        goals = int(cells[-1])
+        # rank and goals cells span the rows of tied players: a row can be [rank, player, club, goals], [player, club, goals],
+        # [rank, player, club] or [player, club]
         if len(cells) >= 4 and cells[0].isdigit():
-            rank = int(cells[0])
-        k = len(cells) - 3                                    # player, club, goals are the last three cells
+            rank, k, goals = int(cells[0]), 1, int(re.sub(r'\D', '', cells[3]) or 0)
+        elif len(cells) == 3 and cells[2].isdigit():
+            k, goals = 0, int(cells[2])
+        elif len(cells) == 3 and cells[0].isdigit():
+            rank, k = int(cells[0]), 1
+        elif len(cells) == 2 and goals is not None:
+            k = 0
+        else:
+            continue
         player, club = cells[k], cells[k + 1]
-        ptitle = next((t for c, t in links if c == k and t not in ('',)), player)
+        pl = [t for c, t in links if c == k]
+        ptitle = pl[-1] if pl else player                    # the first link of the cell is the flag's country
+        nat = pl[0] if len(pl) > 1 else None
         ctitle = next((t for c, t in links if c == k + 1), club)
-        nat = next((t for c, t in links if c == k and t != ptitle), None)
         cid = alias.get(club) or next((tid for a_, tid in alias.items() if a_ and a_.lower() in ctitle.lower()), None)
-        out.append({'rank': rank, 'name': player, 'title': ptitle, 'club': cid, 'club_en': club, 'goals': goals, 'nat': nat or flag})
+        out.append({'rank': rank, 'name': player, 'title': ptitle, 'club': cid, 'club_en': club, 'goals': goals, 'nat': nat})
     # Ukrainian names: Wikidata label of the player's English article
     try:
         titles = list({x['title'] for x in out})

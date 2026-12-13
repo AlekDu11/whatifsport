@@ -1301,7 +1301,7 @@ def team_page(tid, S, index):
         sub = f'{t["city"]} · у базі з {first[:4]} року · {num(S["n"])} {plural(S["n"], "матч", "матчі", "матчів")}'
     note = f'<div class="note mt8">{e(t["note"])}</div>' if t.get('note') else ''
     col = COLORS.get(tid)
-    tabs = [('ohliad', 'Огляд')] + ([('matchi', 'Матчі'), ('sklad', 'Склад')] if current else []) + [('istoriia', 'Історія'), ('novyny', 'Новини')]
+    tabs = [('ohliad', 'Огляд')] + ([('matchi', 'Результати'), ('kalendar', 'Календар'), ('tablytsia', 'Таблиця'), ('sklad', 'Склад')] if current else []) + [('istoriia', 'Історія'), ('novyny', 'Новини')]
     tabnav = ('<nav class="ctabs" aria-label="Розділи клубу">'
               + ''.join(f'<a href="#tab-{k}" data-tab-link="{k}"' + (' class="on"' if i == 0 else '') + f'>{e(v)}</a>' for i, (k, v) in enumerate(tabs)) + '</nav>')
     star = f'<button type="button" class="mystar" data-club="{tid}">☆ Мій клуб</button>' if current else ''
@@ -1328,11 +1328,26 @@ def team_page(tid, S, index):
     panes = {'ohliad': '\n'.join(ov)}
     # --- Матчі і Склад
     if current:
-        res = ''.join(res_row(m) for m in reversed(season_ms(tid)))
         pc = path_chart(CUR, tid)
-        panes['matchi'] = (fixtures_block(tid)
-                           + f'<section class="card"><h2 class="h">Результати сезону {e(CUR)}</h2><div class="scroll"><table class="tbl res" data-page="10"><tbody>{res}</tbody></table></div></section>'
+        # results of the season in every competition, grouped like Flashscore: a header whenever the competition changes
+        y0 = int(CUR[:4])
+        allc = sorted((m for m in DATA['matches'] if tid in m[1:3] and f'{y0}-07-01' <= m[0] <= f'{y0 + 1}-06-30'), reverse=True)
+        grp, last = [], None
+        for m in allc:
+            if m[5] != last:
+                grp.append((m[5], []))
+                last = m[5]
+            grp[-1][1].append(m)
+        res = ''.join(f'<div class="rnd"><h3 class="h3">{e(COMP_UK.get(c, c))}</h3><div class="scroll"><table class="tbl res"><tbody>'
+                      + ''.join(res_row(m, tid) for m in g) + '</tbody></table></div></div>' for c, g in grp)
+        panes['matchi'] = (f'<section class="card"><h2 class="h">Результати сезону {e(CUR)}</h2><div data-page="8">{res}</div>'
+                           '<p class="note">Поки лише чемпіонат: єврокубки після вересня 2025 і Кубок України додамо, щойно знайдемо безкоштовне джерело.</p></section>'
                            + (f'<section class="card"><h2 class="h">Місце після кожного туру</h2><div class="chart scroll">{pc}</div></section>' if pc else ''))
+        allfx = [m for m in FIXTURES if tid in (m[2], m[3])]
+        panes['kalendar'] = (fixtures_block(tid) + (('<section class="card"><h2 class="h">Усі матчі, що залишились</h2><div class="scroll"><table class="tbl res"><tbody>'
+                             + ''.join(f'<tr><td class="note nowrap">{e(when(d, t_))}</td><td class="note">{rnd}-й тур</td><td class="r">{link(h, True)}</td><td class="n note">—</td><td>{link(w, True)}</td></tr>'
+                                       for d, t_, h, w, rnd, _c in allfx) + '</tbody></table></div><p class="note">Розклад чемпіонату з upl.ua; час київський.</p></section>') if len(allfx) > 5 else ''))
+        panes['tablytsia'] = upl_table_centre((tid,))
         panes['sklad'] = squad_block(tid)
     # --- Історія
     hist = []
@@ -2445,10 +2460,11 @@ def squad_block(tid):
                      key=lambda kv: (-(kv[1].get('min') or 0), p_name(kv[1])))
         if not grp:
             continue
-        rows += f'<tr class="grp"><td colspan="7">{e(POS_PL.get(pos, "Інші"))}</td></tr>'
+        rows += f'<tr class="grp"><td colspan="9">{e(POS_PL.get(pos, "Інші"))}</td></tr>'
         for k, v in grp:
             rows += (f'<tr><td class="n note">{e(v.get("num") or "")}</td><td>{p_link(k)}</td><td class="n">{p_age(v) or ""}</td><td class="hide-s note">{e(v.get("nat", ""))}</td>'
-                     f'<td class="n">{v.get("apps") or 0}</td><td class="n hide-s">{v.get("min") or 0}</td><td class="n b">{v.get("g") or 0}</td></tr>')
+                     f'<td class="n">{v.get("apps") or 0}</td><td class="n hide-s">{v.get("min") or 0}</td><td class="n b">{v.get("g") or 0}</td>'
+                     f'<td class="n hide-s">{v.get("y") or 0}</td><td class="n hide-s">{v.get("r") or 0}</td></tr>')
     ages = [p_age(v) for v in main.values() if v.get('apps') and p_age(v)]
     foreign = [v for v in main.values() if v.get('nat') and v['nat'] != 'Україна']
     top_g = max(main.items(), key=lambda kv: (kv[1].get('g') or 0, -(kv[1].get('min') or 0)))
@@ -2464,8 +2480,56 @@ def squad_block(tid):
         more = ('<details class="mt8"><summary>Ще ' + f'{len(rest)} {plural(len(rest), "молодий гравець", "молоді гравці", "молодих гравців")} у заявці (список Б), які ще не грали' + '</summary><div class="pairs">'
                 + ''.join(f'<a href="{p_url(k)}">{e(p_name(v))}<small>{e(v.get("pos", ""))}, {p_age(v) or ""}</small></a>' for k, v in sorted(rest.items(), key=lambda kv: p_name(kv[1]))) + '</div></details>')
     return (f'<section class="card" id="sklad"><h2 class="h">Склад {e(P_SEASON)}</h2><p class="story-p">{e(txt)}</p>'
-            f'<div class="scroll"><table class="tbl squad"><thead><tr><th class="n">№</th><th>Гравець</th><th class="n">Вік</th><th class="hide-s">Країна</th><th class="n">Ігри</th><th class="n hide-s">Хв</th><th class="n">Голи</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<div class="scroll"><table class="tbl squad"><thead><tr><th class="n">№</th><th>Гравець</th><th class="n">Вік</th><th class="hide-s">Країна</th><th class="n">Ігри</th><th class="n hide-s">Хв</th><th class="n">Голи</th><th class="n hide-s" title="Жовті картки">ЖК</th><th class="n hide-s" title="Червоні картки">ЧК</th></tr></thead><tbody>{rows}</tbody></table></div>'
             f'{more}<div class="note mt8">Заявка і статистика — з офіційного сайту УПЛ, лише матчі чемпіонату.</div></section>')
+
+
+
+# ---------- UPL table centre (same box as foreign leagues): official table + home/away, form, over/under, HT/FT from reports, scorers ----------
+UK_FLAG = {}
+
+
+def upl_ht():
+    if not UK_FLAG:
+        for _en, c in NTC.items():
+            UK_FLAG[c[0]] = c[2]
+    out = {}
+    for (d, h, a) in REP:
+        gl = rep_goals(d, h, a)
+        if gl is None:
+            continue
+        x = sum(1 for g in gl if mint(g[0]) < 46 and g[1] == h)
+        y = sum(1 for g in gl if mint(g[0]) < 46 and g[1] == a)
+        out[(d, h, a)] = (x, y)
+    return out
+
+
+def upl_scorers_html(hl=()):
+    rows = sorted(((k, v) for k, v in PLAYERS.items() if v.get('g')), key=lambda kv: (-kv[1]['g'], kv[1].get('min') or 0))[:25]
+    if not rows:
+        return ''
+    upl_ht()
+    out, rank, prev = [], 0, None
+    for i, (k, v) in enumerate(rows, 1):
+        if v['g'] != prev:
+            rank, prev = i, v['g']
+        fl = UK_FLAG.get(v.get('nat', ''))
+        flag = f'<i class="fl f12 fl-{fl}"></i> ' if fl and fl in FLAG_CODES else ''
+        out.append(f'<tr class="{"hl" if v.get("club") in hl else ""}"><td class="n pos">{rank}</td><td>{flag}{p_link(k)}</td><td>{crest(v["club"], 16)} {link(v["club"])}</td>'
+                   f'<td class="n hide-s">{v.get("apps") or 0}</td><td class="n b">{v["g"]}</td></tr>')
+    return ('<div class="scroll"><table class="tbl lgt"><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th><th class="n hide-s">Ігри</th><th class="n">Голи</th></tr></thead>'
+            f'<tbody>{"".join(out)}</tbody></table></div><p class="note">Голи в чемпіонаті {e(P_SEASON)} — з офіційного сайту УПЛ.</p>')
+
+
+def upl_table_centre(hl=()):
+    if CUR not in TABLES:
+        return ''
+    rows, official = TABLES[CUR]
+    ms = [m for m in DATA['matches'] if m[5] == 'upl' and season_of(m[0], 'upl')[0] == CUR]
+    nm = lambda t: f'{crest(t, 16)} {link(t)}'
+    return table_centre(ms, nm, upl_ht(), upl_scorers_html(hl), hl=hl, main_html=table_html(CUR, rows, official, highlight=tuple(hl) if hl else None),
+                        note='Загальна — офіційна таблиця upl.ua; вдома і в гостях пораховано з результатів. Форма — останні 5, найсвіжіший праворуч.',
+                        ht_src='Рахунки першого тайму пораховано з протоколів матчів upl.ua.')
 
 
 # ---------- match reports (data/reports.json from upl.ua): who scored and when ----------
@@ -4951,7 +5015,15 @@ def lg_club_page(t):
                      for p, sp in pl)
     players = (f'<section class="card"><h2 class="h">Гравці збірних, які грали за «{e(nm)}»</h2><div class="pairs" data-page="30">{ptiles}</div>'
                '<p class="note">З кар’єр гравців національних збірних (Wikidata); роки, матчі й голи — за клуб.</p></section>') if pl else ''
-    tabs = [('ohliad', 'Огляд', overview), ('sezony', 'Сезони', seasons), ('supernyky', 'Суперники', rivals), ('matchi', 'Матчі', allm), ('gravtsi', 'Гравці', players)]
+    curm = [m for m in lg_team_ms(t) if lg_season(m[0]) == cur] if in_cur else []
+    res_tab = (f'<section class="card"><h2 class="h">Результати сезону {e(cur)}</h2><div class="scroll"><table class="tbl res" data-page="10"><tbody>'
+               + ''.join(lg_row(m, t) for m in reversed(curm)) + '</tbody></table></div></section>') if curm else ''
+    fxa = [f for f in L['fixtures'] if t in (f[2], f[3]) and f[0] >= TODAY]
+    cal_tab = (('<section class="card"><h2 class="h">Календар</h2><div class="scroll"><table class="tbl res">' + ''.join(lg_fix_row(f) for f in fxa)
+                + '</table></div><p class="note">Час київський; дати можуть переносити — оновлюємо щодня.</p></section>') if fxa else '')
+    tabs = ([('ohliad', 'Огляд', overview)] + ([('rezultaty', 'Результати', res_tab)] if res_tab else []) + ([('kalendar', 'Календар', cal_tab)] if cal_tab else [])
+            + ([('tablytsia', 'Таблиця', lg_table_centre(code, cur, (t,)))] if in_cur else [])
+            + [('sezony', 'Сезони', seasons), ('supernyky', 'Суперники', rivals), ('matchi', 'Усі матчі', allm), ('gravtsi', 'Гравці', players)])
     qa = [(f'Скільки разів «{nm}» вигравав Прем’єр-лігу?', (f'{len(titles)}: {", ".join(titles)}.' if titles else 'Жодного разу з 1992 року.') + ' За таблицями, порахованими з результатів.'),
           (f'Скільки сезонів «{nm}» провів у Прем’єр-лізі?', f'{len(places)} з 1992/93.')]
     if in_cur:
@@ -5214,12 +5286,32 @@ def flag_cc(cc, nat=None):
     return ''
 
 
-def lg_table_centre(code, lab):
+def lg_table_centre(code, lab, hl=()):
     ms = sorted(m for m in LG[code]['matches'] if lg_season(m[0]) == lab)
-    if len(ms) < 10:
-        return ''
     cur = lab == lg_cur(code)
     nm = lambda t: f'{lg_badge(t, 16)}<a href="{lg_url(t)}">{e(lg_name(t))}</a>'
+    sc = load(f'leagues/{code}_scorers.json', {}) if cur else {}
+    scorers = ''
+    if sc.get('scorers'):
+        scorers = ('<div class="scroll"><table class="tbl lgt"><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th><th class="n">Голи</th></tr></thead><tbody>'
+                   + ''.join(f'<tr class="{"hl" if x.get("club") in hl else ""}"><td class="n pos">{x.get("rank") or ""}</td><td>{flag_cc(x.get("cc"), x.get("nat"))} {e(x.get("uk") or x["name"])}</td>'
+                             f'<td>{nm(x["club"]) if x.get("club") in LG_TEAM else e(x.get("club_en", ""))}</td><td class="n b">{x["goals"]}</td></tr>' for x in sc['scorers'][:25])
+                   + f'</tbody></table></div><p class="note">Бомбардири — з англійської Вікіпедії (CC BY-SA), станом на {e(sc.get("asof") or sc.get("updated", ""))}; оновлюється щодня.</p>')
+    return table_centre(ms, nm, lg_ht(code), scorers, hl=hl,
+                        note='Пораховано з результатів: 3 очки за перемогу, далі різниця і забиті; зняті очки не враховані. Форма — останні 5, найсвіжіший праворуч.',
+                        ht_src='Рахунки першого тайму — football-data.co.uk.')
+
+
+def any_name(t):
+    return lg_name(t) if t in LG_TEAM else name(t)
+
+
+def table_centre(ms, nm, ht, scorers='', hl=(), note='', ht_src='', main_html=None):
+    """Flashscore-like box for any league: Таблиця (Загальна/Вдома/В гостях) · Форма · Більше/Менше · HT/FT · Бомбардири.
+    ms: [(date, home, away, gh, ga, ...)] of one season; nm(t) → club cell html; ht {(d, h, a): (x, y)}."""
+    ms = sorted(m[:5] for m in ms)
+    if len(ms) < 10:
+        return ''
 
     def table(side):
         rows = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0, []])
@@ -5234,10 +5326,10 @@ def lg_table_centre(code, lab):
                 r[5] += g
                 r[6] += 3 if f > g else 1 if f == g else 0
                 o = m[2] if home else m[1]
-                r[7].append(('W' if f > g else 'D' if f == g else 'L', f'{day(m[0])}: {lg_name(m[1])} {m[3]}:{m[4]} {lg_name(m[2])}'))
-        order = sorted(rows.items(), key=lambda kv: (-kv[1][6], -(kv[1][4] - kv[1][5]), -kv[1][4], lg_name(kv[0])))
+                r[7].append(('W' if f > g else 'D' if f == g else 'L', f'{day(m[0])}: {any_name(m[1])} {m[3]}:{m[4]} {any_name(m[2])}'))
+        order = sorted(rows.items(), key=lambda kv: (-kv[1][6], -(kv[1][4] - kv[1][5]), -kv[1][4], any_name(kv[0])))
         n = len(order)
-        trs = ''.join(f'<tr class="{"z-top" if i <= 4 and side == "all" else "z-bot" if side == "all" and i > n - 3 and n >= 18 else ""}"><td class="n pos">{i}</td><td>{nm(t)}</td>'
+        trs = ''.join(f'<tr class="{"hl " if t in hl else ""}{"z-top" if i <= 4 and side == "all" else "z-bot" if side == "all" and i > n - 3 and n >= 18 else ""}"><td class="n pos">{i}</td><td>{nm(t)}</td>'
                       f'<td class="n">{r[0]}</td><td class="n hide-s">{r[1]}</td><td class="n hide-s">{r[2]}</td><td class="n hide-s">{r[3]}</td>'
                       f'<td class="n">{r[4]}:{r[5]}</td><td class="n hide-s">{r[4] - r[5]:+d}</td><td class="n b">{r[6]}</td><td class="hide-s">{fsq(r[7][-5:])}</td></tr>'
                       for i, (t, r) in enumerate(order, 1))
@@ -5247,8 +5339,8 @@ def lg_table_centre(code, lab):
 
     t_all = ('<div class="sg" data-sg><div class="seg">' + ''.join(f'<button type="button" data-st="{k}"{" class=on" if k == "all" else ""}>{v}</button>'
                                                                for k, v in (('all', 'Загальна'), ('home', 'Вдома'), ('away', 'В гостях'))) + '</div>'
-             + ''.join(f'<div data-sp="{k}"{"" if k == "all" else " hidden"}>{table(k)}</div>' for k in ('all', 'home', 'away'))
-             + ('<p class="note">Пораховано з результатів: 3 очки за перемогу, далі різниця і забиті; зняті очки не враховані. Форма — останні 5, найсвіжіший праворуч.</p>') + '</div>')
+             + ''.join(f'<div data-sp="{k}"{"" if k == "all" else " hidden"}>{(main_html if k == "all" and main_html else table(k))}</div>' for k in ('all', 'home', 'away'))
+             + (f'<p class="note">{e(note)}</p>' if note else '') + '</div>')
     # form: last 5 matches of each club
     teams = sorted({m[1] for m in ms} | {m[2] for m in ms})
     fr = []
@@ -5257,10 +5349,10 @@ def lg_table_centre(code, lab):
         p_ = sum({'W': 3, 'D': 1, 'L': 0}[lg_res(m, t)] for m in tm)
         gf = sum(gfga(m, t)[0] for m in tm)
         ga = sum(gfga(m, t)[1] for m in tm)
-        fr.append((t, p_, gf, ga, [(lg_res(m, t), f'{day(m[0])}: {lg_name(m[1])} {m[3]}:{m[4]} {lg_name(m[2])}') for m in tm]))
+        fr.append((t, p_, gf, ga, [(lg_res(m, t), f'{day(m[0])}: {any_name(m[1])} {m[3]}:{m[4]} {any_name(m[2])}') for m in tm]))
     fr.sort(key=lambda r: (-r[1], -(r[2] - r[3]), -r[2]))
     form = ('<div class="scroll"><table class="tbl lgt"><thead><tr><th class="n">#</th><th>Клуб</th><th class="n">Очки за 5</th><th class="n">М’ячі</th><th>Матчі</th></tr></thead><tbody>'
-            + ''.join(f'<tr><td class="n pos">{i}</td><td>{nm(t)}</td><td class="n b">{p_}</td><td class="n">{gf}:{ga}</td><td>{fsq(rs)}</td></tr>' for i, (t, p_, gf, ga, rs) in enumerate(fr, 1))
+            + ''.join(f'<tr class="{"hl" if t in hl else ""}"><td class="n pos">{i}</td><td>{nm(t)}</td><td class="n b">{p_}</td><td class="n">{gf}:{ga}</td><td>{fsq(rs)}</td></tr>' for i, (t, p_, gf, ga, rs) in enumerate(fr, 1))
             + '</tbody></table></div>')
     # over / under
     ou = []
@@ -5277,7 +5369,6 @@ def lg_table_centre(code, lab):
                       f'<td class="n">{pc(bt, n)}</td><td class="n hide-s">{dec(g / n, 2)}</td></tr>' for i, (t, n, a, b, c, bt, g) in enumerate(ou, 1))
             + '</tbody></table></div><p class="note">Частка матчів клубу, у яких на двох забили більше 1,5 / 2,5 / 3,5 гола. Статистика зіграних матчів, не прогноз.</p>')
     # HT/FT
-    ht = lg_ht(code)
     hm = [(m, ht[(m[0], m[1], m[2])]) for m in ms if (m[0], m[1], m[2]) in ht]
     htft = ''
     if len(hm) >= len(ms) * .8:
@@ -5300,15 +5391,7 @@ def lg_table_centre(code, lab):
                 + ''.join(f'<tr><td class="n pos">{i}</td><td>{nm(t)}</td><td class="n">{n}</td><td class="n">{a}</td><td class="n b">{pc(b, a)}</td><td class="n">{c}</td>'
                           f'<td class="n b">{pc(d_, c)}</td><td class="n hide-s">{hp}</td><td class="n hide-s">{sp:+d}</td></tr>' for i, (t, n, a, b, c, d_, hp, sp) in enumerate(rows, 1))
                 + '</tbody></table></div><p class="note">«Очки за 1-й тайм» — скільки очок клуб мав би, якби матчі закінчувались після першого тайму; «±2-й тайм» — скільки очок він виграв або '
-                  'втратив після перерви. Рахунки першого тайму — football-data.co.uk.</p>')
-    # scorers (current season only)
-    sc = load(f'leagues/{code}_scorers.json', {}) if cur else {}
-    scorers = ''
-    if sc.get('scorers'):
-        scorers = ('<div class="scroll"><table class="tbl lgt"><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th><th class="n">Голи</th></tr></thead><tbody>'
-                   + ''.join(f'<tr><td class="n pos">{x.get("rank") or ""}</td><td>{flag_cc(x.get("cc"), x.get("nat"))} {e(x.get("uk") or x["name"])}</td>'
-                             f'<td>{nm(x["club"]) if x.get("club") in LG_TEAM else e(x.get("club_en", ""))}</td><td class="n b">{x["goals"]}</td></tr>' for x in sc['scorers'][:25])
-                   + f'</tbody></table></div><p class="note">Бомбардири — з англійської Вікіпедії (CC BY-SA), станом на {e(sc.get("asof") or sc.get("updated", ""))}; оновлюється щодня.</p>')
+                  f'втратив після перерви. {e(ht_src)}</p>')
     parts = [('t', 'Таблиця', t_all), ('f', 'Форма', form), ('o', 'Більше/Менше', over), ('h', 'HT/FT', htft), ('s', 'Бомбардири', scorers)]
     parts = [p for p in parts if p[2]]
     return ('<section class="card sg" data-sg><div class="chips-t">' + ''.join(f'<button type="button" data-st="{k}"{" class=on" if i == 0 else ""}>{v}</button>' for i, (k, v, _h) in enumerate(parts))

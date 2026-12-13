@@ -203,3 +203,7 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   Ukrainian labels/flags from Wikidata → <code>_scorers.json.
 - Not available free (checked 14.12): lineups, player match stats, market values, transfers fees, injuries (Flashscore buys
   them; transfermarkt-datasets paused since July 2026; football-data.org/OpenFoot free plans exclude lineups & events).
+- Club pages Flashscore-like (owner, 14.12): UPL tabs Огляд · Результати (season, grouped by competition) · Календар · Таблиця
+  (`upl_table_centre`: official table + home/away, form, over/under, HT/FT from report goal minutes, scorers from players.json)
+  · Склад (+ yellow/red) · Історія · Новини. Foreign clubs: Огляд · Результати · Календар · Таблиця (`lg_table_centre` with the
+  club highlighted) · Сезони · Суперники · Усі матчі · Гравці. Generic `table_centre(ms, nm, ht, scorers, hl, main_html)`.
