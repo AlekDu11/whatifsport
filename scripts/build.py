@@ -4690,7 +4690,9 @@ def live_json():
         sid = fetch_upl.SEASONS.get(int(CUR[:4]))
     except Exception:
         names, sid = {}, None
-    return json.dumps({'id': sid, 'names': names, 'short': {t: short(t) for t in set(names.values())}}, ensure_ascii=False, separators=(',', ':'))
+    norm = lambda x: re.sub(r'\s+', ' ', re.sub(r'\b(a?fc|cf)\b|[^a-z0-9 ]', ' ', x.lower().replace('&', ' and '))).strip()
+    fd = {norm(a): t for c in LG for t, v in LG[c]['cfg']['teams'].items() for a in v['aliases'] + [v.get('title', '').replace(' F.C.', '')] if a}   # football-data.org names → our ids
+    return json.dumps({'id': sid, 'names': names, 'short': {t: short(t) for t in set(names.values())}, 'fd': fd}, ensure_ascii=False, separators=(',', ':'))
 
 
 def now_json():
@@ -4761,7 +4763,9 @@ def day_groups(d):
             ins = f'{pos[h]}-е місце проти {pos[a]}-го' if h in pos and a in pos else ''
             if d < TODAY:
                 ins = 'рахунок оновлюється' + (f' · {ins}' if ins else '')
-            rows.append(_row(lg_h2h_url(h, a) or lg_url(h), e(tm) if tm else '—', 'sched', (f'{lg_badge(h, 15)}{e(lg_name(h))}', f'{lg_badge(a, 15)}{e(lg_name(a))}'), (None, None), insight=ins))
+            fdl = f' data-fd="{d}|{h}|{a}|{tm}"' if shift(TODAY, -3) <= d <= shift(TODAY, 1) else ''
+            rows.append(_row(lg_h2h_url(h, a) or lg_url(h), e(tm) if tm else '—', 'sched', (f'{lg_badge(h, 15)}{e(lg_name(h))}', f'{lg_badge(a, 15)}{e(lg_name(a))}'), (None, None),
+                             live=fdl, insight=ins))
         c = LG_COUNTRY[code]
         out.append(_grp(cflag(c[1], 12), c[0], 'Прем’єр-ліга', lg_league_url(code), rows))
     # national teams (results)
@@ -4795,7 +4799,9 @@ def home_page(stats):
     pinned = [(cflag(NT, 12), 'Україна · УПЛ', f'/league/upl/{slug_season(CUR)}/')]
     pinned += [(cflag(LG_COUNTRY[c][1], 12), f'{LG_COUNTRY[c][0]} · Прем’єр-ліга', lg_league_url(c)) for c in LG]
     pinned += [('<span class="fs-globe">🌍</span>', 'Збірні', '/zbirni/'), (cflag(NT, 12), 'Збірна України', '/zbirni/ukraina/')]
-    side = ''
+    side = ('<aside class="fs-side"><div class="fs-st">📌 Закріплені</div>' + ''.join(f'<a href="{u}">{f}<span>{e(t)}</span></a>' for f, t, u in pinned)
+            + '<div class="fs-st">Розділи</div><a href="/players/">⚽ Гравці УПЛ</a><a href="/players/molodi/">⭐ Молоді таланти</a>'
+            '<a href="/h2h/">⚔️ Протистояння</a><a href="/blog/">📰 Новини й аналітика</a><a href="/zbirni/">🌍 Усі збірні</a></aside>')
     pins = '<nav class="fs-pins" aria-label="Турніри">' + ''.join(f'<a href="{u}">{f}<span>{e(t)}</span></a>' for f, t, u in pinned) + '</nav>'
     pools = {sec[0]: [x for x in ARTICLES if section_of(x)[0] == sec[0]] for sec in SECTIONS}
     pick = []

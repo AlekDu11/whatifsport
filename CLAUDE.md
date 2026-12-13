@@ -156,3 +156,10 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   «Таблиці» tabs (УПЛ | Англія); right — «Спитай», «Мій клуб», «Свіже». Our twist vs Flashscore: one line of meaning
   under every match, no odds. Rows keep `.mrow` + data-live so LIVE works; src/search.js `window.wisLive()` re-runs
   after a day switch. New competitions: add a block to `day_groups` and a pinned link.
+- Home layout v3 (owner, 13.12): Flashscore-like left list «Закріплені» + «Розділи» (≥900 px), centre matches, right Спитай/Мій клуб/Свіже
+  (drops under the centre below 1300 px); on phones the left list becomes chips.
+- Big European leagues near-live: api/fd.mjs ← football-data.org free plan (12 competitions, scores a few minutes late,
+  10 calls/min), needs Vercel env FOOTBALL_DATA_KEY (owner registers and adds it himself; without it the function returns
+  nothing and rows wait for the nightly CSV). CDN cache 60 s → at most 1 call/min whatever the traffic. Rows carry
+  data-fd="date|home|away|HH:MM"; src/search.js `wisFd()` polls only from 5 min before to 3 h after kick-off (once for
+  older rows). Names matched via live.json `fd` (normalised aliases). Paid €12/month plan = true live, same code.

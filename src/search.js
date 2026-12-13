@@ -266,6 +266,7 @@ window.wisLive();
     sel.value = d;
     apply();
     if (window.wisLive) window.wisLive();
+    if (window.wisFd) window.wisFd();
   }
   sel.addEventListener('change', () => go(sel.value));
   document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
@@ -276,3 +277,47 @@ window.wisLive();
   setInterval(apply, 60000);
   apply();
 })();
+
+
+/* Big European leagues: near-live and fresh scores from football-data.org via /api/fd (CDN-cached 60 s).
+   Rows carry data-fd="date|home|away|HH:MM"; polled once a minute only while a match can be on, once for older rows. */
+window.wisFd = function () {
+  const els = Array.from(document.querySelectorAll('[data-fd]'));
+  if (!els.length) return;
+  const kyiv = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
+  const ko = (el) => { const p = el.dataset.fd.split('|'); return new Date(p[0] + 'T' + (p[3] || '12:00') + ':00'); };
+  const mins = (el) => (kyiv() - ko(el)) / 60000;
+  let cfg = null;
+  async function tick(first) {
+    const want = els.filter((el) => { const m = mins(el); return (m >= -5 && m <= 180) || (first && m > 180); });
+    if (!want.length) { if (els.some((el) => mins(el) < -5)) setTimeout(() => tick(false), 120000); return; }
+    try {
+      if (!cfg) cfg = await (await fetch('/assets/live.json')).json();
+      const j = await (await fetch('/api/fd/')).json();
+      const map = {};
+      const norm = (x) => (x || '').toLowerCase().replace(/&/g, ' and ').replace(/\b(a?fc|cf)\b|[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+      const id = (names) => { for (const n of names || []) { const k = norm(n); if (cfg.fd[k]) return cfg.fd[k]; } return null; };
+      (j.matches || []).forEach((m) => { const h = id(m.home), a = id(m.away); if (h && a) map[h + '|' + a] = m; });
+      want.forEach((el) => {
+        const [, h, a] = el.dataset.fd.split('|');
+        const m = map[h + '|' + a];
+        if (!m || m.gh === null || m.gh === undefined) return;
+        const live = m.status === 'IN_PLAY' || m.status === 'PAUSED';
+        const done = m.status === 'FINISHED';
+        if (!live && !done) return;
+        el.querySelector('.mr-l').innerHTML = live ? '<b class="live-b">LIVE</b>' : 'Кін.';
+        const r = el.querySelector('.mr-s');
+        if (r) { r.classList.remove('mr-empty'); r.innerHTML = '<b>' + m.gh + '</b><b>' + m.ga + '</b>'; }
+        const t = el.querySelectorAll('.mr-team');
+        if (done && t.length === 2) { t[0].classList.toggle('w', m.gh > m.ga); t[1].classList.toggle('w', m.ga > m.gh); }
+        el.classList.toggle('is-live', live);
+        el.dataset.st = live ? 'live' : 'fin';
+        const i = el.querySelector('.mr-i');
+        if (i) i.textContent = i.textContent.replace(/^рахунок оновлюється( · )?/, '');
+      });
+    } catch (e) { /* no data — rows stay as they were */ }
+    if (els.some((el) => { const m = mins(el); return m >= -5 && m <= 180; })) setTimeout(() => tick(false), 60000);
+  }
+  tick(true);
+};
+window.wisFd();

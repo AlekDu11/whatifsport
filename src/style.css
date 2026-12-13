@@ -455,3 +455,10 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 .fs-right .myclub{padding:16px 18px}.fs-right .myclub h2{font-size:17px;margin:0 0 4px}
 .fs-right .myclub .picks{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:thin}
 .fs-right .myclub .pick{flex:0 0 62px;padding:6px 2px}.fs-right .myclub .pick span{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px}
+
+/* home layout v3: Flashscore-like left list */
+.fs{grid-template-columns:190px minmax(0,1fr) 290px!important}
+.fs-side{display:flex!important}.fs-pins{display:none}
+@media(max-width:1300px){.fs{grid-template-columns:190px minmax(0,1fr)!important}.fs-right{grid-column:2}}
+@media(max-width:900px){.fs{grid-template-columns:minmax(0,1fr)!important}.fs>*{min-width:0}.fs-side{display:none!important}.fs-pins{display:flex}.fs-right{grid-column:auto}}
+.fs-side a{font-size:13.5px}.fs-side a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
