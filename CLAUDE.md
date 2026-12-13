@@ -122,3 +122,7 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   label and ≥NTP_MIN=10 caps or a current spell from 2022 (≈6.8k); indexable ≥20 caps. Goals list matched by English
   name to the intl scorers. «Гравці» tab on every national team page. NO PHOTOS — player photos are not ours to publish;
   initials avatar + flag instead. Watch Vercel output size (dist ≈240 MB, ≈10.6k files).
+- Player card = club career too: fetch_nt_players.py adds [[club, club qid, country, from, to, apps, goals], …] (all P54
+  spells except national/youth/Olympic teams) for players who get a page; build.py `career_card` draws the timeline
+  (years · club with country flag · apps/goals · bar on a year axis), totals, current or last club. Next: link these spells
+  to our club pages when other leagues are added (match by club qid — store qids on our teams).

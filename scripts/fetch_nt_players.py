@@ -2,7 +2,8 @@
 
 Usage: python3 scripts/fetch_nt_players.py [Country ...]     (run weekly by .github/workflows/players.yml)
 Writes data/nt_players.json {"source", "updated", "teams": {"Brazil": {"qid": "Q83459", "players": [...]}}}
-Each player: [qid, uk name, en name, born, position, caps, goals, from, to, height cm, birthplace, club, club country]
+Each player: [qid, uk name, en name, born, position, caps, goals, from, to, height cm, birthplace, club, club country, (career)]
+career: [[club, club qid, country, from, to, apps, goals], ...] — only for players who get a page on the site
 Only players whose national-team spell reaches 1992 or later are kept (our match data starts in 1992).
 No photos: player photos are not ours to publish.
 """
@@ -75,10 +76,13 @@ PLAYERS_Q = '''SELECT ?p ?uk ?en ?born ?caps ?goals ?start ?end ?posL ?h ?bpL WH
   OPTIONAL { ?p rdfs:label ?uk FILTER(lang(?uk) = "uk") }
   OPTIONAL { ?p rdfs:label ?en FILTER(lang(?en) = "en") }
 }'''
-CLUBS_Q = '''SELECT ?p ?cL ?start ?cc WHERE { VALUES ?p { %s }
-  ?p p:P54 ?st . ?st ps:P54 ?c . FILTER NOT EXISTS { ?st pq:P582 ?e } OPTIONAL { ?st pq:P580 ?start }
-  ?c wdt:P31 wd:Q476028 . OPTIONAL { ?c wdt:P17 ?cn . ?cn rdfs:label ?cc FILTER(lang(?cc) = "en") }
-  ?c rdfs:label ?cL FILTER(lang(?cL) = "uk") }'''
+CAREER_Q = '''SELECT ?p ?c ?cL ?cE ?start ?end ?apps ?goals ?cc WHERE { VALUES ?p { %s }
+  ?p p:P54 ?st . ?st ps:P54 ?c .
+  OPTIONAL { ?st pq:P580 ?start } OPTIONAL { ?st pq:P582 ?end } OPTIONAL { ?st pq:P1350 ?apps } OPTIONAL { ?st pq:P1351 ?goals }
+  OPTIONAL { ?c wdt:P17 ?cn . ?cn rdfs:label ?cc FILTER(lang(?cc) = "en") }
+  OPTIONAL { ?c rdfs:label ?cL FILTER(lang(?cL) = "uk") } OPTIONAL { ?c rdfs:label ?cE FILTER(lang(?cE) = "en") }
+  FILTER(!REGEX(STR(?cE), "national|Olympic|under-|U-?[0-9]{2}", "i")) }'''
+CAREER_MIN = 10          # career only for players who get a page on the site (same rule as build.py NTP_MIN)
 
 
 def players(qid):
@@ -100,18 +104,31 @@ def players(qid):
             h = 0
         by[pid] = [pid, v(b, 'uk'), en, v(b, 'born')[:10], v(b, 'posL'), caps, num(v(b, 'goals')),
                    v(b, 'start')[:4], v(b, 'end')[:4], h, v(b, 'bpL'), '', '']
-    # current club: a club spell without an end date, the latest start wins
-    ids = list(by)
-    for i in range(0, len(ids), 150):
-        rows = sparql(CLUBS_Q % ' '.join('wd:' + x for x in ids[i:i + 150]))
-        best = {}
+    # club career (only for players who get a page): [club, club qid, country, from, to, apps, goals] per spell;
+    # the current club = an open spell with the latest start
+    ids = [k for k, r in by.items() if r[1] and (r[5] >= CAREER_MIN or (r[7] >= '2022' and not r[8]))]
+    for i in range(0, len(ids), 80):
+        rows = sparql(CAREER_Q % ' '.join('wd:' + x for x in ids[i:i + 80]))
+        car = {}
         for b in rows:
             pid = v(b, 'p').rsplit('/', 1)[1]
-            s = v(b, 'start')
-            if pid not in best or s > best[pid][0]:
-                best[pid] = (s, v(b, 'cL'), v(b, 'cc'))
-        for pid, (_s, c, cc) in best.items():
-            by[pid][11], by[pid][12] = c, cc
+            spell = [v(b, 'cL') or v(b, 'cE'), v(b, 'c').rsplit('/', 1)[1], v(b, 'cc'), v(b, 'start')[:4], v(b, 'end')[:4],
+                     num(v(b, 'apps')) if v(b, 'apps') else None, num(v(b, 'goals')) if v(b, 'goals') else None]
+            if spell[0] and spell not in car.setdefault(pid, []):
+                car[pid].append(spell)
+        for pid, sp in car.items():
+            # one row per club spell (Wikidata sometimes repeats a spell with different qualifiers: keep the fullest)
+            best = {}
+            for s in sp:
+                k = (s[1], s[3])
+                if k not in best or (s[5] or 0) > (best[k][5] or 0) or (s[4] and not best[k][4]):
+                    best[k] = s
+            sp = sorted(best.values(), key=lambda s: (s[3] or '9999', s[4] or '9999'))
+            open_ = [s for s in sp if not s[4] and s[3]]
+            if open_:
+                cur = max(open_, key=lambda s: s[3])
+                by[pid][11], by[pid][12] = cur[0], cur[2]
+            by[pid].append(sp)
         time.sleep(1)
     return sorted(by.values(), key=lambda r: (-r[5], r[2]))
 

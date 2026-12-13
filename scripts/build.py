@@ -3723,7 +3723,7 @@ NTP_INDEX = 20                         # …and is indexable from this many caps
 NTP = {}                               # qid → dict
 for _team, _blk in _NP.items():
     for _r in _blk.get('players', []):
-        _q, _uk, _en, _born, _pos, _caps, _goals, _from, _to, _h, _bp, _club, _cc = _r
+        _q, _uk, _en, _born, _pos, _caps, _goals, _from, _to, _h, _bp, _club, _cc = _r[:13]
         if not _uk:                      # pages only for players with a Ukrainian name on Wikidata — grows as Wikidata grows
             continue
         if _caps < NTP_MIN and not (_from and _from >= '2022' and not _to):
@@ -3731,7 +3731,7 @@ for _team, _blk in _NP.items():
         cur = NTP.get(_q)
         if cur and cur['caps'] >= _caps:
             continue
-        NTP[_q] = {'q': _q, 'team': _team, 'uk': _uk, 'en': _en, 'born': _born if re.match(r'^(19|20)\d\d-\d\d-\d\d$', _born or '') else '', 'pos': _pos, 'caps': _caps, 'goals': _goals,
+        NTP[_q] = {'q': _q, 'team': _team, 'career': _r[13] if len(_r) > 13 else [], 'uk': _uk, 'en': _en, 'born': _born if re.match(r'^(19|20)\d\d-\d\d-\d\d$', _born or '') else '', 'pos': _pos, 'caps': _caps, 'goals': _goals,
                    'from': _from, 'to': _to, 'h': _h, 'bp': _bp, 'club': _club, 'cc': _cc}
 NTP_BY_EN = defaultdict(list)
 for _np in NTP.values():
@@ -3790,6 +3790,57 @@ def ntp_goals(p):
     return out
 
 
+CC_FLAG = {'United Kingdom': 'gb', "People's Republic of China": 'cn', 'Kingdom of the Netherlands': 'nl', 'Czechia': 'cz', 'Türkiye': 'tr',
+           'Republic of Ireland': 'ie', 'Ireland': 'ie', 'State of Palestine': 'ps', 'Democratic Republic of the Congo': 'cd',
+           'Republic of the Congo': 'cg', "Côte d'Ivoire": 'ci', 'Eswatini': 'sz', 'Hong Kong': 'hk'}
+CC_UK = {'United Kingdom': 'Велика Британія', "People's Republic of China": 'Китай', 'Kingdom of the Netherlands': 'Нідерланди', 'Czechia': 'Чехія', 'Türkiye': 'Туреччина'}
+
+
+def club_flag(cc, h=12):
+    code = CC_FLAG.get(cc) or (NTC.get(cc) or [None, None, None])[2]
+    if not code or not (ROOT / f'src/flags/{code}.svg').exists():
+        return ''
+    return f'<img class="flag" src="/flags/{code}.svg" width="{round(h * 4 / 3)}" height="{h}" alt="" loading="lazy" title="{e(CC_UK.get(cc) or cname(cc))}">'
+
+
+def career_card(p):
+    sp = [x for x in p.get('career') or [] if x[3]]
+    if not sp:
+        return '', ''
+    y0 = min(int(x[3]) for x in sp)
+    y1 = max([int(x[4] or TODAY[:4]) for x in sp] + [int(TODAY[:4]) if any(not x[4] for x in sp) else 0])
+    span = max(1, y1 - y0 + 1)
+    rows = ''
+    for c, q_, cc, a, b, apps, gl in sp:
+        a_, b_ = int(a), int(b or TODAY[:4])
+        left = (a_ - y0) / span * 100
+        width = max(2.5, (b_ - a_ + 1) / span * 100)
+        stat = (f'{apps} {plural(apps, "матч", "матчі", "матчів")}' if apps is not None else '') + (f' · {gl} {plural(gl, "гол", "голи", "голів")}' if gl is not None else '')
+        rows += (f'<div class="cr-row{" now" if not b else ""}"><div class="cr-y">{a}–{b or "…"}</div><div class="cr-c">{club_flag(cc)} {e(c)}<small>{e(stat)}</small></div>'
+                 f'<div class="cr-t"><i style="left:{left:.1f}%;width:{width:.1f}%"></i></div></div>')
+    clubs = {x[1] for x in sp}
+    apps_ = sum(x[5] for x in sp if x[5] is not None)
+    gl_ = sum(x[6] for x in sp if x[6] is not None)
+    longest = max(sp, key=lambda x: int(x[4] or TODAY[:4]) - int(x[3]))
+    best = max(sp, key=lambda x: x[6] or 0)
+    open_ = [x for x in sp if not x[4]]
+    last = max(sp, key=lambda x: (x[4] or '9999', x[3]))
+    lines = []
+    if open_:
+        lines.append(f'Зараз грає за {open_[-1][0]}' + (f' ({CC_UK.get(open_[-1][2]) or cname(open_[-1][2])})' if open_[-1][2] else '') + '.')
+    else:
+        lines.append(f'Останній клуб у даних — {last[0]} (до {last[4]}).')
+    lines.append(f'Найдовше — {longest[0]}: {longest[3]}–{longest[4] or "дотепер"}.')
+    if (best[6] or 0) >= 5:
+        lines.append(f'Найбільше голів — за {best[0]}: {best[6]}.')
+    chips = ''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in (
+        (str(len(clubs)), plural(len(clubs), 'клуб', 'клуби', 'клубів') + ' у кар’єрі'), (num(apps_), 'матчів за клуби (де відомо)'), (num(gl_), 'голів за клуби (де відомо)')))
+    card = (f'<div class="card sm"><div class="k-acc">Клубна кар’єра</div><div class="chips sm">{chips}</div><p class="story-p mt8">{e(" ".join(lines))}</p>'
+            f'<div class="cr">{rows}</div><div class="cr-axis"><span>{y0}</span><span>{y1}</span></div>'
+            '<p class="note">Клуби, роки, матчі й голи — Wikidata; для деяких періодів кількість матчів не вказана.</p></div>')
+    return card, ' '.join(lines)
+
+
 def ntp_page(q):
     p = NTP[q]
     t = p['team']
@@ -3807,7 +3858,11 @@ def ntp_page(q):
         chips.append((yrs, 'роки у збірній'))
     kv = [('Ім’я', p['uk'] or p['en']), ('Збірна', cname(t)), ('Амплуа', p['pos'] or '—'),
           ('Дата народження', day(p['born']) if p['born'] else '—'), ('Місце народження', p['bp'] or '—'),
-          ('Зріст', f'{p["h"]} см' if p['h'] else '—'), ('Клуб', p['club'] + (f' ({cname(p["cc"])})' if p['cc'] else '') if p['club'] else '—')]
+          ('Зріст', f'{p["h"]} см' if p['h'] else '—'), ('Клуб', p['club'] + (f' ({CC_UK.get(p["cc"]) or cname(p["cc"])})' if p['cc'] else '') if p['club'] else '—')]
+    if not p['club'] and p.get('career'):
+        last = max((x for x in p['career'] if x[3]), key=lambda x: (x[4] or '9999', x[3]), default=None)
+        if last:
+            kv[-1] = ('Останній клуб', f'{last[0]} ({last[3]}–{last[4] or "…"})')
     prof = '<div class="card sm"><div class="k-acc">Профіль</div>' + ''.join(f'<div class="kv"><span>{e(a)}</span><b>{e(b)}</b></div>' for a, b in kv) + '</div>'
     story = [f'{nm} — {"колишній " if p["to"] else ""}гравець збірної {cgen(t)}' + (f', {p["pos"]}' if p['pos'] else '') + (f', {age} {plural(age, "рік", "роки", "років")}' if age else '') + '.']
     if caps:
@@ -3826,14 +3881,17 @@ def ntp_page(q):
             f' Найчастіше забивав збірній {cgen(fav[0])} — {fav[1]} {plural(fav[1], "гол", "голи", "голів")}.' if fav[1] >= 2 else ''))
         gcard = (f'<div class="card sm"><div class="k-acc">Голи за збірну в нашій базі ({len(gl)})</div><div class="scroll"><table class="tbl res" data-page="15"><tbody>{rows}</tbody></table></div>'
                  + (f'<p class="note">У базі матчів є не всі автори голів, тож тут {len(gl)} з {goals}.</p>' if goals and len(gl) < goals else '') + '</div>')
+    ccard, cline = career_card(p)
+    if cline:
+        story.append(cline.split('.')[0] + '.')
     mates = sorted((x for x in NTP.values() if x['team'] == t and x['q'] != q), key=lambda x: -x['caps'])[:12]
     mt = ''.join(f'<a href="{ntp_url(x["q"])}">{e(ntp_name(x))}<small>{x["caps"]} {plural(x["caps"], "матч", "матчі", "матчів")} · {x["goals"]} {plural(x["goals"], "гол", "голи", "голів")}</small></a>' for x in mates)
     o = lambda k, h: f'<div class="oi" style="order:{k}">{h}</div>' if h else ''
     body = (f'<section class="two ov-grid"><div class="col">'
             + o(1, f'<div class="card sm"><div class="k-acc">Коротко</div><div class="chips sm">' + ''.join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in chips)
                 + f'</div><p class="story-p mt8">{e(" ".join(story))}</p><p class="note"><a href="{nt_url(t)}">Усе про збірну {e(cgen(t))} →</a></p></div>')
-            + o(3, gcard) + '</div><div class="col">' + o(2, prof)
-            + o(4, f'<div class="card sm"><div class="k-acc">Партнери по збірній</div><div class="pairs">{mt}</div></div>' if mt else '') + '</div></section>')
+            + o(3, ccard) + o(5, gcard) + '</div><div class="col">' + o(2, prof)
+            + o(6, f'<div class="card sm"><div class="k-acc">Партнери по збірній</div><div class="pairs">{mt}</div></div>' if mt else '') + '</div></section>')
     qa = [(f'За яку збірну {"грав" if p["to"] else "грає"} {nm}?', f'За збірну {cgen(t)}' + (f', {p["pos"]}' if p['pos'] else '') + (f', {yrs}.' if yrs else '.'))]
     if caps:
         qa.append((f'Скільки матчів за збірну зіграв {nm}?', f'{caps} {plural(caps, "матч", "матчі", "матчів")}, {goals} {plural(goals, "гол", "голи", "голів")}' + (f' ({yrs}).' if yrs else '.')))
