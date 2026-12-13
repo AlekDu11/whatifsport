@@ -163,3 +163,9 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   nothing and rows wait for the nightly CSV). CDN cache 60 s → at most 1 call/min whatever the traffic. Rows carry
   data-fd="date|home|away|HH:MM"; src/search.js `wisFd()` polls only from 5 min before to 3 h after kick-off (once for
   older rows). Names matched via live.json `fd` (normalised aliases). Paid €12/month plan = true live, same code.
+- Foreign club overview = the UPL template (owner, 13.12), results only (no goal minutes there): hero line from the table
+  (`lg_sub`), Наступний матч + streak + «На що звернути увагу» (`lg_matchup`: attack vs defence ranks, home vs away points,
+  head-to-head) + most common scenario (`lg_fixture_pattern`), Форма, Де команда зараз (`lg_state_card`), Що повторюється
+  найчастіше (`lg_patterns_card`, SCEN vs the league's last two seasons, `lg_base`), Сильні сторони (`lg_metrics`: ranks
+  among the league's clubs this season), Коротко про клуб, table. Places chart moved to the «Сезони» tab.
+- Google «Додати у вибране» button (`GFAV`, publisher.js) appears only with SITE_INDEX=1 (own domain): footer + under articles.
