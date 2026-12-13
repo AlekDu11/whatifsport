@@ -199,6 +199,13 @@
       if (!r) { r = document.createElement('span'); r.className = 'mr-s'; (el.querySelector('.mr-tag') || el.appendChild(document.createElement('span'))).replaceWith(r); }
       r.innerHTML = '<b>' + g1 + '</b><b>' + g2 + '</b>';
       el.classList.toggle('is-live', !done);
+      // a match is on: show the pane it sits in (home «Найближчі»), once
+      const pane = el.closest('[data-mpane]');
+      if (!done && pane && pane.hidden && !window.__liveShown) {
+        window.__liveShown = true;
+        const b = document.querySelector('[data-mt="' + pane.dataset.mpane + '"]');
+        if (b) b.click();
+      }
     } else {
       el.innerHTML = '<div class="mx-score">' + g1 + '<i>:</i>' + g2 + '</div><div class="mx-st">' + (done ? 'Матч завершено · дані оновлюються' : '<b class="live-b">LIVE</b> рахунок з upl.ua') + '</div>';
     }
