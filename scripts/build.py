@@ -74,7 +74,10 @@ def _readable(hexc):
 COLORS = {k: _readable(v) for k, v in COLORS.items()}
 NEWS = load('news.json', [])
 import hashlib  # noqa: E402
-CSS_V = hashlib.md5(b''.join((ROOT / 'src' / f).read_bytes() for f in ('style.css', 'search.js', 'ask.js'))).hexdigest()[:8]   # cache-busting: new styles reach every browser at once
+FLAG_CODES = sorted(f.stem for f in (ROOT / 'src/flags').glob('*.svg')) if (ROOT / 'src/flags').exists() else []
+# flags as CSS classes: <i class="fl fl-br"></i> is 25 bytes instead of an 85-byte <img> repeated thousands of times
+FLAG_CSS = '\n/* flags (generated) */\n.fl{display:inline-block;width:19px;height:14px;vertical-align:-2px;border-radius:2px;background:center/cover no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.12)}.fl.f30{width:40px;height:30px;border-radius:4px}.fl.f12{width:16px;height:12px}\n' + ''.join(f'.fl-{c}{{background-image:url(/flags/{c}.svg)}}' for c in FLAG_CODES)
+CSS_V = hashlib.md5(b''.join((ROOT / 'src' / f).read_bytes() for f in ('style.css', 'search.js', 'ask.js')) + FLAG_CSS.encode()).hexdigest()[:8]   # cache-busting: new styles reach every browser at once
 
 
 def season_of(dt, comp):
@@ -3396,8 +3399,10 @@ def cslug(x):
 def cflag(x, h=14):
     """Flag image (flag-icons, MIT, src/flags/) — emoji flags don't render on Windows."""
     c = NTC.get(x)
-    if not c or not (ROOT / f'src/flags/{c[2]}.svg').exists():
+    if not c or c[2] not in FLAG_CODES:
         return f'<span class="flag nf" style="height:{h}px;width:{round(h * 4 / 3)}px"></span>'
+    if h in (12, 14, 30):
+        return f'<i class="fl{" f30" if h == 30 else " f12" if h == 12 else ""} fl-{c[2]}"></i>'
     return f'<img class="flag" src="/flags/{c[2]}.svg" width="{round(h * 4 / 3)}" height="{h}" alt="" loading="lazy">'
 
 
@@ -3511,7 +3516,7 @@ def nt_row(m, compact=False):
     u = nt_h2h_url(m[1], m[2])
     sc = f'<a href="{u}">{m[3]}:{m[4]}</a>' if u else f'{m[3]}:{m[4]}'
     tail = '' if compact == 1 else f'<td class="note hide-s">{e(tname(m[5]))}' + ('' if compact else f' · {e(m[6])}') + '</td>'
-    return (f'<tr title="{e(tname(m[5]))}, {e(m[6])}"><td class="note nowrap">{nt_date(m[0])}</td><td class="r">{e(cname(m[1]))}&nbsp;{cflag(m[1])}</td>'
+    return (f'<tr><td class="note nowrap">{nt_date(m[0])}</td><td class="r">{e(cname(m[1]))}&nbsp;{cflag(m[1])}</td>'
             f'<td class="n score">{sc}</td><td>{cflag(m[2])}&nbsp;{e(cname(m[2]))}{extra}</td>{tail}</tr>')
 
 
@@ -3619,7 +3624,10 @@ def nt_team_page(t):
              + o(3, f'<div class="card sm"><div class="k-acc">Фінальні турніри</div><ul class="nt-tours">{tours}</ul></div>' if tours else '')
              + o(5, f'<div class="card sm"><div class="k-acc">Бомбардири</div>{nt_scorers_table(sc, 10, 0, t)}<a href="#tab-bombardyry" data-tab-link="bombardyry">Усі бомбардири →</a></div>' if sc else ''))
     overview = f'<section class="two ov-grid"><div class="col">{left}</div><div class="col">{right}</div></section>'
-    allm = f'<section class="card"><h2 class="h">Усі матчі збірної</h2><div class="scroll"><table class="tbl res" data-page="20"><tbody>{"".join(nt_row(m) for m in reversed(ms))}</tbody></table></div></section>'
+    shown = ms[-120:]          # the newest 120 in the page; older ones live on the head-to-head pages (keeps pages light)
+    allm = (f'<section class="card"><h2 class="h">{"Усі матчі" if len(shown) == n else f"Останні {len(shown)} матчів"} збірної</h2><div class="scroll"><table class="tbl res" data-page="20"><tbody>'
+            f'{"".join(nt_row(m) for m in reversed(shown))}</tbody></table></div>'
+            + ('' if len(shown) == n else f'<p class="note">Старіші матчі (з {ms[0][0][:4]} року) — на сторінках протистоянь у вкладці «Суперники».</p>') + '</section>')
     tiles = ''.join(nt_tile(t, k, v) for k, v in sorted(opp.items(), key=lambda kv: (-kv[1][0], cname(kv[0]))))
     opps = (f'<section class="card"><h2 class="h">Суперники збірної {e(title_nm)}</h2><p class="note">Смужка — перемоги, нічиї й поразки збірної {e(title_nm)}.</p>'
             f'<div class="nt-grid" data-page="24">{tiles}</div></section>')
@@ -3799,9 +3807,9 @@ CC_UK = {'United Kingdom': 'Велика Британія', "People's Republic o
 
 def club_flag(cc, h=12):
     code = CC_FLAG.get(cc) or (NTC.get(cc) or [None, None, None])[2]
-    if not code or not (ROOT / f'src/flags/{code}.svg').exists():
+    if not code or code not in FLAG_CODES:
         return ''
-    return f'<img class="flag" src="/flags/{code}.svg" width="{round(h * 4 / 3)}" height="{h}" alt="" loading="lazy" title="{e(CC_UK.get(cc) or cname(cc))}">'
+    return f'<i class="fl f12 fl-{code}" title="{e(CC_UK.get(cc) or cname(cc))}"></i>'
 
 
 def career_card(p):
@@ -4333,7 +4341,7 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     (DIST / 'assets').mkdir(parents=True)
-    shutil.copy(ROOT / 'src/style.css', DIST / 'assets/style.css')
+    (DIST / 'assets/style.css').write_text((ROOT / 'src/style.css').read_text() + FLAG_CSS)
     shutil.copy(ROOT / 'src/search.js', DIST / 'assets/search.js')
     shutil.copy(ROOT / 'src/ask.js', DIST / 'assets/ask.js')
     shutil.copy(ROOT / 'src/favicon.svg', DIST / 'favicon.svg')
