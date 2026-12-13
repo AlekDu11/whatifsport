@@ -439,3 +439,19 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 .fs-tables .sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .fs-right .myclub .picks{grid-template-columns:repeat(5,1fr);gap:6px}.fs-right .myclub .pick{padding:6px 2px;font-size:10.5px}.fs-right .myclub .pick img{width:26px;height:26px}
 .fs-right .myclub p{font-size:13.5px}
+
+/* home layout v2: two columns, pinned chips, compact right column */
+.fs{grid-template-columns:minmax(0,1fr) 320px!important}
+.fs-pins{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.fs-pins a{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--text);background:var(--bg2)}
+.fs-pins a:hover{border-color:var(--acc);color:var(--acc)}
+.fs-main .mrow{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid var(--line)}
+.fs-main .mrow:hover{background:rgba(255,255,255,.03)}.fs-main .mr-l{font-size:12px;color:var(--muted);text-align:center}
+.fs-main .mr-team{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.5;color:var(--text)}.fs-main .mr-team.w{color:var(--white);font-weight:700}
+.fs-main .mr-s{display:flex;flex-direction:column;align-items:flex-end;font-size:14px;line-height:1.5}.fs-main .mr-s b{color:var(--white)}
+.fs-ask{padding:16px 18px}.fs-ask .ask{display:flex;gap:6px;margin-top:6px}.fs-ask .ask input{flex:1;min-width:0;height:40px;font-size:14px}
+.fs-ask .ask button{width:44px;height:40px;padding:0;font-size:18px}.fs-ask .exs{margin-top:8px}.fs-ask .exs .ex{font-size:12px;padding:6px 10px}
+@media(max-width:860px){.fs{grid-template-columns:1fr!important}}
+.fs-right .myclub{padding:16px 18px}.fs-right .myclub h2{font-size:17px;margin:0 0 4px}
+.fs-right .myclub .picks{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:thin}
+.fs-right .myclub .pick{flex:0 0 62px;padding:6px 2px}.fs-right .myclub .pick span{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px}

@@ -3947,7 +3947,12 @@ for _lgcode in LG_CODES:
     _lgfr = load(f'leagues/{_lgcode}_fresh.json', {})
     _lgcut = '2025-07-01'
     _lgms = [m[:5] for m in _lgarch if m[0] < _lgcut] + [m[:5] for m in _lgfr.get('matches', []) if m[0] >= _lgcut]
-    LG[_lgcode] = {'cfg': _lgcfg, 'matches': sorted(_lgms), 'fixtures': [f for f in _lgfr.get('fixtures', []) if f[0] >= TODAY],
+    # kick-off times come in UK time; we show Kyiv time like everywhere else on the site (+2 h all year)
+    _lgfx = [[f[0], (f'{(int(f[1][:2]) + 2) % 24:02d}{f[1][2:]}' if re.match(r'^\d\d:\d\d$', f[1] or '') else f[1])] + f[2:]
+             for f in _lgfr.get('fixtures', []) if f[0] >= shift(TODAY, -3)]
+    _lgdone = {(m[1], m[2], m[0][:7]) for m in _lgms}
+    _lgfx = [f for f in _lgfx if (f[2], f[3], f[0][:7]) not in _lgdone]
+    LG[_lgcode] = {'cfg': _lgcfg, 'matches': sorted(_lgms), 'fixtures': sorted(_lgfx),
                  'updated': _lgfr.get('updated', '')}
 LG_TEAM = {t: c for c, L in LG.items() for t in L['cfg']['teams']}           # club id → league code
 LG_BY_QID = {L['cfg']['teams'][t].get('qid'): t for c, L in LG.items() for t in L['cfg']['teams'] if L['cfg']['teams'][t].get('qid')}
@@ -4192,7 +4197,7 @@ def lg_club_page(t):
     chips += [(str(len(places)), f'{plural(len(places), "сезон", "сезони", "сезонів")} у Прем’єр-лізі з 1992'), (str(len(titles)), f'{plural(len(titles), "титул", "титули", "титулів")} чемпіона (з 1992)')]
     big_w = max(ms, key=lambda m: ((m[3] - m[4]) if m[1] == t else (m[4] - m[3]), m[3] + m[4])) if ms else None
     big_l = min(ms, key=lambda m: ((m[3] - m[4]) if m[1] == t else (m[4] - m[3]), -(m[3] + m[4]))) if ms else None
-    nxt = [f for f in L['fixtures'] if t in (f[2], f[3])][:5]
+    nxt = [f for f in L['fixtures'] if t in (f[2], f[3]) and f[0] >= TODAY][:5]
     lines = []
     if titles:
         lines.append(f'Чемпіон Прем’єр-ліги: {", ".join(titles)}.')
@@ -4319,7 +4324,7 @@ def lg_season_page(code, lab):
         items.append((f'{big[3]}:{big[4]}', f'найбільший рахунок: {lg_name(big[1])} — {lg_name(big[2])}, {day(big[0])}.', 'neutral'))
     facts = ''.join(f'<div class="prow"><b class="{c}">{e(a)}</b><div><p>{e(b)}</p></div></div>' for a, b, c in items)
     o = lambda k, h: f'<div class="oi" style="order:{k}">{h}</div>' if h else ''
-    fx = [f for f in LG[code]['fixtures'] if lg_season(f[0]) == lab][:10] if cur else []
+    fx = [f for f in LG[code]['fixtures'] if lg_season(f[0]) == lab and f[0] >= TODAY][:10] if cur else []
     left = o(1, f'<div class="card sm"><div class="k-acc">Таблиця</div>{lg_table_html(code, lab, rows)}<p class="note">Пораховано з результатів: 3 очки за перемогу; при рівності — різниця й кількість забитих. Зняті очки не враховані.</p></div>')
     right = (o(2, f'<div class="card sm"><div class="k-acc">Головне в цифрах</div>{facts}</div>')
              + o(3, ('<div class="card sm"><div class="k-acc">Найближчі матчі</div><div class="scroll"><table class="tbl res">' + ''.join(lg_fix_row(f) for f in fx) + '</table></div></div>') if fx else '')
@@ -4339,7 +4344,7 @@ def lg_league_page(code):
     country = LG_COUNTRY[code][0]
     ms = LG[code]['matches']
     recent = [m for m in ms if lg_season(m[0]) == cur][-10:]
-    fx = LG[code]['fixtures'][:10]
+    fx = [f for f in LG[code]['fixtures'] if f[0] >= TODAY][:10]
     champs = lg_champions(code)
     cnt = defaultdict(int)
     for lab, t, pts in champs:
@@ -4754,6 +4759,8 @@ def day_groups(d):
         for f in (f for f in LG[code]['fixtures'] if f[0] == d):
             _d, tm, h, a, _r = f
             ins = f'{pos[h]}-е місце проти {pos[a]}-го' if h in pos and a in pos else ''
+            if d < TODAY:
+                ins = 'рахунок оновлюється' + (f' · {ins}' if ins else '')
             rows.append(_row(lg_h2h_url(h, a) or lg_url(h), e(tm) if tm else '—', 'sched', (f'{lg_badge(h, 15)}{e(lg_name(h))}', f'{lg_badge(a, 15)}{e(lg_name(a))}'), (None, None), insight=ins))
         c = LG_COUNTRY[code]
         out.append(_grp(cflag(c[1], 12), c[0], 'Прем’єр-ліга', lg_league_url(code), rows))
@@ -4788,8 +4795,8 @@ def home_page(stats):
     pinned = [(cflag(NT, 12), 'Україна · УПЛ', f'/league/upl/{slug_season(CUR)}/')]
     pinned += [(cflag(LG_COUNTRY[c][1], 12), f'{LG_COUNTRY[c][0]} · Прем’єр-ліга', lg_league_url(c)) for c in LG]
     pinned += [('<span class="fs-globe">🌍</span>', 'Збірні', '/zbirni/'), (cflag(NT, 12), 'Збірна України', '/zbirni/ukraina/')]
-    side = ('<aside class="fs-side"><div class="fs-st">Закріплені</div>' + ''.join(f'<a href="{u}">{f}<span>{e(t)}</span></a>' for f, t, u in pinned)
-            + '<div class="fs-st">Розділи</div><a href="/players/">Гравці УПЛ</a><a href="/players/molodi/">Молоді таланти</a><a href="/h2h/">Протистояння</a><a href="/blog/">Новини й аналітика</a></aside>')
+    side = ''
+    pins = '<nav class="fs-pins" aria-label="Турніри">' + ''.join(f'<a href="{u}">{f}<span>{e(t)}</span></a>' for f, t, u in pinned) + '</nav>'
     pools = {sec[0]: [x for x in ARTICLES if section_of(x)[0] == sec[0]] for sec in SECTIONS}
     pick = []
     for _i in range(6):
@@ -4803,7 +4810,7 @@ def home_page(stats):
     fresh = ''.join(f'<a class="fresh-i" href="/blog/{x["slug"]}/"><img src="{cover_url(x["slug"])}" alt="" loading="lazy" width="96" height="50">'
                     f'<span><span class="sec sec-{section_of(x)[0]}">{e(section_of(x)[1])} · {e(day(x["date"]))}</span><b>{e(x["title"])}</b></span></a>' for x in pick)
     picker = ''.join(f'<button type="button" class="pick" data-club="{k}" title="{e(name(k))}">{crest(k, 34)}<span>{e(short(k))}</span></button>' for k in sorted(CURRENT, key=name))
-    main_ = (f'<section class="card fs-main"><h1 class="sr">Футбол сьогодні: результати й розклад матчів</h1><div class="fs-bar"><div class="fs-filt" role="tablist">'
+    main_ = (f'<section class="card fs-main"><h1 class="sr">Футбол сьогодні: результати й розклад матчів</h1>{pins}<div class="fs-bar"><div class="fs-filt" role="tablist">'
              '<button type="button" class="on" data-f="all">Усі</button><button type="button" data-f="live">LIVE</button>'
              '<button type="button" data-f="fin">Завершені</button><button type="button" data-f="sched">Розклад</button></div>'
              f'<div class="fs-date"><button type="button" data-step="-1" aria-label="Попередній день">‹</button><select id="fs-d" aria-label="Дата">{opts}</select>'
@@ -4822,7 +4829,12 @@ def home_page(stats):
                   + ''.join(f'<button type="button" data-mt="t-{k}"{" class=on" if i == 0 else ""}>{e(lab)}</button>' for i, (k, lab, _h, _u) in enumerate(tbs)) + '</div></div>'
                   + ''.join(f'<div data-mpane="t-{k}"{"" if i == 0 else " hidden"}>{h}<a href="{u}">Повна таблиця →</a></div>' for i, (k, _l, h, u) in enumerate(tbs)) + '</section>')
         main_ = f'<div class="fs-center">{main_}</div>'
-    right = (f'<aside class="fs-right">{ask_box()}'
+    ask = ('<section class="card ask-card fs-ask" id="ask-box"><div class="ask-k">Спитай</div>'
+           f'<form class="ask" id="ask" data-v="{e(DATA["last_match"])}" data-team=""><label class="sr" for="q">Питання</label>'
+           '<input id="q" name="q" autocomplete="off" placeholder="Скільки разів Динамо обігрувало Шахтар?"><button type="submit">→</button></form>'
+           '<div class="exs"><button type="button" class="ex">Найбільші перемоги Карпат</button><button type="button" class="ex">Динамо в єврокубках з 2010</button></div>'
+           '<div id="ans" class="ans" hidden></div></section>')
+    right = (f'<aside class="fs-right">{ask}'
              f'<section class="card myclub" id="myclub-box"><div class="mc-empty"><h2 class="h">Мій клуб</h2><p>Обери свій клуб — тут з’явиться його місце і наступний матч.</p>'
              f'<div class="picks">{picker}</div></div><div class="mc-full" hidden></div></section>'
              f'<section class="card fresh"><div class="sec-head"><h2 class="h">Свіже</h2><a href="/blog/">Усі →</a></div>{fresh}</section></aside>')

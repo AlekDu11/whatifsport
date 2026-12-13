@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LEAGUES = {'eng': ('england', '1-premierleague.txt', 'E0')}
 # football-data.co.uk CSVs (free; results within a day or two) fill in what openfootball's volunteers haven't typed yet
 FD_CSV = 'https://www.football-data.co.uk/mmz4281/{yy}/{div}.csv'
+FD_FIX = 'https://www.football-data.co.uk/fixtures.csv'      # this week's fixtures with real dates and times (UK time)
 FIRST = 2025
 MON = {m: i for i, m in enumerate(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], 1)}
 DAY = re.compile(r'^\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+([A-Z][a-z]{2})\s+(\d{1,2})(?:\s+(\d{4}))?\s*$')
@@ -116,6 +117,30 @@ def main():
                     add += 1
             done = {(r[1], r[2]) for r in played if r[0] >= f'{cur}-07-01'}
             fixtures = [f for f in fixtures if (f[2], f[3]) not in done]
+            # this week's real dates and kick-off times (openfootball keeps the original schedule; football-data.co.uk follows moves)
+            try:
+                fx = list(csv.DictReader(io.StringIO(get(FD_FIX).lstrip('\ufeff'))))
+                real = {}
+                for r in fx:
+                    if r.get('Div') != div:
+                        continue
+                    h, a = alias.get(r['HomeTeam']), alias.get(r['AwayTeam'])
+                    if not h or not a:
+                        miss.update(x for x, t in ((r['HomeTeam'], h), (r['AwayTeam'], a)) if not t)
+                        continue
+                    dd, mm, yy = r['Date'].split('/')
+                    real[(h, a)] = (f'{"20" + yy if len(yy) == 2 else yy}-{mm}-{dd}', r.get('Time', ''))
+                moved = 0
+                for f in fixtures:
+                    if (f[2], f[3]) in real:
+                        nd, nt = real.pop((f[2], f[3]))
+                        moved += (nd, nt) != (f[0], f[1])
+                        f[0], f[1] = nd, nt or f[1]
+                fixtures += [[d, tm, h, a, None] for (h, a), (d, tm) in real.items() if (h, a) not in done]
+                print(f'{code}: {moved} fixtures re-dated from football-data.co.uk')
+            except Exception as ex:
+                print(f'! {code} football-data.co.uk fixtures: {ex}')
+            fixtures.sort()
             print(f'{code}: +{add} results from football-data.co.uk')
         except Exception as ex:
             print(f'! {code} football-data.co.uk: {ex}')
