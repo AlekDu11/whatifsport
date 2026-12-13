@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: '43 2 * * 1'          # Mondays 02:43 UTC
   workflow_dispatch:
+    inputs:
+      facts_only:
+        description: 'Only club facts (skip the 50-minute player fetch)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -22,12 +27,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Club facts (stadium, coach) from Wikidata
+        run: python3 scripts/fetch_club_facts.py || echo "club facts failed — keeping last week's"
       - name: Fetch players from Wikidata
+        if: ${{ !inputs.facts_only }}
         run: python3 scripts/fetch_nt_players.py
       - name: Commit if anything changed
         if: ${{ !cancelled() }}
         run: |
-          git add data/nt_players.json
+          git add data/nt_players.json data/leagues/*_facts.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "whatifsport-bot"
           git config user.email "whatifsport-bot@users.noreply.github.com"
