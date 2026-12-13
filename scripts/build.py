@@ -4773,6 +4773,9 @@ def main():
     write('/assets/m.json', ask_index())
     write('/assets/now.json', now_json())
     write('/assets/live.json', live_json())
+    # newest stories for scripts/telegram_post.py
+    write('/assets/feed.json', json.dumps([{'slug': a['slug'], 'title': a['title'], 'lead': a.get('lead', ''), 'date': a.get('date', '')}
+                                           for a in sorted(ARTICLES, key=lambda a: a.get('date', ''), reverse=True)[:80]], ensure_ascii=False))
     urls = ['/', '/teams/', '/about/', '/league/upl/', '/league/ussr/', '/blog/']
     for tid, S in stats.items():
         idx = S['n'] >= INDEX_MIN or tid in CURRENT

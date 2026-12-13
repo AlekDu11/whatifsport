@@ -42,10 +42,16 @@ jobs:
         run: python3 scripts/build.py
       - name: Cover images for new stories
         run: python3 scripts/covers.py
+      - name: Post new stories to Telegram (only when the channel secrets exist)
+        if: ${{ steps.build.outcome == 'success' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+        run: python3 scripts/telegram_post.py || true
       - name: Commit if anything changed
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}   # keep freshly fetched data even if the build check failed
         run: |
-          git add data/fresh.json data/unmatched.json data/fixtures.json data/standings.json data/clubs.json data/news.json data/colors.json data/last_run.txt data/players.json data/reports.json data/intl.json data/leagues src/logos src/covers
+          git add data/fresh.json data/unmatched.json data/fixtures.json data/standings.json data/clubs.json data/news.json data/colors.json data/last_run.txt data/players.json data/reports.json data/intl.json data/leagues data/telegram_posted.json src/logos src/covers
           if git diff --cached --quiet; then echo "No new matches"; exit 0; fi
           git config user.name "whatifsport-bot"
           git config user.email "whatifsport-bot@users.noreply.github.com"
