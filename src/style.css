@@ -464,3 +464,15 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 .fs-side a{font-size:13.5px}.fs-side a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .gfav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;color:#9aa3ad;font-size:14px}
+
+/* Flashscore-like table centre */
+.chips-t{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips-t button,.seg button{border:0;border-radius:999px;padding:7px 14px;font:600 13px/1 inherit;background:#1A2029;color:#C9D1DB;cursor:pointer;text-transform:uppercase;letter-spacing:.02em}
+.chips-t button.on{background:#C6F432;color:#0B0E13}
+.seg{display:inline-flex;gap:2px;background:#141921;border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{border-radius:8px;background:transparent;text-transform:none;padding:6px 12px}
+.seg button.on{background:#2A323E;color:#fff}
+.fsq{display:inline-flex;gap:3px}
+.fsq i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;font:700 11px/1 inherit;font-style:normal;color:#0B0E13}
+.fsq i.W{background:#C6F432}.fsq i.D{background:#5B6573;color:#fff}.fsq i.L{background:#FF8A5C}
+.lgt .kitb{margin-right:7px;vertical-align:-3px}

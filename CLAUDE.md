@@ -193,3 +193,13 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   clubs (url, lg); picker and ☆ on /klub/. «Спитай»: m.json includes foreign leagues (comp index 7 = England; «англ/апл»
   filters), namesakes resolved by who actually met (Арсенал Київ vs London).
 - football-data.org free plan (checked 14.12): no goals/scorers, no lineups (match detail has score, venue, referees only).
+- Flashscore-like league page (owner, 14.12): tabs Огляд · Результати · Календар · Таблиця · Архів. Таблиця = `lg_table_centre`
+  (also on season pages): sub-tabs Таблиця (Загальна / Вдома / В гостях, form squares `fsq`) · Форма · Більше/Менше (Б 1,5/2,5/3,5,
+  обидві забили) · HT/FT (led at HT → won, behind → not lost, points «after the 1st half») · Бомбардири. Scoped sub-tabs in
+  search.js: [data-sg] box, [data-st] buttons, [data-sp] panes.
+- Data for it (fetch_openfootball.py): football-data.co.uk CSV row stats per match → eng_fresh.json `stats`
+  {"d|h|a": [HTHG, HTAG, HS, AS, HST, AST, HC, AC, HF, AF, HY, AY, HR, AR, referee]}; past half-time scores once →
+  data/leagues/<code>_ht.json (1995/96 →); top scorers ← en.wikipedia season article «Top scorers» (CC BY-SA, credited) +
+  Ukrainian labels/flags from Wikidata → <code>_scorers.json.
+- Not available free (checked 14.12): lineups, player match stats, market values, transfers fees, injuries (Flashscore buys
+  them; transfermarkt-datasets paused since July 2026; football-data.org/OpenFoot free plans exclude lineups & events).

@@ -324,3 +324,15 @@ window.wisFd = function () {
   tick(true);
 };
 window.wisFd();
+
+
+/* Scoped sub-tabs: inside a [data-sg] box, buttons [data-st] show the pane [data-sp] with the same key (nested boxes allowed). */
+document.addEventListener('click', function (ev) {
+  const b = ev.target.closest('[data-st]');
+  if (!b) return;
+  const box = b.closest('[data-sg]');
+  if (!box) return;
+  const own = (el) => el.closest('[data-sg]') === box;
+  box.querySelectorAll('[data-st]').forEach((x) => { if (own(x)) x.classList.toggle('on', x === b); });
+  box.querySelectorAll('[data-sp]').forEach((p) => { if (own(p)) p.hidden = p.dataset.sp !== b.dataset.st; });
+});

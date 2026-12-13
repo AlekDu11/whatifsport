@@ -9,6 +9,7 @@ Two text formats are in use: «Home  4-2 (1-0)  Away» (2025/26) and «Home v Aw
 """
 import json
 import re
+import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -16,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LEAGUES = {'eng': ('england', '1-premierleague.txt', 'E0')}
 # football-data.co.uk CSVs (free; results within a day or two) fill in what openfootball's volunteers haven't typed yet
+UA = 'WhatIfSpot/1.0 (https://whatifsport.vercel.app; football stats from open data)'
 FD_CSV = 'https://www.football-data.co.uk/mmz4281/{yy}/{div}.csv'
 FD_FIX = 'https://www.football-data.co.uk/fixtures.csv'      # this week's fixtures with real dates and times (UK time)
 FIRST = 2025
@@ -29,7 +31,11 @@ FMT_S = re.compile(r'^\s+(?:(\d{1,2}[:.]\d\d)\s+)?(.+?)\s+(\d+)-(\d+)(?:\s+\([^)
 def get(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'WhatIfSpot data bot (+https://github.com/AlekDu11/whatifsport)'})
     with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read().decode('utf-8')
+        b = r.read()
+    try:
+        return b.decode('utf-8')
+    except UnicodeDecodeError:
+        return b.decode('latin-1')
 
 
 def parse(text, y0):
@@ -68,13 +74,141 @@ def parse(text, y0):
     return played, fixtures
 
 
+def history_ht(code, div, alias):
+    """Half-time scores of past seasons from football-data.co.uk (1995/96 →), downloaded once into data/leagues/<code>_ht.json."""
+    import csv
+    import io
+    f = ROOT / f'data/leagues/{code}_ht.json'
+    have = json.loads(f.read_text()) if f.exists() else {}
+    today = date.today()
+    cur = today.year if today.month >= 7 else today.year - 1
+    got = 0
+    for y in range(1995, cur):
+        yy = f'{str(y)[2:]}{str(y + 1)[2:]}'
+        if yy in have.get('_seasons', []):
+            continue
+        try:
+            rows = list(csv.DictReader(io.StringIO(get(FD_CSV.format(yy=yy, div=div)).lstrip('\ufeff'))))
+        except Exception as ex:
+            print(f'! {code} ht {yy}: {ex}')
+            continue
+        for r in rows:
+            if not r.get('Date') or not (r.get('HTHG') or '').isdigit():
+                continue
+            dd, mm, y2 = r['Date'].split('/')
+            d = f'{("19" if int(y2) > 50 else "20") + y2 if len(y2) == 2 else y2}-{mm}-{dd}'
+            h, a = alias.get(r.get('HomeTeam')), alias.get(r.get('AwayTeam'))
+            if h and a:
+                have[f'{d}|{h}|{a}'] = [int(r['HTHG']), int(r['HTAG'])]
+        have.setdefault('_seasons', []).append(yy)
+        got += 1
+    if got:
+        f.write_text(json.dumps(have, separators=(',', ':')))
+        print(f'{code}: half-time scores for {got} more seasons')
+
+
+WIKI = {'eng': '{y}–{y2} Premier League'}
+
+
+def scorers(code, cur, alias):
+    """Top scorers of the current season from the English Wikipedia season article (CC BY-SA, credited on the page),
+    Ukrainian names from Wikidata labels → data/leagues/<code>_scorers.json."""
+    import html as H
+    import re
+    from html.parser import HTMLParser
+    if code not in WIKI:
+        return
+    title = WIKI[code].format(y=cur, y2=str(cur + 1)[2:])
+    try:
+        url = 'https://en.wikipedia.org/w/api.php?' + urllib.parse.urlencode({'action': 'parse', 'page': title, 'prop': 'text', 'format': 'json', 'formatversion': 2})
+        page = json.loads(get(url))['parse']['text']
+    except Exception as ex:
+        print(f'! {code} scorers: {ex}')
+        return
+    i = page.find('id="Top_scorers"')
+    if i < 0:
+        print(f'! {code} scorers: no Top scorers section')
+        return
+    t0 = page.find('<table', i)
+    t1 = page.find('</table>', t0)
+    tbl = page[t0:t1]
+    asof = re.search(r'As of (?:matches played on )?([0-9]{1,2} [A-Z][a-z]+ 20[0-9]{2})', H.unescape(re.sub(r'<[^>]+>', ' ', page[i:t0 + 4000])))
+
+    class P(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.rows, self.cell, self.cells, self.links, self.flag, self.td = [], None, [], [], None, False
+
+        def handle_starttag(self, tag, at):
+            at = dict(at)
+            if tag == 'tr':
+                self.cells, self.links, self.flag = [], [], None
+            elif tag in ('td', 'th'):
+                self.td, self.cell = True, ''
+            elif tag == 'a' and self.td and at.get('title'):
+                self.links.append((len(self.cells), at['title']))
+            elif tag == 'img' and self.td and at.get('alt') and not self.flag:
+                self.flag = at['alt']
+            elif tag == 'span' and 'flagicon' in (at.get('class') or ''):
+                pass
+
+        def handle_data(self, d):
+            if self.td:
+                self.cell += d
+
+        def handle_endtag(self, tag):
+            if tag in ('td', 'th'):
+                self.cells.append(self.cell.strip())
+                self.td = False
+            elif tag == 'tr' and self.cells:
+                self.rows.append((self.cells, self.links, self.flag))
+
+    pr = P()
+    pr.feed(tbl)
+    out, rank = [], None
+    for cells, links, flag in pr.rows:
+        if not cells or not cells[-1].isdigit():
+            continue
+        goals = int(cells[-1])
+        if len(cells) >= 4 and cells[0].isdigit():
+            rank = int(cells[0])
+        k = len(cells) - 3                                    # player, club, goals are the last three cells
+        player, club = cells[k], cells[k + 1]
+        ptitle = next((t for c, t in links if c == k and t not in ('',)), player)
+        ctitle = next((t for c, t in links if c == k + 1), club)
+        nat = next((t for c, t in links if c == k and t != ptitle), None)
+        cid = alias.get(club) or next((tid for a_, tid in alias.items() if a_ and a_.lower() in ctitle.lower()), None)
+        out.append({'rank': rank, 'name': player, 'title': ptitle, 'club': cid, 'club_en': club, 'goals': goals, 'nat': nat or flag})
+    # Ukrainian names: Wikidata label of the player's English article
+    try:
+        titles = list({x['title'] for x in out})
+        q = ('SELECT ?t ?uk ?ctry WHERE { VALUES ?t { ' + ' '.join('"' + t.replace('"', '') + '"@en' for t in titles) + ' } '
+             '?a schema:name ?t ; schema:isPartOf <https://en.wikipedia.org/> ; schema:about ?p . '
+             'OPTIONAL { ?p rdfs:label ?uk FILTER(lang(?uk) = "uk") } OPTIONAL { ?p wdt:P1532 ?c . ?c wdt:P297 ?ctry } }')
+        req = urllib.request.Request('https://query.wikidata.org/sparql?' + urllib.parse.urlencode({'query': q, 'format': 'json'}),
+                                     headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            res = json.loads(r.read())['results']['bindings']
+        uk = {b['t']['value']: b.get('uk', {}).get('value') for b in res}
+        cc = {b['t']['value']: b.get('ctry', {}).get('value', '').lower() for b in res if b.get('ctry')}
+        for x in out:
+            x['uk'] = uk.get(x['title'])
+            x['cc'] = cc.get(x['title'])
+    except Exception as ex:
+        print(f'! {code} scorers wikidata: {ex}')
+    (ROOT / f'data/leagues/{code}_scorers.json').write_text(json.dumps(
+        {'source': f'en.wikipedia.org/wiki/{title}', 'asof': asof.group(1) if asof else '', 'updated': date.today().isoformat(), 'scorers': out},
+        ensure_ascii=False, indent=0))
+    print(f'{code}: {len(out)} scorers from Wikipedia (as of {asof.group(1) if asof else "?"})')
+
+
 def main():
     today = date.today()
     cur = today.year if today.month >= 7 else today.year - 1
     for code, (repo, fname, div) in LEAGUES.items():
         cfg = json.loads((ROOT / f'data/leagues/{code}_teams.json').read_text())
         alias = {a: tid for tid, t in cfg['teams'].items() for a in t['aliases']}
-        played, fixtures, miss = [], [], set()
+        played, fixtures, miss, stats = [], [], set(), {}
         for y in range(FIRST, cur + 1):
             season = f'{y}-{str(y + 1)[2:]}'
             try:
@@ -115,6 +249,9 @@ def main():
                 if (d, h, a) not in have:
                     played.append([d, h, a, int(r['FTHG']), int(r['FTAG']), None])
                     add += 1
+                # half-time score and match numbers (shots, on target, corners, fouls, cards, referee) for match pages / HT-FT tables
+                n_ = lambda k: int(r[k]) if (r.get(k) or '').strip().lstrip('-').isdigit() else None
+                stats[f'{d}|{h}|{a}'] = [n_(k) for k in ('HTHG', 'HTAG', 'HS', 'AS', 'HST', 'AST', 'HC', 'AC', 'HF', 'AF', 'HY', 'AY', 'HR', 'AR')] + [r.get('Referee', '')]
             done = {(r[1], r[2]) for r in played if r[0] >= f'{cur}-07-01'}
             fixtures = [f for f in fixtures if (f[2], f[3]) not in done]
             # this week's real dates and kick-off times (openfootball keeps the original schedule; football-data.co.uk follows moves)
@@ -147,7 +284,9 @@ def main():
         if miss:
             print(f'! {code}: unknown team names (add to aliases in data/leagues/{code}_teams.json):', sorted(miss))
         out = {'source': 'openfootball (public domain)', 'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
-               'matches': sorted(played), 'fixtures': sorted(fixtures)}
+               'matches': sorted(played), 'fixtures': sorted(fixtures), 'stats': stats}
+        history_ht(code, div, alias)
+        scorers(code, cur, alias)
         (ROOT / f'data/leagues/{code}_fresh.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
 
 
