@@ -192,3 +192,4 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   («Цифри клубу», 1/day from LG_FACTS_FROM), `lg_this_day_articles` (tsei-den-apl-<date>). «Мій клуб»: now.json has foreign
   clubs (url, lg); picker and ☆ on /klub/. «Спитай»: m.json includes foreign leagues (comp index 7 = England; «англ/апл»
   filters), namesakes resolved by who actually met (Арсенал Київ vs London).
+- football-data.org free plan (checked 14.12): no goals/scorers, no lineups (match detail has score, venue, referees only).
