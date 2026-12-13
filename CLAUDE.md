@@ -169,3 +169,17 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   найчастіше (`lg_patterns_card`, SCEN vs the league's last two seasons, `lg_base`), Сильні сторони (`lg_metrics`: ranks
   among the league's clubs this season), Коротко про клуб, table. Places chart moved to the «Сезони» tab.
 - Google «Додати у вибране» button (`GFAV`, publisher.js) appears only with SITE_INDEX=1 (own domain): footer + under articles.
+
+## England stories + autonomy & cost (owner, 14.12 — Vercel Pro, keep usage low)
+- Stories for foreign leagues (from LG_NEWS_FROM = 2026-12-01): `lg_news_articles` (novyna-<h>-<a>-<d>: hooks = first win
+  in the pairing / since year, runs, big win, new leader, table jump; h2h since 1992, table around both clubs, form),
+  `lg_preview_articles` (prevyu-eng-<season>-tur-<n>, 2 days before the round, numbers as of the day before publication),
+  `lg_form_articles` (analityka-forma-eng-…, day after a complete round). Rounds of CSV results are inferred (n-th game of
+  the season). Covers: build.py passes `kits` in articles.json, covers.py draws a kit-colour initials disc (never a crest).
+  Club pages list «Матеріали про клуб». Telegram picks them up by the same prefixes.
+- fresh.yml: backup cron 13:43 UTC runs only when data/last_run.txt is not today («gate» job); upl.ua fetch retried 3×;
+  last step scripts/health.py fails the run when UPL data > 2 days or England > 3 days old, or the build is missing →
+  GitHub e-mails the owner; Telegram alert when secrets TELEGRAM_BOT_TOKEN + TELEGRAM_ADMIN (owner's chat id) exist.
+- Vercel cost: vercel.json `ignoreCommand` skips deploys for commits touching only CLAUDE.md / .github / telegram_posted.json;
+  css/js (?v=hash) cached immutable 1 year, kits/flags/logos/fonts/covers 7 days, /assets/*.json 5 min browser + 1 h CDN;
+  live polling pauses in background tabs; /api/live and /api/fd are CDN-cached (≤1 upstream call a minute).

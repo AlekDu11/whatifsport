@@ -72,10 +72,21 @@ def wrap(d, text, f, width, max_lines):
     return lines
 
 
+KITS = {}
+
+
 def crest(team, size):
     p = ROOT / f'src/logos/{team}.png'
     disc = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     dd = ImageDraw.Draw(disc)
+    if not p.exists() and team in KITS:          # foreign club: our kit-colour badge with initials (never the real crest)
+        c1, c2, ini = KITS[team]
+        dd.ellipse((0, 0, size - 1, size - 1), fill=hexrgb(c1) + (255,), outline=hexrgb(c2) + (255,), width=max(4, size // 18))
+        lum = sum(x * k for x, k in zip(hexrgb(c1), (.299, .587, .114))) / 255
+        f = font(F_BOLD, int(size * .38))
+        tw = dd.textlength(ini, font=f)
+        dd.text(((size - tw) / 2, size * .27), ini, font=f, fill=(11, 14, 19) if lum > .6 else (255, 255, 255))
+        return disc
     dd.ellipse((0, 0, size - 1, size - 1), fill=(255, 255, 255, 240))
     if p.exists():
         lg = Image.open(p).convert('RGBA')
@@ -145,6 +156,9 @@ def draw(a, colors, host):
 def main():
     data = json.loads((ROOT / 'dist/assets/articles.json').read_text())
     colors = json.loads((ROOT / 'data/colors.json').read_text()) if (ROOT / 'data/colors.json').exists() else {}
+    KITS.update(data.get('kits', {}))
+    for k, v in KITS.items():
+        colors.setdefault(k, v[0] if v[0].upper() not in ('#FFFFFF', '#FFF') else v[1])
     host = data['host']
     OUT.mkdir(parents=True, exist_ok=True)
     redo = '--all' in sys.argv

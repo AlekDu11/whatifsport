@@ -212,6 +212,7 @@ window.wisLive = function () {
     }
   }
   async function tick() {
+    if (document.hidden) { setTimeout(tick, 60000); return; }      // background tab: no requests, check again later
     const act = active();
     if (!act.length) { if (els.some((el) => mins(el) < -5)) setTimeout(tick, 120000); return; }
     try {
@@ -289,6 +290,7 @@ window.wisFd = function () {
   const mins = (el) => (kyiv() - ko(el)) / 60000;
   let cfg = null;
   async function tick(first) {
+    if (document.hidden && !first) { setTimeout(() => tick(false), 60000); return; }
     const want = els.filter((el) => { const m = mins(el); return (m >= -5 && m <= 180) || (first && m > 180); });
     if (!want.length) { if (els.some((el) => mins(el) < -5)) setTimeout(() => tick(false), 120000); return; }
     try {

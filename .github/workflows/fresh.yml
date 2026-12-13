@@ -4,7 +4,8 @@ name: Fresh matches
 # First run: Actions → «Fresh matches» → Run workflow → backfill = true (loads every season since the archive ends).
 on:
   schedule:
-    - cron: '17 5 * * *'          # 05:17 UTC = 08:17 Kyiv (GitHub may start scheduled runs late)
+    - cron: '17 5 * * *'          # 05:17 UTC = 08:17 Kyiv (GitHub may start scheduled runs late — on 13.12 it ran 15 h late)
+    - cron: '43 13 * * *'         # backup: runs only if the morning run has not happened today (see «gate»)
   workflow_dispatch:
     inputs:
       backfill:
@@ -20,7 +21,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:                           # the backup schedule does nothing when today's data is already in (saves a Vercel build)
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.g.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: data/last_run.txt
+      - id: g
+        run: |
+          if [ "${{ github.event.schedule }}" = "43 13 * * *" ] && [ "$(cat data/last_run.txt 2>/dev/null)" = "$(date -u +%F)" ]; then
+            echo "Morning run already done today — skipping"; echo "run=false" >> "$GITHUB_OUTPUT"
+          else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+
   fetch:
+    needs: gate
+    if: ${{ needs.gate.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -28,7 +45,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fetch new matches
-        run: python3 scripts/fetch_upl.py ${{ inputs.backfill && '--backfill' || '' }}
+        run: |                    # upl.ua sometimes times out: three tries, a minute apart
+          for i in 1 2 3; do python3 scripts/fetch_upl.py ${{ inputs.backfill && '--backfill' || '' }} && exit 0; echo "try $i failed"; sleep 60; done; exit 1
       - name: National teams (open dataset)
         run: python3 scripts/fetch_intl.py || echo "intl fetch failed — keeping yesterday's data"
       - name: Foreign leagues (openfootball + football-data.co.uk)
@@ -58,3 +76,9 @@ jobs:
           git commit -m "Fresh matches $(date -u +%F)"
           # someone may have pushed code while we were fetching: replay our data commit on top and retry
           for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
+      - name: Health check (fails the run → GitHub e-mails the owner; Telegram alert when TELEGRAM_ADMIN is set)
+        if: ${{ always() }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN: ${{ secrets.TELEGRAM_ADMIN }}
+        run: python3 scripts/health.py
