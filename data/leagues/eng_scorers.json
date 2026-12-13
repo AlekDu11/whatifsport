@@ -6,56 +6,122 @@
 {
 "rank": 1,
 "name": "Erling Haaland",
-"title": "Norway",
+"title": "Erling Haaland",
 "club": "manchester-city",
 "club_en": "Manchester City",
 "goals": 13,
-"nat": "Erling Haaland",
-"uk": "Норвегія",
-"cc": null
+"nat": "Norway",
+"uk": "Ерлінг Браут Голанн",
+"cc": "no"
 },
 {
 "rank": 2,
 "name": "Nicolas Jackson",
-"title": "Senegal",
+"title": "Nicolas Jackson",
 "club": "aston-villa",
 "club_en": "Aston Villa",
 "goals": 9,
-"nat": "Nicolas Jackson",
-"uk": "Сенегал",
-"cc": null
+"nat": "Senegal",
+"uk": "Ніколя Джексон",
+"cc": "sn"
 },
 {
 "rank": 3,
 "name": "Dominic Calvert-Lewin",
-"title": "England",
+"title": "Dominic Calvert-Lewin",
 "club": "leeds-united",
 "club_en": "Leeds United",
 "goals": 8,
-"nat": "Dominic Calvert-Lewin",
-"uk": "Англія",
+"nat": "England",
+"uk": "Домінік Калверт-Льюїн",
 "cc": null
 },
 {
 "rank": 4,
 "name": "Thierno Barry",
-"title": "France",
+"title": "Thierno Barry (footballer, born 2002)",
 "club": "everton",
 "club_en": "Everton",
 "goals": 7,
-"nat": "Thierno Barry (footballer, born 2002)",
-"uk": "Франція",
-"cc": null
+"nat": "France",
+"uk": "Тьєрно Баррі",
+"cc": "fr"
+},
+{
+"rank": 4,
+"name": "Alexander Isak",
+"title": "Alexander Isak",
+"club": "liverpool",
+"club_en": "Liverpool",
+"goals": 7,
+"nat": "Sweden",
+"uk": "Александр Ісак",
+"cc": "se"
 },
 {
 "rank": 6,
 "name": "Alysson",
-"title": "Brazil",
+"title": "Alysson (footballer, born 2006)",
 "club": "aston-villa",
 "club_en": "Aston Villa",
 "goals": 6,
-"nat": "Alysson (footballer, born 2006)",
-"uk": "Бразилія",
+"nat": "Brazil",
+"uk": null,
+"cc": "br"
+},
+{
+"rank": 6,
+"name": "Harvey Barnes",
+"title": "Harvey Barnes",
+"club": "newcastle-united",
+"club_en": "Newcastle United",
+"goals": 6,
+"nat": "England",
+"uk": "Гарві Барнс",
+"cc": null
+},
+{
+"rank": 6,
+"name": "Evanilson",
+"title": "Evanilson (footballer, born 1999)",
+"club": "bournemouth",
+"club_en": "Bournemouth",
+"goals": 6,
+"nat": "Brazil",
+"uk": "Еванілсон (футболіст, 1999)",
+"cc": "br"
+},
+{
+"rank": 6,
+"name": "Oli McBurnie",
+"title": "Oli McBurnie",
+"club": "hull-city",
+"club_en": "Hull City",
+"goals": 6,
+"nat": "Scotland",
+"uk": "Олівер Макберні",
+"cc": null
+},
+{
+"rank": 6,
+"name": "Morgan Rogers",
+"title": "Morgan Rogers",
+"club": "chelsea",
+"club_en": "Chelsea",
+"goals": 6,
+"nat": "England",
+"uk": "Морган Роджерс",
+"cc": null
+},
+{
+"rank": 6,
+"name": "Marcus Tavernier",
+"title": "Marcus Tavernier",
+"club": "bournemouth",
+"club_en": "Bournemouth",
+"goals": 6,
+"nat": "England",
+"uk": "Маркус Таверньєр",
 "cc": null
 }
 ]
