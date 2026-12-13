@@ -446,7 +446,7 @@ def search_index(stats):
 
 def foot():
     return f'''</main><footer><div class="wrap"><div class="flinks"><a href="/league/upl/">Прем'єр-ліга</a><a href="/league/ussr/">Чемпіонат СРСР</a><a href="/teams/">Команди</a><a href="/blog/">Новини</a><a href="/h2h/">Протистояння</a><a href="/zbirni/">Збірні</a><a href="/players/molodi/">Молоді гравці</a><a href="/about/">Про дані</a></div>
-<p>Дані: архів <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ODC-By) і <a href="https://upl.ua/">офіційний сайт УПЛ</a> (сезони з 2015/16, розклад, таблиці, протоколи), збірні — <a href="https://github.com/martj42/international_results">martj42/international_results</a> (CC0). Останній матч у базі — {day(DATA["last_match"])}. Кубки та єврокубки після вересня 2025 поки не враховані.</p></div></footer><script src="/assets/search.js?v={CSS_V}" defer></script><script src="/assets/ask.js?v={CSS_V}" defer></script></body></html>'''
+<p>Дані: архів <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ODC-By) і <a href="https://upl.ua/">офіційний сайт УПЛ</a> (сезони з 2015/16, розклад, таблиці, протоколи), збірні — <a href="https://github.com/martj42/international_results">martj42/international_results</a> (CC0), Англія — openfootball і football-data.co.uk. Football data provided by the <a href="https://www.football-data.org/">Football-Data.org</a> API. Останній матч у базі — {day(DATA["last_match"])}. Кубки та єврокубки після вересня 2025 поки не враховані.</p></div></footer><script src="/assets/search.js?v={CSS_V}" defer></script><script src="/assets/ask.js?v={CSS_V}" defer></script></body></html>'''
 
 
 def crumbs(*items):
