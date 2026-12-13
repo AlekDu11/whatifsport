@@ -402,3 +402,6 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 .cr-t{position:relative;height:8px;background:var(--bg2);border-radius:4px}.cr-t i{position:absolute;top:0;bottom:0;background:#5B6573;border-radius:4px}
 .cr-row.now .cr-t i{background:var(--acc)}.cr-axis{display:grid;grid-template-columns:78px minmax(0,1.3fr) 1fr;gap:10px;font-size:11px;color:var(--muted2)}
 .cr-axis span:first-child{grid-column:3;justify-self:start}.cr-axis span:last-child{grid-column:3;justify-self:end;margin-top:-14px}
+
+.live-b{display:inline-block;padding:1px 6px;border-radius:4px;background:#E5484D;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.04em;animation:livep 1.6s infinite}
+@keyframes livep{50%{opacity:.55}}.mrow.is-live .mr-s b{color:var(--acc)}

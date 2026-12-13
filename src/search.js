@@ -177,3 +177,47 @@
   });
   render();
 })();
+
+
+/* Live scores: rows and match heroes with data-live="date|home|away|HH:MM" ask /api/live (upl.ua via our function, cached 45 s)
+   only while a match can be on (5 min before kick-off … 3 h after), once a minute. */
+(function () {
+  const els = Array.from(document.querySelectorAll('[data-live]'));
+  if (!els.length) return;
+  const kyiv = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
+  const parts = (el) => el.dataset.live.split('|');
+  const ko = (el) => { const [d, , , tm] = parts(el); return new Date(d + 'T' + tm + ':00'); };
+  const mins = (el) => (kyiv() - ko(el)) / 60000;
+  const active = () => els.filter((el) => { const m = mins(el); return m >= -5 && m <= 180; });
+  let cfg = null;
+  function render(el, sc, done) {
+    const [g1, g2] = sc.split(':');
+    const badge = done ? 'Кін.' : '<b class="live-b">LIVE</b>';
+    if (el.classList.contains('mrow')) {
+      el.querySelector('.mr-l').innerHTML = badge;
+      let r = el.querySelector('.mr-s');
+      if (!r) { r = document.createElement('span'); r.className = 'mr-s'; (el.querySelector('.mr-tag') || el.appendChild(document.createElement('span'))).replaceWith(r); }
+      r.innerHTML = '<b>' + g1 + '</b><b>' + g2 + '</b>';
+      el.classList.toggle('is-live', !done);
+    } else {
+      el.innerHTML = '<div class="mx-score">' + g1 + '<i>:</i>' + g2 + '</div><div class="mx-st">' + (done ? 'Матч завершено · дані оновлюються' : '<b class="live-b">LIVE</b> рахунок з upl.ua') + '</div>';
+    }
+  }
+  async function tick() {
+    const act = active();
+    if (!act.length) { if (els.some((el) => mins(el) < -5)) setTimeout(tick, 120000); return; }
+    try {
+      if (!cfg) cfg = await (await fetch('/assets/live.json')).json();
+      const j = await (await fetch('/api/live/?id=' + (cfg.id || ''))).json();
+      const map = {};
+      (j.matches || []).forEach((m) => { const h = cfg.names[m.home], a = cfg.names[m.away]; if (h && a) map[m.date + '|' + h + '|' + a] = m.res; });
+      act.forEach((el) => {
+        const [d, h, a] = parts(el);
+        const res = (map[d + '|' + h + '|' + a] || '').replace(/\s/g, '');
+        if (/^\d+:\d+$/.test(res) && mins(el) >= 0) render(el, res, mins(el) > 115);
+      });
+    } catch (e) { /* no live data — the page simply stays as it was */ }
+    setTimeout(tick, 60000);
+  }
+  tick();
+})();

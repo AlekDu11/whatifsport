@@ -12,6 +12,7 @@ Run locally:  python3 scripts/build.py
 """
 import html
 import json
+import sys
 import os
 import re
 import shutil
@@ -3043,7 +3044,7 @@ def match_page(key, m):
     nh, na = name(h), name(a)
     # --- hero
     score = (f'<div class="mx-score">{m[3]}<i>:</i>{m[4]}</div><div class="mx-st">Кінець матчу</div>' if played
-             else f'<div class="mx-score vs">{e(tm) if tm else "—"}</div><div class="mx-st">{e(when(d))}</div>')
+             else f'<div class="mx-live" data-live="{d}|{h}|{a}|{tm}"><div class="mx-score vs">{e(tm) if tm else "—"}</div><div class="mx-st">{e(when(d))}</div></div>')
     scorers = ''
     if gs:
         sh = '<br>'.join(f'{scorer_html(g[2])} {e(g[0])}’' + (' (пен.)' if g[3] == 'pen' else ' (авт.)' if g[3] == 'og' else '') for g in gs if g[1] == h)
@@ -4199,7 +4200,8 @@ def match_rows(items):
         href = match_url(d, h, a) or href
         wh = ' w' if gh is not None and gh > ga else ''
         wa = ' w' if gh is not None and ga > gh else ''
-        out += (f'<a class="mrow" href="{href}"' + (f' title="{e(ins)}"' if ins else '') + f'><span class="mr-l">{"Кін." if gh is not None else (e(tm) if tm else "—")}</span>'
+        live = f' data-live="{d}|{h}|{a}|{tm}"' if gh is None and tm and shift(TODAY, -1) <= d <= shift(TODAY, 1) else ''
+        out += (f'<a class="mrow" href="{href}"{live}' + (f' title="{e(ins)}"' if ins else '') + f'><span class="mr-l">{"Кін." if gh is not None else (e(tm) if tm else "—")}</span>'
                 f'<span class="mr-m"><span class="mr-team{wh}">{crest(h, 16)}{e(short(h))}</span><span class="mr-team{wa}">{crest(a, 16)}{e(short(a))}</span></span>{right}</a>')
     return out
 
@@ -4223,6 +4225,18 @@ def matches_block():
             f'<div data-mpane="last"{" hidden" if first != "last" else ""}>{a_ or "<p class=note>Результатів ще немає.</p>"}</div>'
             f'<div data-mpane="next"{" hidden" if first != "next" else ""}>{b_ or "<p class=note>Розклад з’явиться згодом.</p>"}</div>'
             f'<a class="mall" href="/league/upl/{slug_season(CUR)}/#tab-matchi">Усі матчі сезону →</a></section>')
+
+
+def live_json():
+    """For src/live.js: upl.ua's English club names → our ids, and the current season's upl.ua id for /api/live."""
+    try:
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import fetch_upl
+        names = {k: v for k, v in fetch_upl.UPL_NAMES.items() if v in T}
+        sid = fetch_upl.SEASONS.get(int(CUR[:4]))
+    except Exception:
+        names, sid = {}, None
+    return json.dumps({'id': sid, 'names': names, 'short': {t: short(t) for t in set(names.values())}}, ensure_ascii=False, separators=(',', ':'))
 
 
 def now_json():
@@ -4336,6 +4350,7 @@ def main():
     write('/assets/teams.json', search_index(stats))
     write('/assets/m.json', ask_index())
     write('/assets/now.json', now_json())
+    write('/assets/live.json', live_json())
     urls = ['/', '/teams/', '/about/', '/league/upl/', '/league/ussr/', '/blog/']
     for tid, S in stats.items():
         idx = S['n'] >= INDEX_MIN or tid in CURRENT
