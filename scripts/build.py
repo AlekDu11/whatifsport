@@ -26,6 +26,10 @@ DIST = ROOT / 'dist'
 # set Vercel env SITE_URL=https://<domain> and SITE_INDEX=1 only after the domain is live.
 SITE = os.environ.get('SITE_URL') or ('https://' + os.environ['VERCEL_PROJECT_PRODUCTION_URL'] if os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') else 'https://whatifsport.vercel.app')
 OPEN = os.environ.get('SITE_INDEX') == '1'
+# Google «Додати у вибране» (Preferred Sources) — only on our own indexed domain: a noindex vercel.app address is useless as a source.
+GFAV_JS = '<script async src="https://news.google.com/swg/js/v1/publisher.js"></script>' if OPEN else ''
+GFAV = ('<div class="gfav"><span>Хочете бачити WhatIfSpot частіше в Google?</span><div google-favorites-btn data-theme="dark" data-lang="uk"></div></div>'
+        if OPEN else '')
 INDEX_MIN = 200                      # a team page is indexable from this many matches (grow the index slowly)
 TODAY = date.today().isoformat()
 e = html.escape
@@ -382,7 +386,7 @@ def head(title, desc, path, index=True, extra='', image=None):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#0B0E13">
-<link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{extra}</head><body>
+<link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{GFAV_JS}{extra}</head><body>
 <header class="bar"><div class="wrap"><nav class="top"><a class="logo" href="/">WhatIf<span>Spot</span></a>
 <div class="search"><input id="qs" type="search" placeholder="Команда або гравець" aria-label="Знайти команду або гравця" autocomplete="off"><div id="qsr" class="qsr" hidden></div></div>
 {MENU}</nav></div></header>
@@ -445,7 +449,7 @@ def search_index(stats):
 
 
 def foot():
-    return f'''</main><footer><div class="wrap"><div class="flinks"><a href="/league/upl/">Прем'єр-ліга</a><a href="/league/ussr/">Чемпіонат СРСР</a><a href="/teams/">Команди</a><a href="/blog/">Новини</a><a href="/h2h/">Протистояння</a><a href="/zbirni/">Збірні</a><a href="/players/molodi/">Молоді гравці</a><a href="/about/">Про дані</a></div>
+    return f'''</main><footer><div class="wrap">{GFAV}<div class="flinks"><a href="/league/upl/">Прем'єр-ліга</a><a href="/league/ussr/">Чемпіонат СРСР</a><a href="/teams/">Команди</a><a href="/blog/">Новини</a><a href="/h2h/">Протистояння</a><a href="/zbirni/">Збірні</a><a href="/players/molodi/">Молоді гравці</a><a href="/about/">Про дані</a></div>
 <p>Дані: архів <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ODC-By) і <a href="https://upl.ua/">офіційний сайт УПЛ</a> (сезони з 2015/16, розклад, таблиці, протоколи), збірні — <a href="https://github.com/martj42/international_results">martj42/international_results</a> (CC0), Англія — openfootball і football-data.co.uk. Football data provided by the <a href="https://www.football-data.org/">Football-Data.org</a> API. Останній матч у базі — {day(DATA["last_match"])}. Кубки та єврокубки після вересня 2025 поки не враховані.</p></div></footer><script src="/assets/search.js?v={CSS_V}" defer></script><script src="/assets/ask.js?v={CSS_V}" defer></script></body></html>'''
 
 
@@ -4591,7 +4595,7 @@ def article_page(a):
     rel = sorted(rel, key=lambda x: (not (set(x.get('clubs', [])) & set(a.get('clubs', []))), x['date'] < a['date'], -date.fromisoformat(x['date']).toordinal()))[:3]
     p.append(f'<article class="card post"><img class="cover" src="{cover_url(a["slug"])}" alt="{e(a["title"])}" width="1200" height="630">'
              f'<div class="note"><a class="sec sec-{sec[0]}" href="/blog/{sec[0]}/">{e(sec[1])}</a> · {e(day(a["date"]))}</div><h1 class="h">{e(a["title"])}</h1>{a["body"]}'
-             f'<p class="note mt8">Текст складено автоматично з результатів матчів у базі WhatIfSpot.</p></article>')
+             f'<p class="note mt8">Текст складено автоматично з результатів матчів у базі WhatIfSpot.</p>{GFAV}</article>')
     if rel:
         p.append('<section><h2 class="h">Читайте також</h2><div class="posts">' + ''.join(post_card(x) for x in rel) + '</div></section>')
     p.append(foot())

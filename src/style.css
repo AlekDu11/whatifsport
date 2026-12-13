@@ -462,3 +462,5 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 @media(max-width:1300px){.fs{grid-template-columns:190px minmax(0,1fr)!important}.fs-right{grid-column:2}}
 @media(max-width:900px){.fs{grid-template-columns:minmax(0,1fr)!important}.fs>*{min-width:0}.fs-side{display:none!important}.fs-pins{display:flex}.fs-right{grid-column:auto}}
 .fs-side a{font-size:13.5px}.fs-side a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.gfav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;color:#9aa3ad;font-size:14px}
