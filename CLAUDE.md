@@ -126,3 +126,12 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   spells except national/youth/Olympic teams) for players who get a page; build.py `career_card` draws the timeline
   (years · club with country flag · apps/goals · bar on a year axis), totals, current or last club. Next: link these spells
   to our club pages when other leagues are added (match by club qid — store qids on our teams).
+
+## Live scores (Dec 2026)
+- upl.ua updates the score in its calendar during the match (checked 13.12.2026: Колос — Зоря 0:1 → 0:2 live); report
+  events (scorers, cards) appear only after the match.
+- api/live.mjs (Vercel function, CDN-cached 45 s): reads the English calendar for today and yesterday → {matches:[{date,
+  home, away, res}]}. build.py `live_json()` writes /assets/live.json (upl.ua English names → our ids, current season id).
+- Fixture rows on the home page and the match-page hero carry data-live="date|home|away|HH:MM"; src/search.js polls once a
+  minute only from 5 min before to 3 h after kick-off, shows a red LIVE badge + score, «Кін.» after ~115 min, and opens the
+  home «Найближчі» pane when something is live.
