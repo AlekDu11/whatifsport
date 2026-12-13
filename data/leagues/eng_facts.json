@@ -1,0 +1,403 @@
+{
+"arsenal": {
+"cap": 60338,
+"city": "Ізлінґтон",
+"coach": "Мікель Артета",
+"coach_from": "2019-12-20",
+"coach_q": "Q185572",
+"stadium": "Емірейтс"
+},
+"aston-villa": {
+"cap": 42640,
+"city": "Бірмінгем",
+"coach": "Унаї Емері",
+"coach_from": "2022-11-01",
+"coach_q": "Q295610",
+"stadium": "Вілла Парк"
+},
+"barnsley": {
+"cap": 23009,
+"city": "Барнслі",
+"coach": "Конор Гаурігейн",
+"coach_from": "2025-03-12",
+"coach_q": "Q3687117",
+"stadium": "Оуквелл"
+},
+"birmingham-city": {
+"cap": 30016,
+"city": "Бірмінгем",
+"coach": "Chris Davies",
+"coach_from": "2024-06-06",
+"coach_q": "Q18637275",
+"stadium": "Сент-Ендрюс"
+},
+"blackburn-rovers": {
+"cap": 31367,
+"city": "Блекберн",
+"coach": "position not filled",
+"coach_from": "",
+"coach_q": "Q108437605",
+"stadium": "Івуд Парк"
+},
+"blackpool": {
+"cap": 17338,
+"city": "Блекпул",
+"coach": "Стів Брюс",
+"coach_from": "2024-09-03",
+"coach_q": "Q331904",
+"stadium": "Блумфілд Роуд"
+},
+"bolton-wanderers": {
+"cap": 28723,
+"coach": "Steven Schumacher",
+"coach_from": "2025-01-30",
+"coach_q": "Q7615248",
+"stadium": "Рібок"
+},
+"bournemouth": {
+"cap": 12000,
+"city": "Борнмут",
+"coach": "Марко Розе",
+"coach_from": "2026-06-03",
+"coach_q": "Q542990",
+"stadium": "Дін Курт"
+},
+"bradford-city": {
+"cap": 25136,
+"city": "Бредфорд",
+"coach": "Michael Duff",
+"coach_from": "2026-10-06",
+"coach_q": "Q983931",
+"stadium": "Веллі Перейд"
+},
+"brentford": {
+"cap": 14863,
+"city": "Брентфорд",
+"coach": "Кейт Ендрюс",
+"coach_from": "2025-06-27",
+"coach_q": "Q316704",
+"stadium": "Griffin Park"
+},
+"brighton": {
+"cap": 31800,
+"city": "Moulsecoomb and Bevendean",
+"coach": "Фабіан Гюрцелер",
+"coach_from": "2024-07-01",
+"coach_q": "Q115819313",
+"stadium": "Фалмер"
+},
+"burnley": {
+"cap": 22546,
+"city": "Бернлі",
+"coach": "Фабіо Челестіні",
+"coach_from": "2026-10-28",
+"coach_q": "Q443937",
+"stadium": "Терф Мур"
+},
+"cardiff-city": {
+"cap": 33260,
+"city": "Кардіфф",
+"coach": "Аарон Ремзі",
+"coach_from": "2025-04-19",
+"coach_q": "Q213427",
+"stadium": "Кардіфф Сіті Стедіум"
+},
+"charlton-athletic": {
+"cap": 27111,
+"city": "Чарлтон",
+"coach": "Nathan Jones",
+"coach_from": "2024-02-04",
+"coach_q": "Q10387537",
+"stadium": "Веллі"
+},
+"chelsea": {
+"cap": 41875,
+"city": "Фулем",
+"coach": "Хабі Алонсо",
+"coach_from": "2026-07-01",
+"coach_q": "Q208104",
+"stadium": "Стемфорд Бридж"
+},
+"coventry-city": {
+"cap": 32609,
+"city": "Ковентрі",
+"coach": "Френк Лемпард",
+"coach_from": "2024-11-28",
+"coach_q": "Q41533",
+"stadium": "Ріко Арена"
+},
+"crystal-palace": {
+"cap": 26255,
+"city": "South Norwood",
+"coach": "Томас Франк",
+"coach_from": "2026-11-16",
+"coach_q": "Q13469562",
+"stadium": "Селгерст Парк"
+},
+"derby-county": {
+"cap": 33597,
+"city": "Дербі",
+"coach": "Джон Юстас",
+"coach_from": "2025-02-13",
+"coach_q": "Q10718",
+"stadium": "Прайд Парк Стедіум"
+},
+"everton": {
+"cap": 52769,
+"city": "City of Liverpool",
+"coach": "Девід Моєс",
+"coach_from": "2025-01-11",
+"coach_q": "Q297252",
+"stadium": "Бремлі-Мур Док (стадіон)"
+},
+"fulham": {
+"cap": 25700,
+"city": "Фулем",
+"coach": "Альваро Арбелоа",
+"coach_from": "2026-07-08",
+"coach_q": "Q250901",
+"stadium": "Крейвен Коттедж"
+},
+"huddersfield-town": {
+"cap": 24500,
+"city": "Кірклісс",
+"coach": "Liam Manning",
+"coach_from": "2026-01-20",
+"coach_q": "Q97138662",
+"stadium": "Кірклес"
+},
+"hull-city": {
+"cap": 25400,
+"city": "Кінґстон-апон-Галл",
+"coach": "Сергей Якирович",
+"coach_from": "2025-06-01",
+"coach_q": "Q1444714",
+"stadium": "KC Стедіум"
+},
+"ipswich-town": {
+"cap": 30311,
+"city": "Іпсвіч",
+"coach": "Гарі О'Ніл",
+"coach_from": "2026-06-23",
+"coach_q": "Q731946",
+"stadium": "Портмен Роуд"
+},
+"leeds-united": {
+"cap": 37792,
+"city": "Сіті-оф-Лідс",
+"coach": "Даніель Фарке",
+"coach_from": "2023-07-04",
+"coach_q": "Q30015253",
+"stadium": "Елленд Роуд"
+},
+"leicester-city": {
+"cap": 32261,
+"city": "Лестер",
+"coach": "Gary Rowett",
+"coach_from": "2026-02-18",
+"coach_q": "Q5525857",
+"stadium": "Кінг Павер Стедіум"
+},
+"liverpool": {
+"cap": 61276,
+"city": "Ліверпуль",
+"coach": "Андоні Іраола",
+"coach_from": "2026-06-04",
+"coach_q": "Q317216",
+"stadium": "Енфілд"
+},
+"luton-town": {
+"cap": 10356,
+"city": "Лутон",
+"coach": "Джек Вілшир",
+"coach_from": "2025-10-13",
+"coach_q": "Q15199",
+"stadium": "Кенілворт Роуд"
+},
+"manchester-city": {
+"cap": 52900,
+"city": "Манчестер",
+"coach": "Енцо Мареска",
+"coach_from": "2026-06-29",
+"coach_q": "Q317282",
+"stadium": "Сіті оф Манчестер"
+},
+"manchester-united": {
+"cap": 75731,
+"city": "Англія",
+"coach": "Маурісіо Почеттіно",
+"coach_from": "2026-11-18",
+"coach_q": "Q313000",
+"stadium": "Олд-Траффорд"
+},
+"middlesbrough": {
+"cap": 34742,
+"city": "Мідлсбро",
+"coach": "Kim Hellberg",
+"coach_from": "2025-11-26",
+"coach_q": "Q47068280",
+"stadium": "Ріверсайд"
+},
+"newcastle-united": {
+"cap": 52305,
+"city": "Newcastle upon Tyne",
+"coach": "Маттіас Яйссле",
+"coach_from": "2026-08-05",
+"coach_q": "Q690028",
+"stadium": "Сент-Джеймс Парк"
+},
+"norwich-city": {
+"cap": 27244,
+"city": "Норвіч",
+"coach": "Філіпп Клемент",
+"coach_from": "2025-11-18",
+"coach_q": "Q1338480",
+"stadium": "Керроу Роуд"
+},
+"nottingham-forest": {
+"cap": 30404,
+"city": "Рашкліфф",
+"coach": "Олівер Гласнер",
+"coach_from": "2026-07-06",
+"coach_q": "Q874777",
+"stadium": "Сіті Граунд"
+},
+"oldham-athletic": {
+"cap": 10638,
+"city": "Олдем",
+"coach": "Девід Ансворт",
+"coach_from": "",
+"coach_q": "Q340077",
+"stadium": "Boundary Park"
+},
+"portsmouth": {
+"cap": 21100,
+"city": "Портсмут",
+"coach": "John Mousinho",
+"coach_from": "2023-01-20",
+"coach_q": "Q6249659",
+"stadium": "Фраттон Парк"
+},
+"qpr": {
+"cap": 18439,
+"city": "Лондон",
+"coach": "Жульєн Стефан",
+"coach_from": "2025-06-25",
+"coach_q": "Q59390957",
+"stadium": "Лофтус Роуд"
+},
+"reading": {
+"cap": 24161,
+"city": "Редінг",
+"coach": "Leam Richardson",
+"coach_from": "2025-10-28",
+"coach_q": "Q6509390",
+"stadium": "Мадейскі"
+},
+"sheffield-united": {
+"cap": 32702,
+"city": "Шеффілд",
+"coach": "Кріс Вайлдер",
+"coach_from": "2025-09-15",
+"coach_q": "Q5108471",
+"stadium": "Бремолл Лейн"
+},
+"sheffield-wednesday": {
+"cap": 39732,
+"city": "Owlerton",
+"coach": "Dave Challinor",
+"coach_from": "2026-11-01",
+"coach_q": "Q5228515",
+"stadium": "Хіллсборо"
+},
+"southampton": {
+"cap": 32589,
+"city": "Саутгемптон",
+"coach": "Тонда Екерт",
+"coach_from": "2025-11-03",
+"coach_q": "Q136700977",
+"stadium": "Сент-Меріс"
+},
+"stoke-city": {
+"cap": 27740,
+"city": "Сток-он-Трент",
+"coach": "Марк Робінс",
+"coach_from": "2025-01-01",
+"coach_q": "Q1900410",
+"stadium": "Британія"
+},
+"sunderland": {
+"cap": 48339,
+"city": "Сандерленд",
+"coach": "Régis Le Bris",
+"coach_from": "2024-07-01",
+"coach_q": "Q3455749",
+"stadium": "Стедіум оф Лайт"
+},
+"swansea-city": {
+"cap": 20750,
+"city": "Уельс",
+"coach": "Фрейр Александерссон",
+"coach_from": "2026-12-01",
+"coach_q": "Q19560516",
+"stadium": "Ліберті"
+},
+"swindon-town": {
+"cap": 14700,
+"city": "South Swindon",
+"coach": "Іан Голловей",
+"coach_from": "2024-10-25",
+"coach_q": "Q126137",
+"stadium": "Каунті Граунд"
+},
+"tottenham": {
+"cap": 62850,
+"city": "Тоттенем",
+"coach": "Роберто Де Дзербі",
+"coach_from": "2026-03-31",
+"coach_q": "Q2032119",
+"stadium": "Тоттенгем Готспур Стедіум"
+},
+"watford": {
+"cap": 22000,
+"city": "Вотфорд",
+"coach": "Едвард Йорденеску",
+"coach_from": "2026-11-25",
+"coach_q": "Q5340416",
+"stadium": "Вікерейдж Роуд"
+},
+"west-brom": {
+"cap": 26445,
+"city": "Вест-Бромвіч",
+"coach": "Раян Мейсон",
+"coach_from": "2025-06-02",
+"coach_q": "Q4459692",
+"stadium": "Готорнс"
+},
+"west-ham": {
+"cap": 62500,
+"city": "Stratford",
+"coach": "Скотт Паркер",
+"coach_from": "2026-11-04",
+"coach_q": "Q213989",
+"stadium": "Олімпійський стадіон"
+},
+"wigan-athletic": {
+"cap": 25133,
+"city": "Віган",
+"stadium": "Ді-Дабл-Ю"
+},
+"wimbledon": {
+"cap": 15876,
+"city": "Вімблдон",
+"stadium": "Plough Lane"
+},
+"wolves": {
+"cap": 30852,
+"city": "Вулвергемптон",
+"coach": "Сезар Пейшоту",
+"coach_from": "2026-06-15",
+"coach_q": "Q981657",
+"stadium": "Молінью"
+}
+}
