@@ -3956,7 +3956,7 @@ for _lgcode in LG_CODES:
              for f in _lgfr.get('fixtures', []) if f[0] >= shift(TODAY, -3)]
     _lgdone = {(m[1], m[2], m[0][:7]) for m in _lgms}
     _lgfx = [f for f in _lgfx if (f[2], f[3], f[0][:7]) not in _lgdone]
-    LG[_lgcode] = {'cfg': _lgcfg, 'matches': sorted(_lgms), 'fixtures': sorted(_lgfx),
+    LG[_lgcode] = {'cfg': _lgcfg, 'matches': sorted(_lgms), 'fixtures': sorted(_lgfx), 'facts': load(f'leagues/{_lgcode}_facts.json', {}),
                  'updated': _lgfr.get('updated', ''),
                  'rounds': {(m[0], m[1], m[2]): m[5] for m in _lgfr.get('matches', []) if len(m) > 5 and m[5]}}
     # results from the CSV carry no round: the club's n-th league game of the season is round n (the larger of the two clubs)
@@ -4729,9 +4729,21 @@ def lg_club_page(t):
         lines.append(f'Усього в Прем’єр-лізі з 1992 року: {len(ms)} {plural(len(ms), "матч", "матчі", "матчів")}, {W} перемог, {D} нічиїх, {Lo} поразок.')
     if big_w:
         lines.append(f'Найбільша перемога — {big_w[3]}:{big_w[4]} ({lg_name(big_w[1])} — {lg_name(big_w[2])}, {day(big_w[0])}).')
+    fc = L.get('facts', {}).get(t, {})
+    about = []
+    if fc.get('stadium'):
+        about.append(('Стадіон', fc['stadium'] + (f' ({num(fc["cap"])} місць)' if fc.get('cap') else '')))
+    if fc.get('city') and fc['city'] not in ('Англія', 'England', 'Уельс', 'Wales', 'Шотландія', 'Велика Британія', 'Сполучене Королівство'):
+        about.append(('Район / місто', fc['city']))
+    if fc.get('coach'):
+        about.append(('Головний тренер', fc['coach'] + (f' (з {day(fc["coach_from"])})' if len(fc.get('coach_from') or '') == 10 else '')))
+    if cfg.get('founded'):
+        about.append(('Заснований', f'{cfg["founded"]} року'))
+    about_html = ('<div class="mt8">' + ''.join(f'<div class="kv"><span>{e(k)}</span><b>{e(v)}</b></div>' for k, v in about) + '</div>'
+                  '<p class="note">Стадіон і тренер — з Wikidata (CC0), оновлюється щотижня.</p>') if about else ''
     o = lambda k, h: f'<div class="oi" style="order:{k}">{h}</div>' if h else ''
     short = ('<div class="card sm"><div class="k-acc">Коротко про клуб</div><div class="chips sm">' + ''.join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in chips)
-             + f'</div><p class="story-p mt8">{e(" ".join(lines))}</p></div>')
+             + f'</div><p class="story-p mt8">{e(" ".join(lines))}</p>{about_html}</div>')
     left = (o(1, lg_next_card(t)) + o(5, lg_patterns_card(t)) + o(7, short)
             + o(9, ('<div class="card sm"><div class="k-acc">Найближчі матчі</div><div class="scroll"><table class="tbl res">' + ''.join(lg_fix_row(f) for f in nxt[1:]) + '</table></div></div>') if nxt[1:] else ''))
     mine = [x for x in ARTICLES if t in x.get('clubs', [])][:4]
@@ -4776,6 +4788,10 @@ def lg_club_page(t):
           (f'Скільки сезонів «{nm}» провів у Прем’єр-лізі?', f'{len(places)} з 1992/93.')]
     if in_cur:
         qa.append((f'Яке місце посідає «{nm}» у Прем’єр-лізі?', f'{places[cur][0]}-е в сезоні {cur} — {places[cur][1][7]} очок за {places[cur][1][1]} матчів.'))
+    if fc.get('stadium'):
+        qa.append((f'Який стадіон у «{nm}»?', f'{fc["stadium"]}' + (f', {num(fc["cap"])} місць' if fc.get('cap') else '') + '.'))
+    if fc.get('coach'):
+        qa.append((f'Хто тренер «{nm}»?', f'{fc["coach"]} — за даними Wikidata.'))
     if nxt:
         f = nxt[0]
         qa.append((f'Коли наступний матч «{nm}»?', f'{day(f[0])}{", " + f[1] if f[1] else ""}: {lg_name(f[2])} — {lg_name(f[3])}.'))
