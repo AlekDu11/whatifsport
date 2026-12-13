@@ -183,3 +183,12 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - Vercel cost: vercel.json `ignoreCommand` skips deploys for commits touching only CLAUDE.md / .github / telegram_posted.json;
   css/js (?v=hash) cached immutable 1 year, kits/flags/logos/fonts/covers 7 days, /assets/*.json 5 min browser + 1 h CDN;
   live polling pauses in background tabs; /api/live and /api/fd are CDN-cached (≤1 upstream call a minute).
+- England parity (14.12): season pages = tabs Таблиця (table, home/away, how matches end, facts) · Матчі (by round, next
+  round) · Шлях сезону (`lg_path_chart`, also focused on club «Сезони» tab) · Огляди й новини; league page tabs Огляд (+ intro)
+  · Таблиця з 1992 (`lg_alltime`) · Сезони; /match/ pages for the current season (`LG_MATCH`, noindex, results-only:
+  attention points, form, table before, h2h); h2h pages = Огляд (insight cards, next meeting) · Усі матчі · По сезонах +
+  FAQ; club facts (stadium, capacity, coach) ← scripts/fetch_club_facts.py (Wikidata, weekly in players.yml,
+  input facts_only) → data/leagues/<code>_facts.json; stories `lg_round_reviews` (apl-<season>-tur-<n>), `lg_fact_articles`
+  («Цифри клубу», 1/day from LG_FACTS_FROM), `lg_this_day_articles` (tsei-den-apl-<date>). «Мій клуб»: now.json has foreign
+  clubs (url, lg); picker and ☆ on /klub/. «Спитай»: m.json includes foreign leagues (comp index 7 = England; «англ/апл»
+  filters), namesakes resolved by who actually met (Арсенал Київ vs London).

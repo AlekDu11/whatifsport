@@ -151,20 +151,21 @@
     });
     var chip = document.getElementById('myclub-chip'), box = document.getElementById('myclub-box');
     document.querySelectorAll('tr.mine').forEach(function (r) { r.classList.remove('mine'); });
-    if (club) document.querySelectorAll('.tbl a[href="/team/' + club + '/"]').forEach(function (a) { var tr = a.closest('tr'); if (tr) tr.classList.add('mine'); });
+    if (club) document.querySelectorAll('.tbl a[href="/team/' + club + '/"], .tbl a[href="/klub/' + club + '/"]').forEach(function (a) { var tr = a.closest('tr'); if (tr) tr.classList.add('mine'); });
     if (!club) { if (chip) chip.hidden = true; if (box) { box.querySelector('.mc-empty').hidden = false; box.querySelector('.mc-full').hidden = true; } return; }
     function fill() {
       var c = data && data[club];
       if (!c) return;
-      if (chip) { chip.hidden = false; chip.href = '/team/' + club + '/'; chip.innerHTML = (c.crest ? '<img src="' + c.crest + '" alt="" width="20" height="20">' : '') + '<span>' + esc(c.name) + '</span>'; }
+      var url = c.url || '/team/' + club + '/';
+      if (chip) { chip.hidden = false; chip.href = url; chip.innerHTML = (c.crest ? '<img src="' + c.crest + '" alt="" width="20" height="20">' : '') + '<span>' + esc(c.name) + '</span>'; }
       if (box) {
         box.querySelector('.mc-empty').hidden = true;
         var f = box.querySelector('.mc-full'); f.hidden = false;
         f.style.setProperty('--club', c.color);
         f.innerHTML = (c.crest ? '<img class="mc-crest" src="' + c.crest + '" alt="" width="56" height="56">' : '') +
-          '<div class="mc-t"><div class="k-acc">Мій клуб</div><b>' + esc(c.name) + ' — ' + c.place + '-е місце, ' + c.pts + ' очк.</b>' +
+          '<div class="mc-t"><div class="k-acc">Мій клуб</div><b>' + esc(c.name) + ' — ' + c.place + '-е місце' + (c.lg ? ' в ' + esc(c.lg) : '') + ', ' + c.pts + ' очк.</b>' +
           '<p>' + (c.place > 1 ? 'Відставання від лідера — ' + c.gap + ' очк.' : 'Лідер чемпіонату.') + (c.next ? ' Наступний матч: ' + esc(c.next) + '.' : '') + '</p></div>' +
-          '<a class="btn" href="/team/' + club + '/">Відкрити клуб</a><button type="button" class="mc-change">Змінити</button>';
+          '<a class="btn" href="' + url + '">Відкрити клуб</a><button type="button" class="mc-change">Змінити</button>';
         f.querySelector('.mc-change').onclick = function () { save(null); };
       }
     }

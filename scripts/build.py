@@ -405,11 +405,18 @@ def ask_index():
         return pos[t]
     comps = ['ussr', 'upl', 'ucl', 'uel', 'uecl', 'uitc', 'usc']
     rows = [[int(d.replace('-', '')), ix(h), ix(a), gh, ga, comps.index(c)] for d, h, a, gh, ga, c in DATA['matches'] if c in comps]
+    for code in LG:                     # foreign leagues: comp index len(comps) + k
+        ci = len(comps) + list(LG).index(code)
+        rows += [[int(d.replace('-', '')), ix(h), ix(a), gh, ga, ci] for d, h, a, gh, ga in LG[code]['matches']]
     teams = []
     for t in ids:
         ukr = t in T
+        if t in LG_TEAM:
+            teams.append([t, lg_name(t), ' '.join(LG[LG_TEAM[t]]['cfg']['teams'][t]['aliases'][:1]), 1, lg_url(t)])
+            continue
         teams.append([t if ukr else '', name(t), T[t].get('en', '') if ukr else '', 1 if ukr else 0])
-    return json.dumps({'c': [COMP_UK[c] for c in comps], 't': teams, 'm': rows}, ensure_ascii=False, separators=(',', ':'))
+    cn = [COMP_UK[c] for c in comps] + [f'Прем’єр-ліга ({LG_COUNTRY[c][0]})' for c in LG]
+    return json.dumps({'c': cn, 't': teams, 'm': rows}, ensure_ascii=False, separators=(',', ':'))
 
 
 def ask_box(team=None):
@@ -4870,7 +4877,8 @@ def lg_club_page(t):
     D = sum(1 for m in ms if lg_res(m, t) == 'D')
     Lo = len(ms) - W - D
     sub = f'{country} · Прем’єр-ліга' + (f' · заснований у {cfg["founded"]}' if cfg.get('founded') else '')
-    hero = f'<div class="ch-top">{lg_badge(t, 72)}<div class="ch-t"><h1 class="h">{e(nm)}</h1><div class="sub">{e(lg_sub(t) or sub)}</div></div></div>'
+    star = f'<button type="button" class="mystar" data-club="{t}">☆ Мій клуб</button>' if lg_state(t) else ''
+    hero = f'<div class="ch-top">{lg_badge(t, 72)}<div class="ch-t"><h1 class="h">{e(nm)}</h1><div class="sub">{e(lg_sub(t) or sub)}</div></div>{star}</div>'
     chips = []
     in_cur = cur in places
     if in_cur:
@@ -5701,7 +5709,15 @@ def now_json():
             nxt = f'{when(d, tm)}, {"вдома" if h == t else "у гостях"} проти «{name(a if h == t else h)}»'
         gap = rows[0][7] - r[7]
         out[t] = {'name': name(t), 'place': i, 'pts': r[7], 'gap': gap, 'next': nxt, 'crest': f'/logos/{t}.png' if (ROOT / f'src/logos/{t}.png').exists() else '',
-                  'color': COLORS.get(t, '#C6F432')}
+                  'color': COLORS.get(t, '#C6F432'), 'url': f'/team/{t}/', 'lg': 'УПЛ'}
+    for code in LG:                     # foreign clubs: same card, our kit badge, link to /klub/
+        rows_ = lg_table(code, lg_cur(code))
+        for i, r in enumerate(rows_, 1):
+            t = r[0]
+            nx = [f for f in LG[code]['fixtures'] if t in (f[2], f[3]) and f[0] >= TODAY]
+            nxt = f'{when(nx[0][0], nx[0][1])}, {"вдома" if nx[0][2] == t else "у гостях"} проти «{lg_name(nx[0][3] if nx[0][2] == t else nx[0][2])}»' if nx else ''
+            out[t] = {'name': lg_name(t), 'place': i, 'pts': r[7], 'gap': rows_[0][7] - r[7], 'next': nxt, 'crest': f'/kits/{t}.svg', 'color': lg_kit_col(t),
+                      'url': lg_url(t), 'lg': LG_SHORT.get(code, '')}
     return json.dumps(out, ensure_ascii=False, separators=(',', ':'))
 
 
@@ -5807,6 +5823,9 @@ def home_page(stats):
     fresh = ''.join(f'<a class="fresh-i" href="/blog/{x["slug"]}/"><img src="{cover_url(x["slug"])}" alt="" loading="lazy" width="96" height="50">'
                     f'<span><span class="sec sec-{section_of(x)[0]}">{e(section_of(x)[1])} · {e(day(x["date"]))}</span><b>{e(x["title"])}</b></span></a>' for x in pick)
     picker = ''.join(f'<button type="button" class="pick" data-club="{k}" title="{e(name(k))}">{crest(k, 34)}<span>{e(short(k))}</span></button>' for k in sorted(CURRENT, key=name))
+    for code in LG:
+        picker += ''.join(f'<button type="button" class="pick" data-club="{k}" title="{e(lg_name(k))}">{lg_badge(k, 34)}<span>{e(lg_name(k))}</span></button>'
+                          for k in sorted((r[0] for r in lg_table(code, lg_cur(code))), key=lg_name))
     main_ = (f'<section class="card fs-main"><h1 class="sr">Футбол сьогодні: результати й розклад матчів</h1>{pins}<div class="fs-bar"><div class="fs-filt" role="tablist">'
              '<button type="button" class="on" data-f="all">Усі</button><button type="button" data-f="live">LIVE</button>'
              '<button type="button" data-f="fin">Завершені</button><button type="button" data-f="sched">Розклад</button></div>'

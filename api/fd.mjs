@@ -6,6 +6,15 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=60');
   if (!key) return res.status(200).json({ matches: [], note: 'no FOOTBALL_DATA_KEY' });
   try {
+    if (req.query && req.query.probe === '1') {        // one-off check: does the free plan give goal scorers? (answers yes/no only)
+      const l = await (await fetch('https://api.football-data.org/v4/competitions/PL/matches?status=FINISHED&limit=1', { headers: { 'X-Auth-Token': key, 'X-Unfold-Goals': 'true' } })).json();
+      const id = l.matches && l.matches.length && l.matches[l.matches.length - 1].id;
+      const r1 = id ? await fetch(`https://api.football-data.org/v4/matches/${id}`, { headers: { 'X-Auth-Token': key, 'X-Unfold-Goals': 'true', 'X-Unfold-Lineups': 'true' } }) : null;
+      const m = r1 ? await r1.json() : {};
+      return res.status(200).json({ status: r1 && r1.status, keys: Object.keys(m), goals: Array.isArray(m.goals) ? m.goals.length : null,
+        sample: Array.isArray(m.goals) && m.goals[0] ? Object.keys(m.goals[0]) : null, lineup: m.homeTeam && Array.isArray(m.homeTeam.lineup) ? m.homeTeam.lineup.length : null,
+        message: m.message || null });
+    }
     const kyivDay = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Europe/Kyiv' });
     const now = new Date();
     const from = kyivDay(new Date(now.getTime() - 86400000));

@@ -41,7 +41,7 @@
     'поразок поразки поразка перемог перемоги перемога нічия нічиї нічиїх матч матчі матчів гра ігри голи голів гол рахунок сезон сезоні сезону ' +
     'вдома виїзді гостях найбільші найбільша найбільший найкращий найгірший найнезручніший найзручніший суперник суперники суперника ' +
     'єврокубки єврокубках чемпіонат чемпіонаті ліга лізі ліги україни року роки році рік обігрувало обіграв обігрував грав грали зіграли ' +
-    'результат результати статистика історія останні останній').split(' ');
+    'результат результати статистика історія останні останній англії англія апл').split(' ');
   function findTeams(toks) {
     var found = [], used = {};
     for (var i = 0; i < toks.length; i++) {
@@ -53,7 +53,8 @@
         var n = 1;
         while (n < ws.length && i + n < toks.length && same(toks[i + n], ws[n])) n++;
         var score = n * 1000 + (DB.t[t][3] ? 300 : 0) + Math.min(DB.cnt[t], 299);
-        if (!best || score > best.score) best = { t: t, n: n, score: score };
+        if (!best || score > best.score) best = { t: t, n: n, score: score, alts: [] };
+        if (best && best.t !== t) best.alts.push({ t: t, n: n });
       }
       if (best && found.every(function (f) { return f.t !== best.t; })) {
         found.push(best);
@@ -61,8 +62,16 @@
         i += best.n - 1;
       }
     }
+    // two clubs that never met (e.g. «Арсенал» Kyiv vs «Челсі»): try the namesakes that did
+    if (found.length === 2 && !met(found[0].t, found[1].t)) {
+      outer: for (var a = 0; a < 2; a++) {
+        var alts = (found[a].alts || []).filter(function (x) { return x.n === found[a].n; });
+        for (var k = 0; k < alts.length; k++) if (met(alts[k].t, found[1 - a].t)) { found[a] = { t: alts[k].t }; break outer; }
+      }
+    }
     return found.map(function (f) { return f.t; });
   }
+  function met(x, y) { return DB.m.some(function (m) { return (m[1] === x && m[2] === y) || (m[1] === y && m[2] === x); }); }
 
   function parse(q) {
     var n = norm(q), toks = n.split(/\s+/).filter(Boolean);
@@ -80,7 +89,8 @@
     }
     if (/єврокуб|європ|ліг[аиі] чемпіон|ліг[аиі] європ|ліг[аиі] конференц|уєфа/.test(n)) { f.comp = [2, 3, 4, 5, 6]; f.label.push('єврокубки'); }
     else if (/срср|радянськ/.test(n)) { f.comp = [0]; f.label.push('чемпіонат СРСР'); }
-    else if (/чемпіонат|упл|прем.?єр|лізі|ліги україни/.test(n)) { f.comp = [0, 1]; f.label.push('чемпіонати'); }
+    else if (/англ|апл/.test(n)) { f.comp = [7]; f.label.push('Прем’єр-ліга Англії'); }
+    else if (/чемпіонат|упл|прем.?єр|лізі|ліги україни/.test(n)) { f.comp = [0, 1, 7]; f.label.push('чемпіонати'); }
     if (/вдома|домашн/.test(n)) { f.home = true; f.label.push('вдома'); }
     else if (/виїзд|в гостях|гостьов/.test(n)) { f.home = false; f.label.push('на виїзді'); }
     var teams = findTeams(toks);
@@ -111,7 +121,7 @@
     return r;
   }
   var nm = function (t) { return DB.t[t][1]; };
-  var ln = function (t) { return DB.t[t][0] ? '<a href="/team/' + DB.t[t][0] + '/">' + esc(nm(t)) + '</a>' : esc(nm(t)); };
+  var ln = function (t) { return DB.t[t][0] ? '<a href="' + (DB.t[t][4] || '/team/' + DB.t[t][0] + '/') + '">' + esc(nm(t)) + '</a>' : esc(nm(t)); };
 
   function table(ms, limit) {
     limit = limit || 15;
