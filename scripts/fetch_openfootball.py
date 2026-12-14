@@ -74,6 +74,15 @@ def parse(text, y0):
     return played, fixtures
 
 
+SITE_API = 'https://whatif-sport.com'
+FD_COMP = {'eng': 'PL'}
+
+
+def norm_fd(x):
+    import re
+    return re.sub(r'\s+', ' ', re.sub(r'\b(a?fc|cf)\b|[^a-z0-9 ]', ' ', x.lower().replace('&', ' and '))).strip()
+
+
 def history_ht(code, div, alias):
     """Half-time scores of past seasons from football-data.co.uk (1995/96 →), downloaded once into data/leagues/<code>_ht.json."""
     import csv
@@ -293,6 +302,30 @@ def main():
             print(f'! {code} football-data.co.uk: {ex}')
         if miss:
             print(f'! {code}: unknown team names (add to aliases in data/leagues/{code}_teams.json):', sorted(miss))
+        # results the CSV doesn't have yet (it lags a few days): finished matches from football-data.org via our own cached
+        # /api/fd (the key stays in Vercel), last 4 days
+        try:
+            j = json.loads(get(f'{SITE_API}/api/fd/?back=4'))
+            have = {(m[0], m[1], m[2]) for m in played}
+            pairs = {(m[1], m[2]) for m in played if m[0] >= f'{cur}-07-01'}
+            nal = {norm_fd(k): v for k, v in alias.items()}
+            add2 = 0
+            for m in j.get('matches', []):
+                if m.get('comp') != FD_COMP.get(code) or m.get('status') != 'FINISHED' or m.get('gh') is None:
+                    continue
+                h = next((nal.get(norm_fd(x)) for x in m['home'] if x and nal.get(norm_fd(x))), None)
+                a = next((nal.get(norm_fd(x)) for x in m['away'] if x and nal.get(norm_fd(x))), None)
+                if h and a and (h, a) not in pairs and (m['date'], h, a) not in have:
+                    played.append([m['date'], h, a, m['gh'], m['ga'], None])
+                    pairs.add((h, a))
+                    add2 += 1
+                elif not (h and a):
+                    print(f'! {code} fd.org name: {m["home"]} / {m["away"]}')
+            if add2:
+                print(f'{code}: +{add2} results from football-data.org')
+                fixtures = [f for f in fixtures if (f[2], f[3]) not in pairs]
+        except Exception as ex:
+            print(f'! {code} football-data.org: {ex}')
         out = {'source': 'openfootball (public domain)', 'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
                'matches': sorted(played), 'fixtures': sorted(fixtures), 'stats': stats}
         history_ht(code, div, alias)

@@ -8,7 +8,8 @@ export default async function handler(req, res) {
   try {
     const kyivDay = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Europe/Kyiv' });
     const now = new Date();
-    const from = kyivDay(new Date(now.getTime() - 86400000));
+    const back = Math.min(7, Math.max(1, parseInt((req.query && req.query.back) || '1', 10) || 1));   // the nightly bot asks for 4 days back
+    const from = kyivDay(new Date(now.getTime() - back * 86400000));
     const to = kyivDay(new Date(now.getTime() + 86400000));
     const r = await fetch(`https://api.football-data.org/v4/matches?dateFrom=${from}&dateTo=${to}`, { headers: { 'X-Auth-Token': key } });
     const j = await r.json();
