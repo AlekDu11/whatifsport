@@ -211,3 +211,4 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   `crons`, 04:20 and 21:40 UTC) → api/kick.mjs → workflow_dispatch of fresh.yml; needs Vercel env GH_DISPATCH_TOKEN (owner's
   fine-grained token, Actions read & write on this repo). TODAY is Kyiv date. Home JS switches the picker to the visitor's
   Kyiv day if the page was built on another day (labels Вчора/Сьогодні/Завтра recomputed).
+- Security headers (14.12): HSTS, CSP (self + Google Fonts + news.google.com for the favourites button), Permissions-Policy, COOP, nosniff, frame SAMEORIGIN. No secrets in the repo (GitHub secret scanning + push protection on). Keys live only in Vercel env / GitHub secrets.
