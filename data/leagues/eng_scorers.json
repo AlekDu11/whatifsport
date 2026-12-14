@@ -59,7 +59,18 @@
 "cc": "se"
 },
 {
-"rank": 6,
+"rank": 4,
+"name": "Oli McBurnie",
+"title": "Oli McBurnie",
+"club": "hull-city",
+"club_en": "Hull City",
+"goals": 7,
+"nat": "Scotland",
+"uk": "Олівер Макберні",
+"cc": null
+},
+{
+"rank": 7,
 "name": "Alysson",
 "title": "Alysson (footballer, born 2006)",
 "club": "aston-villa",
@@ -70,7 +81,7 @@
 "cc": "br"
 },
 {
-"rank": 6,
+"rank": 7,
 "name": "Harvey Barnes",
 "title": "Harvey Barnes",
 "club": "newcastle-united",
@@ -81,7 +92,7 @@
 "cc": null
 },
 {
-"rank": 6,
+"rank": 7,
 "name": "Evanilson",
 "title": "Evanilson (footballer, born 1999)",
 "club": "bournemouth",
@@ -92,18 +103,7 @@
 "cc": "br"
 },
 {
-"rank": 6,
-"name": "Oli McBurnie",
-"title": "Oli McBurnie",
-"club": "hull-city",
-"club_en": "Hull City",
-"goals": 6,
-"nat": "Scotland",
-"uk": "Олівер Макберні",
-"cc": null
-},
-{
-"rank": 6,
+"rank": 7,
 "name": "Morgan Rogers",
 "title": "Morgan Rogers",
 "club": "chelsea",
@@ -114,7 +114,7 @@
 "cc": null
 },
 {
-"rank": 6,
+"rank": 7,
 "name": "Marcus Tavernier",
 "title": "Marcus Tavernier",
 "club": "bournemouth",
