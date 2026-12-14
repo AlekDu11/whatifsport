@@ -212,3 +212,12 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   fine-grained token, Actions read & write on this repo). TODAY is Kyiv date. Home JS switches the picker to the visitor's
   Kyiv day if the page was built on another day (labels Вчора/Сьогодні/Завтра recomputed).
 - Security headers (14.12): HSTS, CSP (self + Google Fonts + news.google.com for the favourites button), Permissions-Policy, COOP, nosniff, frame SAMEORIGIN. No secrets in the repo (GitHub secret scanning + push protection on). Keys live only in Vercel env / GitHub secrets.
+
+## Own domain live (14.12.2026): https://whatif-sport.com
+- Vercel: whatif-sport.com (Production), www → apex 308; vercel.json redirects whatifsport.vercel.app → domain (except /api/).
+  Env SITE_URL=https://whatif-sport.com, SITE_INDEX=1. Vercel Web Analytics script (/_vercel/insights/script.js) only when OPEN.
+- Index wave 1 (owner: only filled pages, ≈2 000 URLs): home, about, lists, UPL teams (INDEX_MIN or current), UPL seasons,
+  league pages, blog, UPL players ≥10 games, h2h ≥H2H_INDEX, UPL match pages of the CURRENT season with a report,
+  foreign club pages ≥5 seasons, foreign pairs ≥30 meetings, national teams ≥100 matches, only Ukraine's national pairs (≥3),
+  national players: Ukrainians ≥10 caps or anyone ≥NTP_INDEX=80. Sitemap = only pages without noindex.
+  Next waves after 4–6 weeks of Search Console data: older UPL match pages, more national players/pairs, foreign match pages.

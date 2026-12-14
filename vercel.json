@@ -86,5 +86,29 @@
       "path": "/api/kick",
       "schedule": "40 21 * * *"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "whatifsport.vercel.app"
+        }
+      ],
+      "destination": "https://whatif-sport.com/$1",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.whatif-sport.com"
+        }
+      ],
+      "destination": "https://whatif-sport.com/:path*",
+      "permanent": true
+    }
   ]
 }

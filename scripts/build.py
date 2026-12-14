@@ -27,6 +27,7 @@ DIST = ROOT / 'dist'
 SITE = os.environ.get('SITE_URL') or ('https://' + os.environ['VERCEL_PROJECT_PRODUCTION_URL'] if os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') else 'https://whatifsport.vercel.app')
 OPEN = os.environ.get('SITE_INDEX') == '1'
 # Google «Додати у вибране» (Preferred Sources) — only on our own indexed domain: a noindex vercel.app address is useless as a source.
+VA_JS = '<script defer src="/_vercel/insights/script.js"></script>' if OPEN else ''   # Vercel Web Analytics (no cookies)
 GFAV_JS = '<script async src="https://news.google.com/swg/js/v1/publisher.js"></script>' if OPEN else ''
 GFAV = ('<div class="gfav"><span>Хочете бачити WhatIfSpot частіше в Google?</span><div google-favorites-btn data-theme="dark" data-lang="uk"></div></div>'
         if OPEN else '')
@@ -387,7 +388,7 @@ def head(title, desc, path, index=True, extra='', image=None):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#0B0E13">
-<link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{GFAV_JS}{extra}</head><body>
+<link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{GFAV_JS}{VA_JS}{extra}</head><body>
 <header class="bar"><div class="wrap"><nav class="top"><a class="logo" href="/">WhatIf<span>Spot</span></a>
 <div class="search"><input id="qs" type="search" placeholder="Команда або гравець" aria-label="Знайти команду або гравця" autocomplete="off"><div id="qsr" class="qsr" hidden></div></div>
 {MENU}</nav></div></header>
@@ -3207,7 +3208,7 @@ def match_page(key, m):
     schema = {'@context': 'https://schema.org', '@type': 'SportsEvent', 'name': f'{nh} — {na}', 'startDate': d + (f'T{tm}:00+02:00' if tm else ''),
               'sport': 'Football', 'homeTeam': {'@type': 'SportsTeam', 'name': nh}, 'awayTeam': {'@type': 'SportsTeam', 'name': na},
               'location': {'@type': 'Place', 'name': T.get(h, {}).get('city', 'Україна')}, 'url': SITE + u}
-    p = [head(title, desc[:300], u, index=bool(r)), crumbs((f'УПЛ {lab}', f'/league/upl/{slug_season(lab)}/'), (f'{short(h)} — {short(a)}', None)),
+    p = [head(title, desc[:300], u, index=bool(r) and lab == CUR), crumbs((f'УПЛ {lab}', f'/league/upl/{slug_season(lab)}/'), (f'{short(h)} — {short(a)}', None)),
          tabbed(hero, tabs), ld(schema), foot()]
     return u, bool(r), '\n'.join(p)
 
@@ -3758,7 +3759,7 @@ def nt_h2h_page(a, b):
     faq = qa_block([(f'Скільки матчів зіграли {an} і {bn}?', f'{n} {plural(n, "матч", "матчі", "матчів")} з 1992 року: {W} перемог — {an}, {D} нічиїх, {L} перемог — {bn}; м’ячі {GF}:{GA}.'),
                     (f'Коли востаннє грали {an} і {bn}?', f'{day(last[0])}: {cname(last[1])} {last[3]}:{last[4]} {cname(last[2])} ({tname(last[5])}).')])
     u = nt_h2h_url(a, b)
-    idx = n >= (3 if NT in (a, b) else 10)
+    idx = NT in (a, b) and n >= 3          # wave 1: Ukraine's pairs only
     p = [head(f'{an} — {bn}: історія матчів збірних, рахунки, статистика | WhatIfSpot',
               f'{an} — {bn}: {n} {plural(n, "матч", "матчі", "матчів")} ({W}–{D}–{L}), перша й остання зустріч, найбільші перемоги, хто забивав, усі результати.', u, idx),
          crumbs(('Збірні', '/zbirni/'), (an, nt_url(a)), (bn, None)),
@@ -3807,7 +3808,7 @@ def nt_index_page():
 # ---------- national team players (Wikidata, CC0): /gravets/<name>-<qid>/ ----------
 _NP = load('nt_players.json', {}).get('teams', {})
 NTP_MIN = 10                           # a player page needs this many caps (or a current spell that started in 2022+)
-NTP_INDEX = 20                         # …and is indexable from this many caps
+NTP_INDEX = 80                         # …and is indexable from this many caps
 NTP = {}                               # qid → dict
 for _team, _blk in _NP.items():
     for _r in _blk.get('players', []):
@@ -3989,7 +3990,7 @@ def ntp_page(q):
     if p['club']:
         qa.append((f'За який клуб грає {nm}?', f'{p["club"]}' + (f' ({cname(p["cc"])}).' if p['cc'] else '.')))
     u = ntp_url(q)
-    idx = caps >= NTP_INDEX
+    idx = (t == NT and caps >= 10) or caps >= NTP_INDEX          # wave 1: Ukrainians + the most capped
     pg = [head(f'{nm}: збірна {cgen(t)}, матчі, голи, профіль | WhatIfSpot',
                f'{nm} — {p["pos"] or "гравець"} збірної {cgen(t)}: {caps} матчів і {goals} голів за збірну' + (f', {age} років' if age else '') + (f', клуб — {p["club"]}' if p['club'] else '') + '.', u, idx),
           crumbs(('Збірні', '/zbirni/'), (cname(t), nt_url(t)), (nm, None)), tabbed(hero, [('x', '', body)], None), qa_block(qa),
@@ -5113,11 +5114,11 @@ def lg_h2h_page(a, b):
                     (f'Коли востаннє грали «{an}» і «{bn}»?', lines[0].split(' — ', 1)[1])] + faq_more)
     u = lg_h2h_url(a, b)
     p_ = [head(f'{an} — {bn}: історія матчів у Прем’єр-лізі, статистика | WhatIfSpot',
-               f'{an} — {bn}: {len(ms)} матчів у Прем’єр-лізі з 1992 року ({W}–{D}–{L_}), остання зустріч, найбільші перемоги, усі результати.', u, len(ms) >= 20),
+               f'{an} — {bn}: {len(ms)} матчів у Прем’єр-лізі з 1992 року ({W}–{D}–{L_}), остання зустріч, найбільші перемоги, усі результати.', u, len(ms) >= 30),
           crumbs(('Ліги', '/liha/'), (LG_COUNTRY[LG_TEAM[a]][0], lg_league_url(LG_TEAM[a])), (f'{an} — {bn}', None)),
           tabbed(hero, [('ohliad', 'Огляд', f'<section class="two ov-grid"><div class="col">{story}{nxt_html}</div><div class="col">{ins_html}</div></section>'),
                         ('matchi', 'Усі матчі', allm), ('sezony', 'По сезонах', by_season)]), faq, foot()]
-    return u, len(ms) >= 20, '\n'.join(p_)
+    return u, len(ms) >= 30, '\n'.join(p_)
 
 
 def lg_season_rounds(code, lab):
@@ -6283,6 +6284,14 @@ def main():
         shutil.copytree(ROOT / 'src/covers', DIST / 'covers')
     write('/404.html', head('Сторінку не знайдено | WhatIfSpot', '', '/404', False) +
           '<section class="hero"><h1 class="h">Такої сторінки немає</h1><p><a href="/">На головну</a> · <a href="/teams/">Усі команди</a></p></section>' + foot())
+    # the sitemap lists only pages that are open to Google (no noindex): Google should not be sent to pages we keep closed
+    def _open(u):
+        f = DIST / u.strip('/') / 'index.html' if u != '/' else DIST / 'index.html'
+        try:
+            return 'name="robots" content="noindex' not in f.read_text(encoding='utf-8')[:4000]
+        except OSError:
+            return False
+    urls = [u for u in dict.fromkeys(urls) if _open(u)]
     (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                       ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod></url>\n' for u in urls) + '</urlset>\n')
     (DIST / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
