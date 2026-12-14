@@ -221,3 +221,8 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   foreign club pages ≥5 seasons, foreign pairs ≥30 meetings, national teams ≥100 matches, only Ukraine's national pairs (≥3),
   national players: Ukrainians ≥10 caps or anyone ≥NTP_INDEX=80. Sitemap = only pages without noindex.
   Next waves after 4–6 weeks of Search Console data: older UPL match pages, more national players/pairs, foreign match pages.
+- Index wave 1 tightened the same night (owner: «ще менше», only the strongest pages) → ≈480 URLs: home, lists, official UPL
+  seasons (2015/16 →), UPL clubs current or ≥500 matches, UPL players ≥12 games this season, UPL h2h ≥50 meetings, all blog
+  stories, EPL league + current season + 20 current clubs, /zbirni/ + Ukraine + Ukraine pairs ≥6, Ukraine players ≥25 caps.
+  Everything else noindex (match pages, foreign pairs, other national teams/players, old seasons). Titles > 68 chars drop
+  « | WhatIfSpot». Open the next layer only after Search Console shows the first pages indexed and getting impressions.

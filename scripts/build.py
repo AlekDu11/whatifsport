@@ -378,6 +378,8 @@ def menu():
 
 def head(title, desc, path, index=True, extra='', image=None):
     MENU = menu()
+    if len(title) > 68 and title.endswith(' | WhatIfSpot'):      # Google cuts ~60–70 chars: keep the words, drop the brand
+        title = title[:-len(' | WhatIfSpot')]
     robots = '' if (index and OPEN) else '<meta name="robots" content="noindex,follow">'
     return f'''<!doctype html><html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1525,7 +1527,7 @@ def season_page(label):
     title = f'УПЛ {label}: таблиця, результати, лідери' + (' і розклад' if cur else ' і чемпіон') + ' | WhatIfSpot'
     desc = (f'Прем’єр-ліга {label}: турнірна таблиця, ' + (f'лідер — {name(rows[0][0])}, форма команд, розклад найближчого туру, бомбардири, огляди турів.' if cur and rows else
             f'чемпіон — {name(ch)}, найкраща атака й оборона, результати.' if ch else 'результати і статистика сезону.'))
-    p = [head(title, desc, f'/league/upl/{slug_season(label)}/', True), crumbs(('Прем’єр-ліга', '/league/upl/'), (label, None))]
+    p = [head(title, desc, f'/league/upl/{slug_season(label)}/', official), crumbs(('Прем’єр-ліга', '/league/upl/'), (label, None))]
     i = SEASONS.index(label)
     nav = ''.join(f'<a class="pill" href="/league/upl/{slug_season(SEASONS[j])}/">{"← " if j < i else ""}{e(SEASONS[j])}{" →" if j > i else ""}</a>'
                   for j in (i - 1, i + 1) if 0 <= j < len(SEASONS))
@@ -2231,7 +2233,7 @@ def section_of(a):
 
 # ---------- head-to-head pages (long-tail SEO: «Динамо Шахтар історія зустрічей», «скільки разів … обіграв …») ----------
 H2H_MIN = 8          # a page exists for every pair of Ukrainian clubs with at least this many meetings
-H2H_INDEX = 30       # …but only pairs with this many are open to Google for now (grow the index slowly)
+H2H_INDEX = 50       # …but only pairs with this many are open to Google for now (grow the index slowly)
 
 
 def h2h_pairs():
@@ -3208,7 +3210,7 @@ def match_page(key, m):
     schema = {'@context': 'https://schema.org', '@type': 'SportsEvent', 'name': f'{nh} — {na}', 'startDate': d + (f'T{tm}:00+02:00' if tm else ''),
               'sport': 'Football', 'homeTeam': {'@type': 'SportsTeam', 'name': nh}, 'awayTeam': {'@type': 'SportsTeam', 'name': na},
               'location': {'@type': 'Place', 'name': T.get(h, {}).get('city', 'Україна')}, 'url': SITE + u}
-    p = [head(title, desc[:300], u, index=bool(r) and lab == CUR), crumbs((f'УПЛ {lab}', f'/league/upl/{slug_season(lab)}/'), (f'{short(h)} — {short(a)}', None)),
+    p = [head(title, desc[:300], u, index=False), crumbs((f'УПЛ {lab}', f'/league/upl/{slug_season(lab)}/'), (f'{short(h)} — {short(a)}', None)),
          tabbed(hero, tabs), ld(schema), foot()]
     return u, bool(r), '\n'.join(p)
 
@@ -3722,9 +3724,9 @@ def nt_team_page(t):
                    + ([(f'У скількох фінальних турнірах грала збірна {title_nm}?', f'{len(years)}: ' + ', '.join(f'{NT_BIG[tt]}-{y}' for tt, y in sorted(years, key=lambda k: k[1])) + '.')] if years else []))
     u = nt_url(t)
     p = [head(f'Збірна {title_nm} з футболу: матчі, суперники, бомбардири, статистика | WhatIfSpot',
-              f'Збірна {title_nm}: {n} матчів з {first[:4]} року ({W}–{D}–{L}), останні результати, фінальні турніри, найбільші перемоги, бомбардири і всі суперники.', u, n >= 100),
+              f'Збірна {title_nm}: {n} матчів з {first[:4]} року ({W}–{D}–{L}), останні результати, фінальні турніри, найбільші перемоги, бомбардири і всі суперники.', u, t == NT),
          crumbs(('Збірні', '/zbirni/'), (cname(t), None)), tabbed(hero, tabs, '#1E5BB8' if t == NT else None), faq, foot()]
-    return u, n >= 100, '\n'.join(p)
+    return u, t == NT, '\n'.join(p)
 
 
 def nt_h2h_page(a, b):
@@ -3759,7 +3761,7 @@ def nt_h2h_page(a, b):
     faq = qa_block([(f'Скільки матчів зіграли {an} і {bn}?', f'{n} {plural(n, "матч", "матчі", "матчів")} з 1992 року: {W} перемог — {an}, {D} нічиїх, {L} перемог — {bn}; м’ячі {GF}:{GA}.'),
                     (f'Коли востаннє грали {an} і {bn}?', f'{day(last[0])}: {cname(last[1])} {last[3]}:{last[4]} {cname(last[2])} ({tname(last[5])}).')])
     u = nt_h2h_url(a, b)
-    idx = NT in (a, b) and n >= 3          # wave 1: Ukraine's pairs only
+    idx = NT in (a, b) and n >= 6          # wave 1: Ukraine's main rivals only
     p = [head(f'{an} — {bn}: історія матчів збірних, рахунки, статистика | WhatIfSpot',
               f'{an} — {bn}: {n} {plural(n, "матч", "матчі", "матчів")} ({W}–{D}–{L}), перша й остання зустріч, найбільші перемоги, хто забивав, усі результати.', u, idx),
          crumbs(('Збірні', '/zbirni/'), (an, nt_url(a)), (bn, None)),
@@ -3990,7 +3992,7 @@ def ntp_page(q):
     if p['club']:
         qa.append((f'За який клуб грає {nm}?', f'{p["club"]}' + (f' ({cname(p["cc"])}).' if p['cc'] else '.')))
     u = ntp_url(q)
-    idx = (t == NT and caps >= 10) or caps >= NTP_INDEX          # wave 1: Ukrainians + the most capped
+    idx = t == NT and caps >= 25          # wave 1: Ukraine's established players only
     pg = [head(f'{nm}: збірна {cgen(t)}, матчі, голи, профіль | WhatIfSpot',
                f'{nm} — {p["pos"] or "гравець"} збірної {cgen(t)}: {caps} матчів і {goals} голів за збірну' + (f', {age} років' if age else '') + (f', клуб — {p["club"]}' if p['club'] else '') + '.', u, idx),
           crumbs(('Збірні', '/zbirni/'), (cname(t), nt_url(t)), (nm, None)), tabbed(hero, [('x', '', body)], None), qa_block(qa),
@@ -5038,7 +5040,7 @@ def lg_club_page(t):
         f = nxt[0]
         qa.append((f'Коли наступний матч «{nm}»?', f'{day(f[0])}{", " + f[1] if f[1] else ""}: {lg_name(f[2])} — {lg_name(f[3])}.'))
     p_ = [head(f'{nm}: Прем’єр-ліга, сезони, суперники, гравці | WhatIfSpot',
-               f'«{nm}» ({country}) у Прем’єр-лізі з 1992 року: {len(places)} сезонів, {len(titles)} титулів, місця по сезонах, суперники, матчі й гравці збірних.', lg_url(t), len(places) >= 5),
+               f'«{nm}» ({country}) у Прем’єр-лізі з 1992 року: {len(places)} сезонів, {len(titles)} титулів, місця по сезонах, суперники, матчі й гравці збірних.', lg_url(t), lg_state(t) is not None),
           crumbs(('Ліги', '/liha/'), (country, lg_league_url(code)), (nm, None)), tabbed(hero, tabs, (cfg.get('kit') or ['#3A4A5C'])[0] if (cfg.get('kit') or ['#3A4A5C'])[0].upper() not in ('#FFFFFF', '#FFF200', '#FBEE23', '#FDB913') else (cfg.get('kit') or ['', '#3A4A5C'])[1]), qa_block(qa),
           ld({'@context': 'https://schema.org', '@type': 'SportsTeam', 'name': nm, 'sport': 'Football', 'sameAs': f'https://www.wikidata.org/wiki/{cfg["qid"]}' if cfg.get('qid') else None}), foot()]
     return '\n'.join(p_)
@@ -5114,11 +5116,11 @@ def lg_h2h_page(a, b):
                     (f'Коли востаннє грали «{an}» і «{bn}»?', lines[0].split(' — ', 1)[1])] + faq_more)
     u = lg_h2h_url(a, b)
     p_ = [head(f'{an} — {bn}: історія матчів у Прем’єр-лізі, статистика | WhatIfSpot',
-               f'{an} — {bn}: {len(ms)} матчів у Прем’єр-лізі з 1992 року ({W}–{D}–{L_}), остання зустріч, найбільші перемоги, усі результати.', u, len(ms) >= 30),
+               f'{an} — {bn}: {len(ms)} матчів у Прем’єр-лізі з 1992 року ({W}–{D}–{L_}), остання зустріч, найбільші перемоги, усі результати.', u, False),
           crumbs(('Ліги', '/liha/'), (LG_COUNTRY[LG_TEAM[a]][0], lg_league_url(LG_TEAM[a])), (f'{an} — {bn}', None)),
           tabbed(hero, [('ohliad', 'Огляд', f'<section class="two ov-grid"><div class="col">{story}{nxt_html}</div><div class="col">{ins_html}</div></section>'),
                         ('matchi', 'Усі матчі', allm), ('sezony', 'По сезонах', by_season)]), faq, foot()]
-    return u, len(ms) >= 30, '\n'.join(p_)
+    return u, False, '\n'.join(p_)
 
 
 def lg_season_rounds(code, lab):
@@ -5464,7 +5466,7 @@ def lg_season_page(code, lab):
     u = lg_league_url(code, lab)
     p_ = [head(f'Прем’єр-ліга {lab}: таблиця, результати по турах, статистика | WhatIfSpot',
                f'Англійська Прем’єр-ліга {lab}: таблиця, результати по турах, шлях сезону, {"лідер" if cur else "чемпіон"} — {lg_name(rows[0][0]) if rows else ""}, найкраща атака й оборона.',
-               u, True),
+               u, lab == lg_cur(code)),
           crumbs(('Ліги', '/liha/'), (country, lg_league_url(code)), (lab, None)), tabbed(hero, tabs), foot()]
     return u, '\n'.join(p_)
 
@@ -5783,7 +5785,7 @@ def player_page(k):
     title = f'{nm} — {POS_ACC.get(pos, "футболіст")} «{name(club)}»: статистика {P_SEASON}, матчі, вік | WhatIfSpot'
     desc = (f'{nm} ({p["name"]}), {POS_ACC.get(pos, "футболіст")} «{name(club)}»' + (f', {age} {plural(age, "рік", "роки", "років")}' if age else '')
             + f'. Сезон {P_SEASON}: {apps} {plural(apps, "матч", "матчі", "матчів")}, {num(mins)} хв, ' + (f'{cs} «сухих»' if gk else f'{g} {plural(g, "гол", "голи", "голів")}') + '. Усі матчі й профіль.')
-    idx = apps >= 10          # open player pages to Google gradually (regulars first)
+    idx = apps >= 12          # open player pages to Google gradually (regulars first)
     pg = [head(title, desc, url, idx, ''.join(ld(x) for x in schema)), crumbs(('Команди', '/teams/'), (name(club), f'/team/{club}/#sklad'), (nm, None))]
     col = COLORS.get(club)
     style = f' style="--club:{col}"' if col else ''
@@ -6165,7 +6167,7 @@ def main():
                                            for a in sorted(ARTICLES, key=lambda a: a.get('date', ''), reverse=True)[:80]], ensure_ascii=False))
     urls = ['/', '/teams/', '/about/', '/league/upl/', '/league/ussr/', '/blog/']
     for tid, S in stats.items():
-        idx = S['n'] >= INDEX_MIN or tid in CURRENT
+        idx = tid in CURRENT or S['n'] >= 500
         write(f'/team/{tid}/', team_page(tid, S, idx))
         if idx:
             urls.append(f'/team/{tid}/')
