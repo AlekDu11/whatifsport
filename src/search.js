@@ -278,6 +278,20 @@ window.wisLive();
   // live rows change status while the page is open: re-filter every minute
   setInterval(apply, 60000);
   apply();
+  // the page was built earlier (the bot runs at night): if the visitor's Kyiv date is another day, relabel the picker and show that day
+  const kyivDay = (off) => new Date(Date.now() + off * 864e5).toLocaleDateString('en-CA', { timeZone: 'Europe/Kyiv' });
+  const today = kyivDay(0);
+  if (sel.value !== today && Array.from(sel.options).some((o) => o.value === today)) {
+    const names = { [kyivDay(-1)]: 'Вчора', [today]: 'Сьогодні', [kyivDay(1)]: 'Завтра' };
+    Array.from(sel.options).forEach((o) => {
+      if (names[o.value]) o.textContent = names[o.value];
+      else if (/Вчора|Сьогодні|Завтра/.test(o.textContent)) {
+        const d = new Date(o.value + 'T12:00:00');
+        o.textContent = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][d.getDay()] + ' ' + o.value.slice(8) + '/' + o.value.slice(5, 7);
+      }
+    });
+    go(today);
+  }
 })();
 
 

@@ -207,3 +207,7 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   (`upl_table_centre`: official table + home/away, form, over/under, HT/FT from report goal minutes, scorers from players.json)
   · Склад (+ yellow/red) · Історія · Новини. Foreign clubs: Огляд · Результати · Календар · Таблиця (`lg_table_centre` with the
   club highlighted) · Сезони · Суперники · Усі матчі · Гравці. Generic `table_centre(ms, nm, ht, scorers, hl, main_html)`.
+- Freshness (14.12): GitHub schedule unreliable (13.12 ran 15 h late, 14.12 morning run never came). Vercel Cron (vercel.json
+  `crons`, 04:20 and 21:40 UTC) → api/kick.mjs → workflow_dispatch of fresh.yml; needs Vercel env GH_DISPATCH_TOKEN (owner's
+  fine-grained token, Actions read & write on this repo). TODAY is Kyiv date. Home JS switches the picker to the visitor's
+  Kyiv day if the page was built on another day (labels Вчора/Сьогодні/Завтра recomputed).

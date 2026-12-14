@@ -17,7 +17,7 @@ import os
 import re
 import shutil
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +31,8 @@ GFAV_JS = '<script async src="https://news.google.com/swg/js/v1/publisher.js"></
 GFAV = ('<div class="gfav"><span>Хочете бачити WhatIfSpot частіше в Google?</span><div google-favorites-btn data-theme="dark" data-lang="uk"></div></div>'
         if OPEN else '')
 INDEX_MIN = 200                      # a team page is indexable from this many matches (grow the index slowly)
-TODAY = date.today().isoformat()
+from zoneinfo import ZoneInfo
+TODAY = datetime.now(ZoneInfo('Europe/Kyiv')).date().isoformat()   # the bot runs in UTC: a build after 21:00 UTC is already «tomorrow» in Kyiv
 e = html.escape
 
 
