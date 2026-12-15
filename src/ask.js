@@ -203,20 +203,33 @@
     return html + '<p class="note">Останні матчі:</p>' + table(ms.slice().reverse());
   }
 
+  var FOOT = '<p class="note ans-foot">Пораховано з бази матчів WhatIfSpot. Кубки України та нижчі ліги поки не враховані.</p>';
+  function show(q, note) {
+    out.hidden = false;
+    out.innerHTML = (note ? '<p class="note">Зрозумів питання як: «' + esc(note) + '»</p>' : '') + answer(q) + FOOT;
+    var more = out.querySelector('.more');
+    if (more) more.onclick = function () { expandAll(q); };
+  }
   function run(q) {
     if (!q.trim()) return;
     load(function () {
-      out.hidden = false;
-      out.innerHTML = answer(q) + '<p class="note ans-foot">Пораховано з бази матчів WhatIfSpot. Кубки України та нижчі ліги поки не враховані.</p>';
-      var more = out.querySelector('.more');
-      if (more) more.onclick = function () { expandAll(q); };
+      // our own parser first; for questions it doesn't get (no club found, or long free-form wording) ask Gemini to
+      // rephrase it into our query words — the numbers are still computed here, from our data
+      var P = parse(q), simple = q.trim().split(/\s+/).length <= 6;
+      if (P.teams.length && simple) return show(q);
+      out.hidden = false; out.innerHTML = '<div class="note">Розбираю питання…</div>';
+      var done = false, t = setTimeout(function () { if (!done) { done = true; show(q); } }, 6000);
+      fetch('/api/ask/?q=' + encodeURIComponent(q.trim().toLowerCase())).then(function (r) { return r.json(); }).then(function (j) {
+        if (done) return; done = true; clearTimeout(t);
+        if (j && j.q && parse(j.q).teams.length) show(j.q, j.q); else show(q);
+      }).catch(function () { if (!done) { done = true; clearTimeout(t); show(q); } });
     });
   }
   function expandAll(q) {
     // re-render the same answer with every match listed
     var old = table;
     table = function (ms) { return old(ms, ms.length); };
-    out.innerHTML = answer(q) + '<p class="note ans-foot">Пораховано з бази матчів WhatIfSpot. Кубки України та нижчі ліги поки не враховані.</p>';
+    out.innerHTML = answer(q) + FOOT;
     table = old;
   }
   form.addEventListener('submit', function (ev) { ev.preventDefault(); run(input.value); });
