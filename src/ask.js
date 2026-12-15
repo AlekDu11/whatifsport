@@ -148,7 +148,11 @@
       var other = T.filter(function (t) { return DB.t[t][1].split(' ')[0] !== DB.t[home][1].split(' ')[0]; });
       T = [home].concat(other.slice(0, 1));
     }
-    if (!T.length) return '<p>Не впізнав жодної команди в питанні. Спробуйте, наприклад: «Динамо проти Шахтаря після 2014» або «найбільші перемоги Карпат».</p>';
+    if (!T.length) {
+      var L = leagueAnswer(P, q);
+      if (L) return L;
+      return '<p>Не впізнав жодної команди в питанні. Спробуйте, наприклад: «Динамо проти Шахтаря після 2014», «найсильніші команди УПЛ з 2015» або «найбільші перемоги в АПЛ».</p>';
+    }
     var a = T[0], b = T.length > 1 ? T[1] : null, html = '', ms, r;
     var scope = f.label.length ? ' (' + f.label.join(', ') + ')' : '';
     if (b != null) {
@@ -210,18 +214,71 @@
     var more = out.querySelector('.more');
     if (more) more.onclick = function () { expandAll(q); };
   }
+  // questions about a whole league, with no club named: «яка найсильніша команда», «найкраща атака АПЛ з 2010», «найбільші перемоги»
+  function leagueIntent(q) {
+    var n = norm(q);
+    if (/найсильніш|найкращ\S* (команд|клуб)|рейтинг|найуспішніш|топ.?\d* (команд|клуб)|хто найчастіше (виграва|перемага)|найбільше перемог|сильнійш/.test(n)) return 'rank';
+    if (/атак|найбільше (голів|забива)|забивн/.test(n)) return 'attack';
+    if (/оборон|найменше пропуск|захист/.test(n)) return 'defence';
+    if (/найбільш\S* (перемог|розгром|рахун)|розгром/.test(n)) return 'big';
+    if (/результатив|найбільше голів у матч/.test(n)) return 'goals';
+    return null;
+  }
+  function leagueAnswer(P, q) {
+    var it = leagueIntent(q);
+    if (!it) return null;
+    var f = P.f, comp = f.comp && f.comp.length === 1 ? f.comp : (f.comp && f.comp.indexOf(7) >= 0 && !/україн|упл/.test(norm(q)) && /англ|апл/.test(norm(q)) ? [7] : [1]);
+    var cname = comp[0] === 7 ? 'Прем’єр-ліга Англії' : comp[0] === 0 ? 'чемпіонат СРСР' : 'чемпіонат України';
+    var ms = DB.m.filter(function (m) { return comp.indexOf(m[5]) >= 0 && m[0] >= f.from && m[0] <= f.to; });
+    if (!ms.length) return '<p>У базі немає матчів за цим запитом.</p>';
+    var span = String(ms[0][0]).slice(0, 4) + '–' + String(ms[ms.length - 1][0]).slice(0, 4);
+    var scope = cname + ', ' + (f.label.filter(function (x) { return !/чемпіонат|єврокуб|англ/i.test(x); }).join(', ') || span);
+    if (it === 'big' || it === 'goals') {
+      var srt = ms.slice().sort(function (x, y) { return it === 'big' ? Math.abs(y[3] - y[4]) - Math.abs(x[3] - x[4]) || (y[3] + y[4]) - (x[3] + x[4]) : (y[3] + y[4]) - (x[3] + x[4]) || Math.abs(y[3] - y[4]) - Math.abs(x[3] - x[4]); });
+      var top = srt[0];
+      return '<p class="ans-h">' + (it === 'big' ? 'Найбільші перемоги' : 'Найрезультативніші матчі') + ' (' + esc(scope) + ')</p><p>' +
+        (it === 'big' ? 'Рекорд — ' + ln(top[1]) + ' ' + top[3] + ':' + top[4] + ' ' + ln(top[2]) + ', ' + fmt(top[0]) + '.' : 'Рекорд — ' + (top[3] + top[4]) + ' ' + pl(top[3] + top[4], 'гол', 'голи', 'голів') + ': ' + ln(top[1]) + ' ' + top[3] + ':' + top[4] + ' ' + ln(top[2]) + ', ' + fmt(top[0]) + '.') +
+        '</p><p class="note">З ' + ms.length + ' ' + pl(ms.length, 'матчу', 'матчів', 'матчів') + ' у базі:</p>' + table(srt);
+    }
+    var by = {};
+    ms.forEach(function (m) {
+      [[m[1], m[3], m[4]], [m[2], m[4], m[3]]].forEach(function (x) {
+        var r = by[x[0]] || (by[x[0]] = { n: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 });
+        r.n++; r.gf += x[1]; r.ga += x[2]; if (x[1] > x[2]) r.w++; else if (x[1] === x[2]) r.d++; else r.l++;
+      });
+    });
+    var mx = 0; Object.keys(by).forEach(function (k) { mx = Math.max(mx, by[k].n); });
+    var list = Object.keys(by).map(function (k) { return [+k, by[k]]; }).filter(function (x) { return x[1].n >= Math.max(10, mx * 0.25); });
+    var key = it === 'attack' ? function (r) { return r.gf / r.n; } : it === 'defence' ? function (r) { return -r.ga / r.n; } : function (r) { return (3 * r.w + r.d) / r.n; };
+    list.sort(function (x, y) { return key(y[1]) - key(x[1]) || y[1].n - x[1].n; });
+    var d2 = function (v) { return v.toFixed(2).replace('.', ','); };
+    var lead = list[0], r0 = lead[1];
+    var head = it === 'attack' ? 'Найкраща атака' : it === 'defence' ? 'Найнадійніша оборона' : 'Найсильніші команди';
+    var sent = it === 'attack' ? ln(lead[0]) + ' забиває найбільше — ' + d2(r0.gf / r0.n) + ' гола за матч.' :
+      it === 'defence' ? ln(lead[0]) + ' пропускає найменше — ' + d2(r0.ga / r0.n) + ' за матч.' :
+      ln(lead[0]) + ' — найсильніший за очками за матч: ' + d2((3 * r0.w + r0.d) / r0.n) + ' (' + pct(r0.w, r0.n) + ' перемог у ' + r0.n + ' ' + pl(r0.n, 'матчі', 'матчах', 'матчах') + ').';
+    var rows = list.slice(0, 12).map(function (x, i) {
+      var r = x[1];
+      return '<tr><td class="n pos">' + (i + 1) + '</td><td>' + ln(x[0]) + '</td><td class="n">' + r.n + '</td><td class="n">' + r.w + '–' + r.d + '–' + r.l + '</td><td class="n">' + r.gf + ':' + r.ga + '</td><td class="n b">' +
+        (it === 'attack' ? d2(r.gf / r.n) : it === 'defence' ? d2(r.ga / r.n) : d2((3 * r.w + r.d) / r.n)) + '</td></tr>';
+    }).join('');
+    var col = it === 'attack' ? 'Голів за матч' : it === 'defence' ? 'Пропущено за матч' : 'Очки за матч';
+    return '<p class="ans-h">' + head + ' (' + esc(scope) + ')</p><p>' + sent + '</p><div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Клуб</th><th class="n">Матчі</th><th class="n">В–Н–П</th><th class="n">М’ячі</th><th class="n">' + col + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="note">Рахуємо всі матчі за період (3 очки за перемогу), клуби від ' + Math.max(10, Math.round(mx * 0.25)) + ' матчів. Уточніть роки чи лігу: «найсильніші команди АПЛ з 2010».</p>';
+  }
+
   function run(q) {
     if (!q.trim()) return;
     load(function () {
       // our own parser first; for questions it doesn't get (no club found, or long free-form wording) ask Gemini to
       // rephrase it into our query words — the numbers are still computed here, from our data
       var P = parse(q), simple = q.trim().split(/\s+/).length <= 6;
-      if (P.teams.length && simple) return show(q);
+      if ((P.teams.length || leagueIntent(q)) && simple) return show(q);
       out.hidden = false; out.innerHTML = '<div class="note">Розбираю питання…</div>';
       var done = false, t = setTimeout(function () { if (!done) { done = true; show(q); } }, 6000);
       fetch('/api/ask/?q=' + encodeURIComponent(q.trim().toLowerCase())).then(function (r) { return r.json(); }).then(function (j) {
         if (done) return; done = true; clearTimeout(t);
-        if (j && j.q && parse(j.q).teams.length) show(j.q, j.q); else show(q);
+        if (j && j.q && (parse(j.q).teams.length || leagueIntent(j.q))) show(j.q, j.q); else show(q);
       }).catch(function () { if (!done) { done = true; clearTimeout(t); show(q); } });
     });
   }
