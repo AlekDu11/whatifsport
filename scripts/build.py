@@ -587,12 +587,13 @@ def table_html(label, rows, official, compact=False, highlight=None, start=1, to
         zone = 'z1' if i == 1 else 'z2' if i <= 3 else 'zr' if i > n - 2 and n >= 12 else ''
         hl = ' hl' if tid == highlight or (isinstance(highlight, tuple) and tid in highlight) else ''
         frm = '' if compact else f'<td class="hide-s">{form_html(form_of(tid, label))}</td>'
-        body.append(f'<tr class="{zone}{hl}"><td class="n pos">{i}</td><td>{link(tid, True)}</td><td class="n">{P}</td>'
+        body.append(f'<tr class="{zone}{hl}" data-t="{tid}"><td class="n pos">{i}</td><td>{link(tid, True)}</td><td class="n">{P}</td>'
                     f'<td class="n">{W}</td><td class="n">{D}</td><td class="n">{L}</td>'
                     f'<td class="n hide-s">{GF}:{GA}</td><td class="n">{(f"{GF - GA:+d}" if GF != GA else '0')}</td><td class="n b">{Pts}</td>{frm}</tr>')
     fh = '' if compact else '<th class="hide-s">Останні 5 матчів</th>'
     src = 'Офіційна таблиця upl.ua.' if official else 'Таблиця складена з результатів усіх матчів сезону; при рівності очок — очні матчі, різниця і забиті м’ячі.'
-    return (f'<div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Команда</th><th class="n">І</th><th class="n">В</th>'
+    tag = live_tag('upl', 'all', 'pos,team,p,w,d,l,gfga,gd,pts' + ('' if compact else ',form5f')) if label == CUR else ''
+    return (f'<div class="scroll"><table class="tbl"{tag}><thead><tr><th class="n">#</th><th>Команда</th><th class="n">І</th><th class="n">В</th>'
             f'<th class="n">Н</th><th class="n">П</th><th class="n hide-s">М’ячі</th><th class="n">±</th><th class="n">О</th>{fh}</tr></thead>'
             f'<tbody>{"".join(body)}</tbody></table></div>{"" if compact else FORM_NOTE}<div class="note mt8">{src}</div>')
 
@@ -2619,7 +2620,7 @@ def upl_table_centre(hl=()):
     nm = lambda t: f'{crest(t, 16)} {link(t)}'
     return table_centre(ms, nm, upl_ht(), upl_scorers_html(hl), hl=hl, main_html=table_html(CUR, rows, official, highlight=tuple(hl) if hl else None),
                         note='Загальна — офіційна таблиця upl.ua; вдома і в гостях пораховано з результатів. Форма — останні 5, найсвіжіший праворуч.',
-                        ht_src='Рахунки першого тайму пораховано з протоколів матчів upl.ua.')
+                        ht_src='Рахунки першого тайму пораховано з протоколів матчів upl.ua.', live='upl')
 
 
 # ---------- match reports (data/reports.json from upl.ua): who scored and when ----------
@@ -4250,8 +4251,13 @@ def lg_table(code, lab, upto=None):
     return rows
 
 
+_LGS = {}
+
+
 def lg_seasons(code):
-    return sorted({lg_season(m[0]) for m in LG[code]['matches']})
+    if code not in _LGS:                 # called thousands of times: the match list never changes during a build
+        _LGS[code] = sorted({lg_season(m[0]) for m in LG[code]['matches']})
+    return list(_LGS[code])
 
 
 def lg_cur(code):
@@ -4264,12 +4270,37 @@ def lg_table_html(code, lab, rows, compact=False, hl=()):
     body = ''
     for i, r in enumerate(rows, 1):
         zone = ' z-top' if i <= 4 else ' z-bot' if i > n - 3 and n >= 18 else ''
-        body += (f'<tr class="{"hl" if r[0] in hl else ""}{zone}"><td class="n pos">{i}</td><td>{lg_link(r[0])}</td><td class="n">{r[1]}</td>'
+        body += (f'<tr class="{"hl" if r[0] in hl else ""}{zone}" data-t="{r[0]}"><td class="n pos">{i}</td><td>{lg_link(r[0])}</td><td class="n">{r[1]}</td>'
                  + ('' if compact else f'<td class="n hide-s">{r[2]}</td><td class="n hide-s">{r[3]}</td><td class="n hide-s">{r[4]}</td>')
                  + f'<td class="n hide-s">{r[5]}:{r[6]}</td><td class="n">{r[5] - r[6]:+d}</td><td class="n b">{r[7]}</td></tr>')
     head_ = ('<tr><th class="n">#</th><th>Клуб</th><th class="n">І</th>' + ('' if compact else '<th class="n hide-s">В</th><th class="n hide-s">Н</th><th class="n hide-s">П</th>')
              + '<th class="n hide-s">М’ячі</th><th class="n">РМ</th><th class="n">О</th></tr>')
-    return f'<div class="scroll"><table class="tbl lgt"><thead>{head_}</thead><tbody>{body}</tbody></table></div>'
+    tag = live_tag(code, 'all', 'pos,team,p' + ('' if compact else ',w,d,l') + ',gfga,gd,pts') if lab == lg_cur(code) else ''
+    return f'<div class="scroll"><table class="tbl lgt"{tag}><thead>{head_}</thead><tbody>{body}</tbody></table></div>'
+
+
+_LB = {}
+
+
+def live_built(code):
+    """«last result date#number of results» of the current season at build time — the browser recounts only if the bot has newer."""
+    if code not in _LB:
+        ms = live_ms(code)
+        _LB[code] = f'{ms[-1][0] if ms else ""}#{len(ms)}'
+    return _LB[code]
+
+
+def live_ms(code):
+    if code == 'upl':
+        return sorted(m[:5] for m in DATA['matches'] if m[5] == 'upl' and season_of(m[0], 'upl')[0] == CUR and m[3] is not None)
+    cur = lg_cur(code)
+    return sorted(m[:5] for m in LG[code]['matches'] if lg_season(m[0]) == cur)
+
+
+def live_tag(code, side, cols):
+    """Marks a current-season table for the browser (src/search.js wisTables): it recounts it from data/tables.json, which the
+    bot commits twice a day, so the table is fresh between the weekly deploys."""
+    return f' data-tbl="{code}|{side}" data-cols="{cols}" data-built="{e(live_built(code))}"'
 
 
 def lg_row(m, t=None):
@@ -5146,7 +5177,8 @@ def lg_club_page(t):
     Lo = len(ms) - W - D
     sub = f'{country} · {lgn(code)}' + (f' · заснований у {cfg["founded"]}' if cfg.get('founded') else '')
     star = f'<button type="button" class="mystar" data-club="{t}">☆ Мій клуб</button>' if lg_state(t) else ''
-    hero = f'<div class="ch-top">{lg_badge(t, 72)}<div class="ch-t"><h1 class="h">{e(nm)}</h1><div class="sub">{e(lg_sub(t) or sub)}</div></div>{star}</div>'
+    hl_ = f' data-hero="{code}|{t}|{e(lgn(code, "loc"))} {e(cur)}" data-built="{e(live_built(code))}"' if lg_state(t) else ''
+    hero = f'<div class="ch-top">{lg_badge(t, 72)}<div class="ch-t"><h1 class="h">{e(nm)}</h1><div class="sub"{hl_}>{e(lg_sub(t) or sub)}</div></div>{star}</div>'
     chips = []
     in_cur = cur in places
     if in_cur:
@@ -5504,14 +5536,14 @@ def lg_table_centre(code, lab, hl=()):
                    + f'</tbody></table></div><p class="note">Бомбардири — з англійської Вікіпедії (CC BY-SA), станом на {e(sc.get("asof") or sc.get("updated", ""))}; оновлюється щодня.</p>')
     return table_centre(ms, nm, lg_ht(code), scorers, hl=hl,
                         note='Пораховано з результатів: 3 очки за перемогу, далі різниця і забиті; зняті очки не враховані. Форма — останні 5, найсвіжіший праворуч.',
-                        ht_src='Рахунки першого тайму — football-data.co.uk.')
+                        ht_src='Рахунки першого тайму — football-data.co.uk.', live=code if cur else None)
 
 
 def any_name(t):
     return lg_name(t) if t in LG_TEAM else name(t)
 
 
-def table_centre(ms, nm, ht, scorers='', hl=(), note='', ht_src='', main_html=None):
+def table_centre(ms, nm, ht, scorers='', hl=(), note='', ht_src='', main_html=None, live=None):
     """Flashscore-like box for any league: Таблиця (Загальна/Вдома/В гостях) · Форма · Більше/Менше · HT/FT · Бомбардири.
     ms: [(date, home, away, gh, ga, ...)] of one season; nm(t) → club cell html; ht {(d, h, a): (x, y)}."""
     ms = sorted(m[:5] for m in ms)
@@ -5534,11 +5566,12 @@ def table_centre(ms, nm, ht, scorers='', hl=(), note='', ht_src='', main_html=No
                 r[7].append(('W' if f > g else 'D' if f == g else 'L', f'{day(m[0])}: {any_name(m[1])} {m[3]}:{m[4]} {any_name(m[2])}'))
         order = sorted(rows.items(), key=lambda kv: (-kv[1][6], -(kv[1][4] - kv[1][5]), -kv[1][4], any_name(kv[0])))
         n = len(order)
-        trs = ''.join(f'<tr class="{"hl " if t in hl else ""}{"z-top" if i <= 4 and side == "all" else "z-bot" if side == "all" and i > n - 3 and n >= 18 else ""}"><td class="n pos">{i}</td><td>{nm(t)}</td>'
+        trs = ''.join(f'<tr class="{"hl " if t in hl else ""}{"z-top" if i <= 4 and side == "all" else "z-bot" if side == "all" and i > n - 3 and n >= 18 else ""}" data-t="{t}"><td class="n pos">{i}</td><td>{nm(t)}</td>'
                       f'<td class="n">{r[0]}</td><td class="n hide-s">{r[1]}</td><td class="n hide-s">{r[2]}</td><td class="n hide-s">{r[3]}</td>'
                       f'<td class="n">{r[4]}:{r[5]}</td><td class="n hide-s">{r[4] - r[5]:+d}</td><td class="n b">{r[6]}</td><td class="hide-s">{fsq(r[7][-5:])}</td></tr>'
                       for i, (t, r) in enumerate(order, 1))
-        return ('<div class="scroll"><table class="tbl lgt"><thead><tr><th class="n">#</th><th>Клуб</th><th class="n">І</th><th class="n hide-s">В</th><th class="n hide-s">Н</th>'
+        tag = live_tag(live, side, 'pos,team,p,w,d,l,gfga,gd,pts,form5q') if live else ''
+        return (f'<div class="scroll"><table class="tbl lgt"{tag}><thead><tr><th class="n">#</th><th>Клуб</th><th class="n">І</th><th class="n hide-s">В</th><th class="n hide-s">Н</th>'
                 '<th class="n hide-s">П</th><th class="n">М’ячі</th><th class="n hide-s">РМ</th><th class="n">О</th><th class="hide-s">Форма</th></tr></thead>'
                 f'<tbody>{trs}</tbody></table></div>')
 
@@ -6398,6 +6431,15 @@ def main():
     write('/assets/askp.json', ask_extra())
     write('/assets/now.json', now_json())
     write('/assets/live.json', live_json())
+    # current-season results of every league for the browser (src/search.js wisTables): tables, home/away and form are
+    # recounted from it between deploys; UPL also gets upl.ua's official table (deductions, tie-breaks)
+    tj = {'updated': datetime.now(ZoneInfo('Europe/Kyiv')).strftime('%Y-%m-%d %H:%M'), 'lg': {}}
+    if CUR in TABLES:
+        tj['lg']['upl'] = {'ms': live_ms('upl'),
+                           'official': [r[:8] for r in TABLES[CUR][0]] if TABLES[CUR][1] else None}
+    for code in LG:
+        tj['lg'][code] = {'ms': live_ms(code), 'official': None}
+    (ROOT / 'data/tables.json').write_text(json.dumps(tj, ensure_ascii=False, separators=(',', ':')))
     # final scores of the last days for the browser (src/search.js wisRecent): the bot commits this file twice a day and
     # pages read it from raw.githubusercontent.com, so results show up between the weekly deploys at no cost
     lo = shift(TODAY, -12)

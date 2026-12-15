@@ -269,3 +269,13 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 
 ## Gemini check
 - `ai_write.py pair_check`: every score in the AI text must appear in a facts line together with the clubs named in the same clause (either way round). Otherwise the text is rejected.
+
+## Tables between deploys (since 2026-12-16)
+- **Data file.** build.py writes `data/tables.json`: all current-season results per league, plus UPL's official table. The bot commits it twice a day.
+- **What the browser updates.** Every current-season table is tagged (`live_tag()`: data-tbl="code|all|home|away", data-cols, data-built). `wisTables` in search.js:
+  - recounts a table when tables.json has more results than the page was built with;
+  - updates the numbers and form;
+  - re-orders full tables; zone colours stay with the place, not the club.
+- **Club hero line.** Foreign club pages (`data-hero`) recalculate their place and points line the same way.
+- **What stays static.** Google reads the static HTML. Everything else (patterns, stories, charts) updates with the weekly deploy.
+- **Perf note.** `lg_seasons` is memoised; calling `lg_cur()` inside per-match loops made the build 3× slower.

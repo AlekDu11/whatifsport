@@ -381,6 +381,96 @@ window.wisRecent = function () {
 window.wisRecent();
 
 
+/* Tables between the weekly deploys: every current-season table carries data-tbl="league|all|home|away" and data-cols. The bot
+   commits data/tables.json (all current-season results) twice a day; when it has more results than this page was built with,
+   the browser recounts the table, updates the numbers and form, and re-orders the rows. Google still reads the static table. */
+window.wisTables = function () {
+  const tbls = Array.from(document.querySelectorAll('table[data-tbl]'));
+  const heroes = Array.from(document.querySelectorAll('[data-hero]'));
+  if (!tbls.length && !heroes.length) return;
+  const bust = Math.floor(Date.now() / 6e5);
+  fetch('https://raw.githubusercontent.com/AlekDu11/whatifsport/main/data/tables.json?v=' + bust).then((r) => r.json()).then((j) => {
+    const MON = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+    const day = (d) => +d.slice(8) + ' ' + MON[+d.slice(5, 7) - 1];
+    const nameOf = {};
+    tbls.forEach((t) => t.querySelectorAll('tr[data-t]').forEach((tr) => { const a = tr.querySelector('td:nth-child(2) a'); if (a) nameOf[tr.dataset.t] = a.textContent.trim(); }));
+    const cache = {};
+    function count(code, side) {
+      const k = code + '|' + side;
+      if (cache[k]) return cache[k];
+      const L = j.lg && j.lg[code];
+      if (!L) return null;
+      const rows = {};
+      const row = (t) => rows[t] || (rows[t] = { t: t, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: [] });
+      L.ms.forEach((m) => {
+        [[m[1], m[3], m[4], true], [m[2], m[4], m[3], false]].forEach(([t, f, g, home]) => {
+          if ((side === 'home' && !home) || (side === 'away' && home)) return;
+          const r = row(t);
+          r.p++; r.gf += f; r.ga += g;
+          if (f > g) { r.w++; r.pts += 3; } else if (f === g) { r.d++; r.pts++; } else r.l++;
+          r.form.push([f > g ? 'W' : f === g ? 'D' : 'L', day(m[0]) + ': ' + (nameOf[m[1]] || '') + ' ' + m[3] + ':' + m[4] + ' ' + (nameOf[m[2]] || ''), f + ':' + g]);
+        });
+      });
+      let order = Object.values(rows).sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf);
+      // UPL: upl.ua's official table when it covers the same games (it applies deductions and head-to-head tie-breaks)
+      if (side === 'all' && L.official && L.official.reduce((s, r) => s + r[1], 0) === order.reduce((s, r) => s + r.p, 0)) {
+        order = L.official.map((r) => Object.assign(rows[r[0]] || { form: [] }, { t: r[0], p: r[1], w: r[2], d: r[3], l: r[4], gf: r[5], ga: r[6], pts: r[7] }));
+      }
+      return (cache[k] = { order: order, last: L.ms.length ? L.ms[L.ms.length - 1][0] + '#' + L.ms.length : '' });
+    }
+    tbls.forEach((tb) => {
+      const [code, side] = tb.dataset.tbl.split('|');
+      const c = count(code, side);
+      if (!c || !c.order.length || c.last === tb.dataset.built) return;
+      const cols = tb.dataset.cols.split(',');
+      const pos = {};
+      c.order.forEach((r, i) => { pos[r.t] = [i + 1, r]; });
+      const body = tb.tBodies[0];
+      const trs = Array.from(body.querySelectorAll('tr[data-t]'));
+      const zones = trs.map((tr) => (tr.className.match(/\b(z\S+)\b/g) || []).join(' '));
+      trs.forEach((tr) => {
+        const x = pos[tr.dataset.t];
+        if (!x) return;
+        const [i, r] = x;
+        const td = tr.children;
+        cols.forEach((k, ci) => {
+          const cell = td[ci];
+          if (!cell) return;
+          const gd = r.gf - r.ga;
+          const v = { pos: i, p: r.p, w: r.w, d: r.d, l: r.l, gfga: r.gf + ':' + r.ga, gd: gd > 0 ? '+' + gd : String(gd), pts: r.pts }[k];
+          if (v !== undefined) cell.textContent = v;
+          else if (k === 'form5f') cell.innerHTML = '<span class="form">' + r.form.slice(-5).map((f) => '<span class="' + f[0] + '" title="' + f[1] + '">' + f[2] + '</span>').join('') + '</span>';
+          else if (k === 'form5q') cell.innerHTML = '<span class="fsq">' + r.form.slice(-5).map((f) => '<i class="' + f[0] + '" title="' + f[1] + '">' + ({ W: 'В', D: 'Н', L: 'П' })[f[0]] + '</i>').join('') + '</span>';
+        });
+        tr.dataset.pos = i;
+      });
+      // a full table: rows follow the new order; zone colours belong to the place, not to the club
+      if (trs.length === c.order.length) {
+        trs.slice().sort((a, b) => a.dataset.pos - b.dataset.pos).forEach((tr, i) => {
+          tr.className = tr.className.replace(/\bz\S+\b/g, '').trim() + (zones[i] ? ' ' + zones[i] : '');
+          body.appendChild(tr);
+        });
+      }
+      tb.dataset.fresh = j.updated || '';
+    });
+    // club hero line «2-е місце в Ла Лізі 2026/27 · 40 очок · на 8 очок позаду лідера»
+    const pl = (n, a, b, c) => { const x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : x >= 2 && x <= 4 && (y < 12 || y > 14) ? b : c; };
+    heroes.forEach((el) => {
+      const [code, t, where] = el.dataset.hero.split('|');
+      const c = count(code, 'all');
+      if (!c || c.last === el.dataset.built) return;
+      const i = c.order.findIndex((r) => r.t === t);
+      if (i < 0) return;
+      const P = c.order[i].pts, top = c.order[0].pts, sec = c.order[1] ? c.order[1].pts : P;
+      const o = (n) => n + ' ' + pl(n, 'очко', 'очки', 'очок');
+      const tail = i ? 'на ' + o(top - P) + ' позаду лідера' : P > sec ? 'відрив ' + o(P - sec) : 'лідер за додатковими показниками';
+      el.textContent = (i + 1) + '-е місце в ' + where + ' · ' + o(P) + ' · ' + tail;
+    });
+  }).catch(() => { /* no file — the static table stays */ });
+};
+window.wisTables();
+
+
 /* Scoped sub-tabs: inside a [data-sg] box, buttons [data-st] show the pane [data-sp] with the same key (nested boxes allowed). */
 document.addEventListener('click', function (ev) {
   const b = ev.target.closest('[data-st]');
