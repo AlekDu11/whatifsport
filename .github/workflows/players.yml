@@ -35,7 +35,7 @@ jobs:
       - name: Commit if anything changed
         if: ${{ !cancelled() }}
         run: |
-          git add data/nt_players.json data/leagues/*_facts.json
+          git add data/nt_players.json data/leagues/*_facts.json data/leagues/*_teams.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "whatifsport-bot"
           git config user.email "whatifsport-bot@users.noreply.github.com"

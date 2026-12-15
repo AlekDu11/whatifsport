@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = os.environ.get('SITE_URL', 'https://whatifsport.vercel.app').rstrip('/')
 MAX_PER_RUN = 6                        # a channel that posts 40 things at once loses readers
-KINDS = ('novyna-', 'prevyu-', 'upl-', 'apl-', 'tsyfry-', 'tsei-den-')   # match news, previews, round reviews, club numbers, this day
+KINDS = ('novyna-', 'prevyu-', 'upl-', 'apl-', 'laliga-', 'seriia-a-', 'bundesliga-', 'liha-1-', 'tsyfry-', 'tsei-den-')   # match news, previews, round reviews, club numbers, this day
 
 
 def send(token, chat, text):

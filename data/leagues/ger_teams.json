@@ -1,0 +1,555 @@
+{
+ "code": "ger",
+ "name": "Бундесліга",
+ "country": "Germany",
+ "slug": "nimechchyna",
+ "from": "1995-07-01",
+ "teams": {
+  "bayern": {
+   "uk": "Баварія",
+   "wiki": "FC Bayern Munich",
+   "aliases": [
+    "Bayern Munich",
+    "Bayern München",
+    "FC Bayern München"
+   ],
+   "kit": [
+    "#DC052D",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "dortmund": {
+   "uk": "Боруссія Дортмунд",
+   "wiki": "Borussia Dortmund",
+   "aliases": [
+    "Borussia Dortmund",
+    "Dortmund"
+   ],
+   "kit": [
+    "#FDE100",
+    "#000000",
+    "solid"
+   ]
+  },
+  "leverkusen": {
+   "uk": "Баєр",
+   "wiki": "Bayer 04 Leverkusen",
+   "aliases": [
+    "Bayer 04 Leverkusen",
+    "Bayer Leverkusen",
+    "Leverkusen"
+   ],
+   "kit": [
+    "#E32221",
+    "#000000",
+    "solid"
+   ]
+  },
+  "gladbach": {
+   "uk": "Боруссія Менхенгладбах",
+   "wiki": "Borussia Mönchengladbach",
+   "aliases": [
+    "Borussia M'gladbach",
+    "Borussia Mönchengladbach",
+    "M'gladbach"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#1A9F3E",
+    "solid"
+   ]
+  },
+  "schalke": {
+   "uk": "Шальке 04",
+   "wiki": "FC Schalke 04",
+   "aliases": [
+    "FC Schalke 04",
+    "Schalke 04"
+   ],
+   "kit": [
+    "#004D9D",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "werder": {
+   "uk": "Вердер",
+   "wiki": "SV Werder Bremen",
+   "aliases": [
+    "SV Werder Bremen",
+    "Werder Bremen"
+   ],
+   "kit": [
+    "#1D9053",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "stuttgart": {
+   "uk": "Штутгарт",
+   "wiki": "VfB Stuttgart",
+   "aliases": [
+    "Stuttgart",
+    "VfB Stuttgart"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#E32219",
+    "band"
+   ]
+  },
+  "hamburg": {
+   "uk": "Гамбург",
+   "wiki": "Hamburger SV",
+   "aliases": [
+    "Hamburg",
+    "Hamburger SV"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#0A3F86",
+    "solid"
+   ]
+  },
+  "frankfurt": {
+   "uk": "Айнтрахт Франкфурт",
+   "wiki": "Eintracht Frankfurt",
+   "aliases": [
+    "Ein Frankfurt",
+    "Eintracht Frankfurt"
+   ],
+   "kit": [
+    "#E1000F",
+    "#000000",
+    "solid"
+   ]
+  },
+  "wolfsburg": {
+   "uk": "Вольфсбург",
+   "wiki": "VfL Wolfsburg",
+   "aliases": [
+    "Wolfsburg"
+   ],
+   "kit": [
+    "#65B32E",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "freiburg": {
+   "uk": "Фрайбург",
+   "wiki": "SC Freiburg",
+   "aliases": [
+    "Freiburg",
+    "SC Freiburg"
+   ],
+   "kit": [
+    "#E2001A",
+    "#000000",
+    "solid"
+   ]
+  },
+  "hoffenheim": {
+   "uk": "Гоффенгайм",
+   "wiki": "TSG Hoffenheim",
+   "aliases": [
+    "Hoffenheim",
+    "TSG 1899 Hoffenheim"
+   ],
+   "kit": [
+    "#1961B5",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "mainz": {
+   "uk": "Майнц",
+   "wiki": "1. FSV Mainz 05",
+   "aliases": [
+    "1. FSV Mainz 05",
+    "Mainz",
+    "Mainz 05"
+   ],
+   "kit": [
+    "#C3141E",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "koln": {
+   "uk": "Кельн",
+   "wiki": "1. FC Köln",
+   "aliases": [
+    "1 FC Koeln",
+    "1. FC Köln",
+    "FC Koln"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#ED1C24",
+    "solid"
+   ]
+  },
+  "hertha": {
+   "uk": "Герта",
+   "wiki": "Hertha BSC",
+   "aliases": [
+    "Hertha",
+    "Hertha BSC Berlin"
+   ],
+   "kit": [
+    "#005CA9",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "augsburg": {
+   "uk": "Аугсбург",
+   "wiki": "FC Augsburg",
+   "aliases": [
+    "Augsburg",
+    "FC Augsburg"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#BA3733",
+    "solid"
+   ]
+  },
+  "bochum": {
+   "uk": "Бохум",
+   "wiki": "VfL Bochum",
+   "aliases": [
+    "Bochum"
+   ],
+   "kit": [
+    "#005BA4",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "rb-leipzig": {
+   "uk": "РБ Лейпциг",
+   "wiki": "RB Leipzig",
+   "aliases": [
+    "RB Leipzig"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#DD0741",
+    "solid"
+   ]
+  },
+  "union-berlin": {
+   "uk": "Уніон Берлін",
+   "wiki": "1. FC Union Berlin",
+   "aliases": [
+    "1. FC Union Berlin",
+    "Union Berlin"
+   ],
+   "kit": [
+    "#EB1923",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "kaiserslautern": {
+   "uk": "Кайзерслаутерн",
+   "wiki": "1. FC Kaiserslautern",
+   "aliases": [
+    "1 FC Kaiserslautern",
+    "Kaiserslautern"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "nurnberg": {
+   "uk": "Нюрнберг",
+   "wiki": "1. FC Nürnberg",
+   "aliases": [
+    "1 FC Nuernberg",
+    "Nurnberg"
+   ],
+   "kit": [
+    "#9E1B32",
+    "#000000",
+    "solid"
+   ]
+  },
+  "hannover": {
+   "uk": "Ганновер 96",
+   "wiki": "Hannover 96",
+   "aliases": [
+    "Hannover",
+    "Hannover 96"
+   ],
+   "kit": [
+    "#C8102E",
+    "#000000",
+    "solid"
+   ]
+  },
+  "hansa-rostock": {
+   "uk": "Ганза",
+   "wiki": "FC Hansa Rostock",
+   "aliases": [
+    "Hansa Rostock"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "bielefeld": {
+   "uk": "Армінія",
+   "wiki": "Arminia Bielefeld",
+   "aliases": [
+    "Arminia Bielefeld",
+    "Bielefeld"
+   ],
+   "kit": [
+    "#005BAC",
+    "#000000",
+    "solid"
+   ]
+  },
+  "st-pauli": {
+   "uk": "Санкт-Паулі",
+   "wiki": "FC St. Pauli",
+   "aliases": [
+    "St Pauli",
+    "St. Pauli"
+   ],
+   "kit": [
+    "#6B4C3B",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "munich-1860": {
+   "uk": "Мюнхен 1860",
+   "wiki": "TSV 1860 Munich",
+   "aliases": [
+    "Munich 1860",
+    "TSV 1860 Muenchen"
+   ],
+   "kit": [
+    "#7FB2E5",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "cottbus": {
+   "uk": "Енергі",
+   "wiki": "FC Energie Cottbus",
+   "aliases": [
+    "Cottbus",
+    "Energie Cottbus"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "duisburg": {
+   "uk": "Дуйсбург",
+   "wiki": "MSV Duisburg",
+   "aliases": [
+    "Duisburg",
+    "MSV Duisburg"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "hoops"
+   ]
+  },
+  "karlsruhe": {
+   "uk": "Карлсруе",
+   "wiki": "Karlsruher SC",
+   "aliases": [
+    "Karlsruhe",
+    "Karlsruher SC"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "dusseldorf": {
+   "uk": "Фортуна Дюссельдорф",
+   "wiki": "Fortuna Düsseldorf",
+   "aliases": [
+    "Dusseldorf",
+    "Fortuna Duesseldorf",
+    "Fortuna Dusseldorf"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "heidenheim": {
+   "uk": "Гайденгайм",
+   "wiki": "1. FC Heidenheim",
+   "aliases": [
+    "Heidenheim"
+   ],
+   "kit": [
+    "#E30613",
+    "#005BAC",
+    "solid"
+   ]
+  },
+  "darmstadt": {
+   "uk": "Дармштадт",
+   "wiki": "SV Darmstadt 98",
+   "aliases": [
+    "Darmstadt",
+    "SV Darmstadt 98"
+   ],
+   "kit": [
+    "#004E9F",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "paderborn": {
+   "uk": "Падерборн",
+   "wiki": "SC Paderborn 07",
+   "aliases": [
+    "Paderborn",
+    "SC Paderborn 07"
+   ],
+   "kit": [
+    "#005BAC",
+    "#000000",
+    "solid"
+   ]
+  },
+  "greuther-furth": {
+   "uk": "Гройтер Фюрт",
+   "wiki": "SpVgg Greuther Fürth",
+   "aliases": [
+    "Greuther Furth",
+    "Spvgg Greuther Fuerth"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#0A7D3B",
+    "solid"
+   ]
+  },
+  "ingolstadt": {
+   "uk": "Інгольштадт",
+   "wiki": "FC Ingolstadt 04",
+   "aliases": [
+    "FC Ingolstadt 04",
+    "Ingolstadt"
+   ],
+   "kit": [
+    "#000000",
+    "#E30613",
+    "solid"
+   ]
+  },
+  "braunschweig": {
+   "uk": "Айнтрахт Брауншвейг",
+   "wiki": "Eintracht Braunschweig",
+   "aliases": [
+    "Braunschweig",
+    "Eintracht Braunschweig"
+   ],
+   "kit": [
+    "#FFD200",
+    "#005BAC",
+    "solid"
+   ]
+  },
+  "aachen": {
+   "uk": "Алеманія Аахен",
+   "wiki": "Alemannia Aachen",
+   "aliases": [
+    "Aachen",
+    "Alemannia Aachen"
+   ],
+   "kit": [
+    "#FFD200",
+    "#000000",
+    "solid"
+   ]
+  },
+  "holstein-kiel": {
+   "uk": "Гольштайн Кіль",
+   "wiki": "Holstein Kiel",
+   "aliases": [
+    "Holstein Kiel"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "unterhaching": {
+   "uk": "Унтергахінг",
+   "wiki": "SpVgg Unterhaching",
+   "aliases": [
+    "Spvgg Unterhaching",
+    "Unterhaching"
+   ],
+   "kit": [
+    "#E30613",
+    "#005BAC",
+    "solid"
+   ]
+  },
+  "ulm": {
+   "uk": "Ульм",
+   "wiki": "SSV Ulm 1846",
+   "aliases": [
+    "SSV Ulm 1846",
+    "Ulm"
+   ],
+   "kit": [
+    "#000000",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "uerdingen": {
+   "uk": "Юрдінген",
+   "wiki": "KFC Uerdingen 05",
+   "aliases": [
+    "KSC Uerdingen 05",
+    "Uerdingen"
+   ],
+   "kit": [
+    "#E30613",
+    "#005BAC",
+    "solid"
+   ]
+  },
+  "elversberg": {
+   "uk": "Ельферсберг",
+   "wiki": "SV Elversberg",
+   "aliases": [
+    "Elversberg",
+    "SV 07 Elversberg"
+   ],
+   "kit": [
+    "#000000",
+    "#FFFFFF",
+    "solid"
+   ]
+  }
+ }
+}

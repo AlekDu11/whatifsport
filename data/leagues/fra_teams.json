@@ -1,0 +1,610 @@
+{
+ "code": "fra",
+ "name": "Ліга 1",
+ "country": "France",
+ "slug": "frantsiia",
+ "from": "1995-07-01",
+ "teams": {
+  "psg": {
+   "uk": "ПСЖ",
+   "wiki": "Paris Saint-Germain FC",
+   "aliases": [
+    "PSG",
+    "Paris SG",
+    "Paris Saint-Germain",
+    "Paris Saint-Germain FC"
+   ],
+   "kit": [
+    "#004170",
+    "#DA291C",
+    "band"
+   ]
+  },
+  "marseille": {
+   "uk": "Марсель",
+   "wiki": "Olympique de Marseille",
+   "aliases": [
+    "Marseille",
+    "Olympique Marseille",
+    "Olympique de Marseille"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#2FAEE0",
+    "solid"
+   ]
+  },
+  "lyon": {
+   "uk": "Ліон",
+   "wiki": "Olympique Lyonnais",
+   "aliases": [
+    "Lyon",
+    "Olympique Lyon",
+    "Olympique Lyonnais"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#14387F",
+    "solid"
+   ]
+  },
+  "monaco": {
+   "uk": "Монако",
+   "wiki": "AS Monaco FC",
+   "aliases": [
+    "AS Monaco",
+    "AS Monaco FC",
+    "Monaco"
+   ],
+   "kit": [
+    "#E7001F",
+    "#FFFFFF",
+    "halves"
+   ]
+  },
+  "lille": {
+   "uk": "Лілль",
+   "wiki": "Lille OSC",
+   "aliases": [
+    "Lille",
+    "Lille OSC"
+   ],
+   "kit": [
+    "#E01E13",
+    "#1B1F3D",
+    "solid"
+   ]
+  },
+  "rennes": {
+   "uk": "Ренн",
+   "wiki": "Stade Rennais FC",
+   "aliases": [
+    "Rennes",
+    "Stade Rennais FC 1901"
+   ],
+   "kit": [
+    "#E13327",
+    "#000000",
+    "solid"
+   ]
+  },
+  "nice": {
+   "uk": "Ніцца",
+   "wiki": "OGC Nice",
+   "aliases": [
+    "Nice",
+    "OGC Nice"
+   ],
+   "kit": [
+    "#C8102E",
+    "#000000",
+    "stripes"
+   ]
+  },
+  "lens": {
+   "uk": "Ланс",
+   "wiki": "RC Lens",
+   "aliases": [
+    "Lens",
+    "Racing Club de Lens"
+   ],
+   "kit": [
+    "#FFD200",
+    "#E30613",
+    "solid"
+   ]
+  },
+  "nantes": {
+   "uk": "Нант",
+   "wiki": "FC Nantes",
+   "aliases": [
+    "FC Nantes",
+    "Nantes"
+   ],
+   "kit": [
+    "#FCE300",
+    "#00843D",
+    "solid"
+   ]
+  },
+  "bordeaux": {
+   "uk": "Бордо",
+   "wiki": "FC Girondins de Bordeaux",
+   "aliases": [
+    "Bordeaux",
+    "Girondins Bordeaux"
+   ],
+   "kit": [
+    "#1C2A5C",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "saint-etienne": {
+   "uk": "Сент-Етьєн",
+   "wiki": "AS Saint-Étienne",
+   "aliases": [
+    "Saint-Étienne",
+    "St Etienne"
+   ],
+   "kit": [
+    "#009639",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "montpellier": {
+   "uk": "Монпельє",
+   "wiki": "Montpellier HSC",
+   "aliases": [
+    "Montpellier"
+   ],
+   "kit": [
+    "#003E7E",
+    "#F58220",
+    "solid"
+   ]
+  },
+  "toulouse": {
+   "uk": "Тулуза",
+   "wiki": "Toulouse FC",
+   "aliases": [
+    "Toulouse",
+    "Toulouse FC"
+   ],
+   "kit": [
+    "#5B2D8E",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "strasbourg": {
+   "uk": "Страсбур",
+   "wiki": "RC Strasbourg Alsace",
+   "aliases": [
+    "RC Strasbourg Alsace",
+    "Strasbourg"
+   ],
+   "kit": [
+    "#009FE3",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "auxerre": {
+   "uk": "Осер",
+   "wiki": "AJ Auxerre",
+   "aliases": [
+    "AJ Auxerre",
+    "Auxerre"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#005BAC",
+    "solid"
+   ]
+  },
+  "lorient": {
+   "uk": "Лор’ян",
+   "wiki": "FC Lorient",
+   "aliases": [
+    "FC Lorient",
+    "Lorient"
+   ],
+   "kit": [
+    "#F58220",
+    "#000000",
+    "solid"
+   ]
+  },
+  "metz": {
+   "uk": "Мец",
+   "wiki": "FC Metz",
+   "aliases": [
+    "FC Metz",
+    "Metz"
+   ],
+   "kit": [
+    "#8A1538",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "sochaux": {
+   "uk": "Сошо",
+   "wiki": "FC Sochaux-Montbéliard",
+   "aliases": [
+    "FC Sochaux",
+    "Sochaux"
+   ],
+   "kit": [
+    "#FFD200",
+    "#005BAC",
+    "solid"
+   ]
+  },
+  "bastia": {
+   "uk": "Бастія",
+   "wiki": "SC Bastia",
+   "aliases": [
+    "Bastia",
+    "SC Bastia"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "guingamp": {
+   "uk": "Генгам",
+   "wiki": "En Avant Guingamp",
+   "aliases": [
+    "EA Guingamp",
+    "Guingamp"
+   ],
+   "kit": [
+    "#E30613",
+    "#000000",
+    "solid"
+   ]
+  },
+  "nancy": {
+   "uk": "Нансі",
+   "wiki": "AS Nancy Lorraine",
+   "aliases": [
+    "As Nancy",
+    "Nancy"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#E30613",
+    "band"
+   ]
+  },
+  "caen": {
+   "uk": "Кан",
+   "wiki": "Stade Malherbe Caen",
+   "aliases": [
+    "Caen",
+    "SM Caen"
+   ],
+   "kit": [
+    "#005BAC",
+    "#E30613",
+    "stripes"
+   ]
+  },
+  "troyes": {
+   "uk": "Труа",
+   "wiki": "ES Troyes AC",
+   "aliases": [
+    "ES Troyes AC",
+    "Estac Troyes",
+    "Troyes"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "reims": {
+   "uk": "Реймс",
+   "wiki": "Stade de Reims",
+   "aliases": [
+    "Reims"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "sleeves"
+   ]
+  },
+  "brest": {
+   "uk": "Брест",
+   "wiki": "Stade Brestois 29",
+   "aliases": [
+    "Brest",
+    "Stade Brestois",
+    "Stade Brestois 29"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "angers": {
+   "uk": "Анже",
+   "wiki": "Angers SCO",
+   "aliases": [
+    "Angers",
+    "Angers SCO"
+   ],
+   "kit": [
+    "#000000",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "le-havre": {
+   "uk": "Гавр",
+   "wiki": "Le Havre AC",
+   "aliases": [
+    "Le Havre",
+    "Le Havre AC"
+   ],
+   "kit": [
+    "#7FB2E5",
+    "#002F6C",
+    "halves"
+   ]
+  },
+  "ajaccio": {
+   "uk": "Аяччо",
+   "wiki": "AC Ajaccio",
+   "aliases": [
+    "AC Ajaccio",
+    "Ajaccio"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "gfc-ajaccio": {
+   "uk": "Газелек Аяччо",
+   "wiki": "Gazélec Ajaccio",
+   "aliases": [
+    "Ajaccio GFCO",
+    "Gfc Ajaccio"
+   ],
+   "kit": [
+    "#E30613",
+    "#005BAC",
+    "solid"
+   ]
+  },
+  "sedan": {
+   "uk": "Седан",
+   "wiki": "CS Sedan Ardennes",
+   "aliases": [
+    "CS Sedan",
+    "Sedan"
+   ],
+   "kit": [
+    "#0A7D3B",
+    "#E30613",
+    "solid"
+   ]
+  },
+  "le-mans": {
+   "uk": "Ле-Ман",
+   "wiki": "Le Mans FC",
+   "aliases": [
+    "Le Mans",
+    "Le Mans FC"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFD200",
+    "solid"
+   ]
+  },
+  "valenciennes": {
+   "uk": "Валансьєн",
+   "wiki": "Valenciennes FC",
+   "aliases": [
+    "Valenciennes",
+    "Valenciennes FC"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "dijon": {
+   "uk": "Діжон",
+   "wiki": "Dijon FCO",
+   "aliases": [
+    "Dijon",
+    "Dijon FCO"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "evian": {
+   "uk": "Евіан",
+   "wiki": "Évian Thonon Gaillard F.C.",
+   "aliases": [
+    "Evian Thonon Gaillard"
+   ],
+   "kit": [
+    "#F4B6C7",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "amiens": {
+   "uk": "Ам’єн",
+   "wiki": "Amiens SC",
+   "aliases": [
+    "Amiens",
+    "Amiens SC"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#000000",
+    "solid"
+   ]
+  },
+  "clermont": {
+   "uk": "Клермон",
+   "wiki": "Clermont Foot",
+   "aliases": [
+    "Clermont",
+    "Clermont Foot Auvergne"
+   ],
+   "kit": [
+    "#8A1538",
+    "#005BAC",
+    "solid"
+   ]
+  },
+  "nimes": {
+   "uk": "Нім",
+   "wiki": "Nîmes Olympique",
+   "aliases": [
+    "Nimes",
+    "Nimes Olympique"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "cannes": {
+   "uk": "Канн",
+   "wiki": "AS Cannes",
+   "aliases": [
+    "As Cannes",
+    "Cannes"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "grenoble": {
+   "uk": "Гренобль",
+   "wiki": "Grenoble Foot 38",
+   "aliases": [
+    "Grenoble",
+    "Grenoble Foot 38"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "gueugnon": {
+   "uk": "Гюньйон",
+   "wiki": "FC Gueugnon",
+   "aliases": [
+    "FC Gueugnon",
+    "Gueugnon"
+   ],
+   "kit": [
+    "#E30613",
+    "#000000",
+    "solid"
+   ]
+  },
+  "istres": {
+   "uk": "Істр",
+   "wiki": "FC Istres",
+   "aliases": [
+    "FC Istres",
+    "Istres"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFD200",
+    "solid"
+   ]
+  },
+  "martigues": {
+   "uk": "Мартіг",
+   "wiki": "FC Martigues",
+   "aliases": [
+    "FC Martigues",
+    "Martigues"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "chateauroux": {
+   "uk": "Шатору",
+   "wiki": "LB Châteauroux",
+   "aliases": [
+    "Chateauroux",
+    "Lb Chateauroux"
+   ],
+   "kit": [
+    "#005BAC",
+    "#E30613",
+    "solid"
+   ]
+  },
+  "boulogne": {
+   "uk": "Булонь",
+   "wiki": "US Boulogne",
+   "aliases": [
+    "Boulogne",
+    "US Boulogne"
+   ],
+   "kit": [
+    "#E30613",
+    "#000000",
+    "solid"
+   ]
+  },
+  "arles": {
+   "uk": "Арль-Авіньйон",
+   "wiki": "AC Arles-Avignon",
+   "aliases": [
+    "Ac Arles Avignon",
+    "Arles"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "paris-fc": {
+   "uk": "Париж",
+   "wiki": "Paris FC",
+   "aliases": [
+    "Paris FC"
+   ],
+   "kit": [
+    "#00205B",
+    "#FFFFFF",
+    "solid"
+   ]
+  }
+ }
+}

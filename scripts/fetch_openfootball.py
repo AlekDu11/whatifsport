@@ -9,13 +9,19 @@ Two text formats are in use: «Home  4-2 (1-0)  Away» (2025/26) and «Home v Aw
 """
 import json
 import re
+import sys
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LEAGUES = {'eng': ('england', '1-premierleague.txt', 'E0')}
+# code: (openfootball path template — {s} is the season «2025-26», football-data.co.uk division)
+LEAGUES = {'eng': ('england/master/{s}/1-premierleague.txt', 'E0'),
+           'esp': ('espana/master/{s}/1-liga.txt', 'SP1'),
+           'ita': ('italy/master/{s}/1-seriea.txt', 'I1'),
+           'ger': ('deutschland/master/{s}/1-bundesliga.txt', 'D1'),
+           'fra': ('europe/master/france/{s}_fr1.txt', 'F1')}
 # football-data.co.uk CSVs (free; results within a day or two) fill in what openfootball's volunteers haven't typed yet
 UA = 'WhatIfSpot/1.0 (https://whatifsport.vercel.app; football stats from open data)'
 FD_CSV = 'https://www.football-data.co.uk/mmz4281/{yy}/{div}.csv'
@@ -75,7 +81,7 @@ def parse(text, y0):
 
 
 SITE_API = 'https://whatif-sport.com'
-FD_COMP = {'eng': 'PL'}
+FD_COMP = {'eng': 'PL', 'esp': 'PD', 'ita': 'SA', 'ger': 'BL1', 'fra': 'FL1'}
 
 
 def norm_fd(x):
@@ -116,7 +122,7 @@ def history_ht(code, div, alias):
         print(f'{code}: half-time scores for {got} more seasons')
 
 
-WIKI = {'eng': '{y}–{y2} Premier League'}
+WIKI = {'eng': '{y}–{y2} Premier League', 'esp': '{y}–{y2} La Liga', 'ita': '{y}–{y2} Serie A', 'ger': '{y}–{y2} Bundesliga', 'fra': '{y}–{y2} Ligue 1'}
 
 
 def scorers(code, cur, alias):
@@ -134,7 +140,7 @@ def scorers(code, cur, alias):
     except Exception as ex:
         print(f'! {code} scorers: {ex}')
         return
-    i = page.find('id="Top_scorers"')
+    i = next((k for k in (page.find(f'id="{x}"') for x in ('Top_scorers', 'Top_goalscorers', 'Goalscorers')) if k >= 0), -1)
     if i < 0:
         print(f'! {code} scorers: no Top scorers section')
         return
@@ -224,14 +230,17 @@ def scorers(code, cur, alias):
 def main():
     today = date.today()
     cur = today.year if today.month >= 7 else today.year - 1
-    for code, (repo, fname, div) in LEAGUES.items():
+    only = set(sys.argv[1:])
+    for code, (path, div) in LEAGUES.items():
+        if only and code not in only:
+            continue
         cfg = json.loads((ROOT / f'data/leagues/{code}_teams.json').read_text())
         alias = {a: tid for tid, t in cfg['teams'].items() for a in t['aliases']}
         played, fixtures, miss, stats = [], [], set(), {}
         for y in range(FIRST, cur + 1):
             season = f'{y}-{str(y + 1)[2:]}'
             try:
-                text = get(f'https://raw.githubusercontent.com/openfootball/{repo}/master/{season}/{fname}')
+                text = get('https://raw.githubusercontent.com/openfootball/' + path.format(s=season))
             except Exception as ex:
                 print(f'! {code} {season}: {ex}')
                 continue
@@ -285,7 +294,10 @@ def main():
                         miss.update(x for x, t in ((r['HomeTeam'], h), (r['AwayTeam'], a)) if not t)
                         continue
                     dd, mm, yy = r['Date'].split('/')
-                    real[(h, a)] = (f'{"20" + yy if len(yy) == 2 else yy}-{mm}-{dd}', r.get('Time', ''))
+                    tm = r.get('Time', '')
+                    if code != 'eng' and re.match(r'^\d\d:\d\d$', tm):        # the CSV is in UK time; openfootball keeps local (CET) time
+                        tm = f'{(int(tm[:2]) + 1) % 24:02d}{tm[2:]}'
+                    real[(h, a)] = (f'{"20" + yy if len(yy) == 2 else yy}-{mm}-{dd}', tm)
                 moved = 0
                 for f in fixtures:
                     if (f[2], f[3]) in real:

@@ -40,10 +40,51 @@ def v(b, k):
     return b[k]['value'] if k in b else None
 
 
+def resolve(f):
+    """Clubs added without a Wikidata id: find it from the English Wikipedia title (redirects followed), and the founding
+    year (P571). Written back into data/leagues/<code>_teams.json — runs once per new club."""
+    cfg = json.loads(f.read_text())
+    todo = [t for t, c in cfg['teams'].items() if not c.get('qid') and c.get('wiki')]
+    if not todo:
+        return cfg
+    for i in range(0, len(todo), 20):
+        part = todo[i:i + 20]
+        q = {'action': 'query', 'titles': '|'.join(cfg['teams'][t]['wiki'] for t in part), 'redirects': 1, 'prop': 'pageprops',
+             'ppprop': 'wikibase_item', 'format': 'json', 'formatversion': 2}
+        try:
+            req = urllib.request.Request('https://en.wikipedia.org/w/api.php?' + urllib.parse.urlencode(q), headers={'User-Agent': UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                j = json.loads(r.read())['query']
+        except Exception as ex:
+            print(f'! wikipedia: {ex}', file=sys.stderr)
+            continue
+        red = {x['from']: x['to'] for x in j.get('normalized', []) + j.get('redirects', [])}
+        pages = {pg['title']: pg for pg in j.get('pages', [])}
+        for t in part:
+            tt = cfg['teams'][t]['wiki']
+            for _ in range(3):
+                tt = red.get(tt, tt)
+            qid = pages.get(tt, {}).get('pageprops', {}).get('wikibase_item')
+            if qid:
+                cfg['teams'][t]['qid'] = qid
+            else:
+                print(f'! {f.name}: no Wikidata id for {t} ({cfg["teams"][t]["wiki"]})')
+        time.sleep(2)
+    need = {c['qid']: t for t, c in cfg['teams'].items() if c.get('qid') and not c.get('founded')}
+    if need:
+        for b in sparql('SELECT ?club (MIN(YEAR(?inc)) AS ?y) WHERE { VALUES ?club { %s } ?club wdt:P571 ?inc } GROUP BY ?club' % ' '.join(f'wd:{q}' for q in need)):
+            t = need.get(v(b, 'club').rsplit('/', 1)[-1])
+            if t and v(b, 'y'):
+                cfg['teams'][t]['founded'] = str(v(b, 'y'))
+    f.write_text(json.dumps(cfg, ensure_ascii=False, indent=1))
+    print(f'{f.name}: Wikidata ids for {sum(1 for t in todo if cfg["teams"][t].get("qid"))} of {len(todo)} new clubs')
+    return cfg
+
+
 def main():
     for f in sorted((ROOT / 'data/leagues').glob('*_teams.json')):
         code = f.name.split('_')[0]
-        teams = json.loads(f.read_text())['teams']
+        teams = resolve(f)['teams']
         by_q = {c['qid']: t for t, c in teams.items() if c.get('qid')}
         out = {}
         rows = sparql(Q % ' '.join(f'wd:{q}' for q in by_q))

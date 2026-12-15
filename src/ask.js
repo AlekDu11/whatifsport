@@ -23,6 +23,9 @@
       DB.cnt = new Array(d.t.length).fill(0);
       d.m.forEach(function (m) { DB.cnt[m[1]]++; DB.cnt[m[2]]++; });
       DB.words = d.t.map(function (t) { return norm(t[1]).split(/[\s\-]+/).filter(Boolean); });
+      // foreign clubs can also be named by their last word: «Дортмунд», «Сосьєдад», «Бетіс», «Менхенгладбах»
+      DB.alt = d.t.map(function (t, i) { var w = DB.words[i]; return t[4] && /^\/klub\//.test(t[4]) && w.length > 1 && !/^\d+$/.test(w[w.length - 1]) ? [w[w.length - 1]] : null; });
+      var pr = d.pref || []; DB.prefK = {}; pr.forEach(function (id) { var k = d.t.findIndex(function (t) { return t[0] === id; }); if (k >= 0) DB.prefK[k] = 1; });
       cb();
     }).catch(function () { out.innerHTML = '<div class="note">Не вдалося завантажити базу. Спробуйте ще раз.</div>'; });
   }
@@ -41,21 +44,23 @@
     'поразок поразки поразка перемог перемоги перемога нічия нічиї нічиїх матч матчі матчів гра ігри голи голів гол рахунок сезон сезоні сезону ' +
     'вдома виїзді гостях найбільші найбільша найбільший найкращий найгірший найнезручніший найзручніший суперник суперники суперника ' +
     'єврокубки єврокубках чемпіонат чемпіонаті ліга лізі ліги року роки році рік обігрувало обіграв обігрував грав грали зіграли ' +
-    'результат результати статистика історія останні останній апл').split(' ');
+    'результат результати статистика історія останні останній апл дербі команда команди команд команду командою клуб клуби клубу клубів найсильніша найсильніший найсильніші сильніша атака атаку оборона оборону ла а a серія серії серію бундесліга бундеслізі бундесліги laliga').split(' ');
   function findTeams(toks) {
     var found = [], used = {};
     for (var i = 0; i < toks.length; i++) {
       if (used[i] || STOP.indexOf(toks[i]) >= 0 || /^\d+$/.test(toks[i])) continue;
       // «чемпіонат України», «ліга Англії» name a league, not the national team
-      if (!ZB && /^(україн|англі)/.test(toks[i]) && i > 0 && /^(чемпіонат|ліг|прем|упл)/.test(toks[i - 1])) continue;
+      if (!ZB && /^(україн|англі|іспан|італ|німеч|франц)/.test(toks[i]) && i > 0 && /^(чемпіонат|ліг|прем|упл|сері|бундес)/.test(toks[i - 1])) continue;
       var best = null;
       for (var t = 0; t < DB.t.length; t++) {
-        var ws = DB.words[t];
-        if (!ws.length || !same(toks[i], ws[0])) continue;
+        var ws = DB.words[t], viaAlt = false;
+        if (!ws.length || !same(toks[i], ws[0])) {
+          if (DB.alt[t] && same(toks[i], DB.alt[t][0])) { ws = DB.alt[t]; viaAlt = true; } else continue;
+        }
         var n = 1;
         while (n < ws.length && i + n < toks.length && same(toks[i + n], ws[n])) n++;
         var isNT = DB.t[t][5] === 'nt';
-        var score = n * 1000 + (DB.t[t][3] ? 300 : 0) + Math.min(DB.cnt[t], 299) + (isNT ? (ZB ? 600 : -50) : (ZB ? -600 : 0));
+        var score = n * 1000 + (DB.t[t][3] ? 300 : 0) + Math.min(DB.cnt[t], 299) + (DB.prefK[t] ? 250 : 0) - (viaAlt ? 100 : 0) + (isNT ? (ZB ? 600 : -50) : (ZB ? -600 : 0));
         if (!best || score > best.score) best = { t: t, n: n, score: score, alts: [] };
         if (best && best.t !== t) best.alts.push({ t: t, n: n });
       }
@@ -97,8 +102,8 @@
     }
     if (/єврокуб|європ|ліг[аиі] чемпіон|ліг[аиі] європ|ліг[аиі] конференц|уєфа/.test(n)) { f.comp = [2, 3, 4, 5, 6]; f.label.push('єврокубки'); }
     else if (/срср|радянськ/.test(n)) { f.comp = [0]; f.label.push('чемпіонат СРСР'); }
-    else if (/англ|апл/.test(n)) { f.comp = [7]; f.label.push('Прем’єр-ліга Англії'); }
-    else if (/чемпіонат|упл|прем.?єр|лізі|ліги україни/.test(n)) { f.comp = [0, 1, 7]; f.label.push('чемпіонати'); }
+    else if (lgOf(n)) { var L0 = lgOf(n); f.comp = [L0[0]]; f.label.push(L0[2]); }
+    else if (/чемпіонат|упл|прем.?єр|лізі|ліги україни/.test(n)) { f.comp = [0, 1].concat((DB.lg || []).map(function (x) { return x[0]; })); f.label.push('чемпіонати'); }
     if (/вдома|домашн/.test(n)) { f.home = true; f.label.push('вдома'); }
     else if (/виїзд|в гостях|гостьов/.test(n)) { f.home = false; f.label.push('на виїзді'); }
     var teams = findTeams(toks);
@@ -112,6 +117,8 @@
     return { f: f, teams: teams, intent: intent };
   }
 
+  // a foreign league named in the question («ла ліга», «серія а», «бундесліга»…) — unless it is about Ukraine
+  function lgOf(n) { if (/україн|упл/.test(n)) return null; var L = DB.lg || [[7, 'англ|апл', 'Прем’єр-ліги Англії']]; for (var i = 0; i < L.length; i++) if (new RegExp(L[i][1]).test(n)) return L[i]; return null; }
   function compsLike(re) { var out = []; DB.c.forEach(function (c, i) { if (i >= DB.nt0 && re.test(c)) out.push(i); }); return out.length ? out : null; }
   function side(m, t) { var h = m[1] === t; return { gf: h ? m[3] : m[4], ga: h ? m[4] : m[3], opp: h ? m[2] : m[1], home: h }; }
   function pick(t, f, other) {
@@ -170,7 +177,7 @@
     }
     if (DB.t[a][5] === 'nt') {
       f.comp = /чемпіонат.? світу|кубок світу/.test(norm(q)) ? compsLike(/World Cup|світу/) : /євро|чемпіонат.? європ/.test(norm(q)) ? compsLike(/Euro|Європи/) : /товарис/.test(norm(q)) ? compsLike(/Friendly|Товарис/) : null;
-      f.label = f.label.filter(function (x) { return !/чемпіонат|англ|єврокуб/i.test(x); });
+      f.label = f.label.filter(function (x) { return !/чемпіонат|англ|іспан|італ|німеч|франц|єврокуб/i.test(x); });
     }
     var scope = f.label.length ? ' (' + f.label.join(', ') + ')' : '';
     if (b != null) {
@@ -250,12 +257,14 @@
       var ntc = []; for (var i = DB.nt0; i < DB.c.length; i++) ntc.push(i);
       f.comp = ntc;
     }
-    var comp = /збірн/.test(norm(q)) ? f.comp : f.comp && f.comp.length === 1 ? f.comp : (f.comp && f.comp.indexOf(7) >= 0 && !/україн|упл/.test(norm(q)) && /англ|апл/.test(norm(q)) ? [7] : [1]);
-    var cname = comp[0] >= DB.nt0 ? 'матчі збірних' : comp[0] === 7 ? 'Прем’єр-ліга Англії' : comp[0] === 0 ? 'чемпіонат СРСР' : 'чемпіонат України';
+    var lq = lgOf(norm(q));
+    var comp = /збірн/.test(norm(q)) ? f.comp : f.comp && f.comp.length === 1 ? f.comp : (lq ? [lq[0]] : [1]);
+    var lname = (DB.lg || []).filter(function (x) { return x[0] === comp[0]; })[0];
+    var cname = comp[0] >= DB.nt0 ? 'матчі збірних' : lname ? lname[2] : comp[0] === 0 ? 'чемпіонат СРСР' : 'чемпіонат України';
     var ms = DB.m.filter(function (m) { return comp.indexOf(m[5]) >= 0 && m[0] >= f.from && m[0] <= f.to; });
     if (!ms.length) return '<p>У базі немає матчів за цим запитом.</p>';
     var span = String(ms[0][0]).slice(0, 4) + '–' + String(ms[ms.length - 1][0]).slice(0, 4);
-    var scope = cname + ', ' + (f.label.filter(function (x) { return !/чемпіонат|єврокуб|англ/i.test(x); }).join(', ') || span);
+    var scope = cname + ', ' + (f.label.filter(function (x) { return !/чемпіонат|єврокуб|англ|іспан|італ|німеч|франц/i.test(x); }).join(', ') || span);
     if (it === 'big' || it === 'goals') {
       var srt = ms.slice().sort(function (x, y) { return it === 'big' ? Math.abs(y[3] - y[4]) - Math.abs(x[3] - x[4]) || (y[3] + y[4]) - (x[3] + x[4]) : (y[3] + y[4]) - (x[3] + x[4]) || Math.abs(y[3] - y[4]) - Math.abs(x[3] - x[4]); });
       var top = srt[0];
@@ -290,9 +299,101 @@
       '<p class="note">Рахуємо всі матчі за період (3 очки за перемогу), клуби від ' + Math.max(10, Math.round(mx * 0.25)) + ' матчів. Уточніть роки чи лігу: «найсильніші команди АПЛ з 2010».</p>';
   }
 
+  // ---- players, scorers and titles: a second file (/assets/askp.json), loaded only for such questions ----
+  var XP = null;
+  function loadX(cb) {
+    if (XP) return cb();
+    fetch('/assets/askp.json?v=' + (form.dataset.v || '')).then(function (r) { return r.json(); }).then(function (d) {
+      XP = d;
+      XP.words = d.p.map(function (p) { return norm(p[0]).split(/[\s\-]+/).filter(Boolean); });
+      cb();
+    }).catch(function () { cb(); });
+  }
+  function extraIntent(q) {
+    var n = norm(q);
+    if (/чемпіон|титул/.test(n) && !/ліг[аиі] чемпіон/.test(n)) return 'titles';
+    if (/бомбардир|снайпер|голеадор|хто\s+(найбільше\s+|більше\s+)?забив|хто забива|як\S* гравц|найкращ\S* гравц/.test(n)) return 'scorers';
+    if (/скільки\s+(голів|голи|мячів|матчів|ігор|разів забив)|голів у|голи у|забив|за збірну/.test(n)) return 'player';
+    return null;
+  }
+  function findPlayer(n) {
+    var toks = n.split(/\s+/).filter(function (t) { return t.length >= 4 && STOP.indexOf(t) < 0; });
+    var best = null;
+    for (var i = 0; i < XP.p.length; i++) {
+      var ws = XP.words[i], hit = 0, sur = false;
+      for (var k = 0; k < toks.length; k++) for (var j = 0; j < ws.length; j++) if (ws[j].length >= 3 && same(toks[k], ws[j])) { hit++; if (j === ws.length - 1) sur = true; }
+      if (!hit || (hit === 1 && !sur)) continue;
+      var p = XP.p[i], sc = hit * 100000 + p[2] * 10 + p[6];
+      if (!best || sc > best.sc) best = { i: i, sc: sc };
+    }
+    return best ? best.i : null;
+  }
+  function plink(i) { var p = XP.p[i]; return p[1] ? '<a href="' + p[1] + '">' + esc(p[0]) + '</a>' : esc(p[0]); }
+  function teamOf(id) { for (var k = 0; k < DB.t.length; k++) if (DB.t[k][0] === id) return k; return null; }
+  function tlink(id) { var k = teamOf(id); return k == null ? esc(id) : ln(k); }
+  function answerExtra(q, it) {
+    var n = norm(q), P = parse(q), T = P.teams.filter(function (t) { return DB.t[t][5] !== 'nt'; }), lq = lgOf(n);
+    var id = T.length ? DB.t[T[0]][0] : null;
+    if (it === 'titles') {
+      if (id && XP.titles) {
+        var x = XP.titles[id], since = x ? XP.since[x.c] : null;
+        if (!x) return '<p class="ans-h">' + ln(T[0]) + ': жодного чемпіонства за роки в нашій базі.</p><p class="note">УПЛ — з 1992, АПЛ — з 1992/93, Ла Ліга, Серія A, Бундесліга і Ліга 1 — з 1995/96.</p>';
+        return '<p class="ans-h">' + ln(T[0]) + ' — чемпіон ' + esc(XP.lgname[x.c]) + ' <b>' + x.s.length + '</b> ' + pl(x.s.length, 'раз', 'рази', 'разів') + (x.c === 'upl' ? '' : ' (з ' + esc(since) + ')') + '.</p><p>' + x.s.map(esc).join(', ') + '.</p>';
+      }
+      var code = lq ? lq[3] : 'upl';
+      var cnt = {};
+      Object.keys(XP.titles).forEach(function (t) { if (XP.titles[t].c === code) cnt[t] = XP.titles[t].s; });
+      var rows = Object.keys(cnt).sort(function (a, b) { return cnt[b].length - cnt[a].length; });
+      if (!rows.length) return null;
+      return '<p class="ans-h">Чемпіони ' + esc(XP.lgname[code]) + (code === 'upl' ? ' з 1992 року' : ' з ' + esc(XP.since[code])) + '</p><div class="scroll"><table class="tbl"><thead><tr><th>Клуб</th><th class="n">Титули</th><th>Сезони</th></tr></thead><tbody>' +
+        rows.map(function (t) { return '<tr><td>' + tlink(t) + '</td><td class="n b">' + cnt[t].length + '</td><td class="note">' + cnt[t].map(esc).join(', ') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }
+    if (it === 'scorers') {
+      if (id && XP.club[id]) {
+        return '<p class="ans-h">Найкращі бомбардири ' + ln(T[0]) + ' в УПЛ (' + esc(XP.span) + ')</p><div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Гравець</th><th class="n">Голи</th></tr></thead><tbody>' +
+          XP.club[id].map(function (r, k) { return '<tr><td class="n">' + (k + 1) + '</td><td>' + plink(r[0]) + '</td><td class="n b">' + r[1] + '</td></tr>'; }).join('') +
+          '</tbody></table></div><p class="note">За протоколами матчів upl.ua, без автоголів. Раніші сезони протоколів не мають.</p>';
+      }
+      var code2 = lq ? lq[3] : null;
+      var L = code2 && XP.lsc[code2];
+      if (L) {
+        var rs = L.rows.filter(function (r) { return !id || r[1] === id; });
+        if (!rs.length) return null;
+        return '<p class="ans-h">Бомбардири ' + (id ? ln(T[0]) + ', ' : '') + esc(XP.lgname[code2]) + ' — поточний сезон' + (L.asof ? ' (станом на ' + esc(L.asof) + ')' : '') + '</p><div class="scroll"><table class="tbl"><thead><tr><th>Гравець</th><th>Клуб</th><th class="n">Голи</th></tr></thead><tbody>' +
+          rs.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + (r[1] ? tlink(r[1]) : '') + '</td><td class="n b">' + r[2] + '</td></tr>'; }).join('') + '</tbody></table></div><p class="note">Джерело: Вікіпедія (CC BY-SA).</p>';
+      }
+      if (code2 || id) return null;
+      var all = /усі|всі|всю|історі|за весь|за всі|рекорд/.test(n);
+      var list = all ? XP.p.map(function (p, i) { return [i, p[2]]; }).filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 15) : XP.upl;
+      return '<p class="ans-h">Бомбардири УПЛ — ' + (all ? 'усі сезони з протоколами (' + esc(XP.span) + ')' : 'сезон ' + esc(XP.cur)) + '</p><div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th><th class="n">Голи</th></tr></thead><tbody>' +
+        list.map(function (r, k) { var p = XP.p[r[0]]; return '<tr><td class="n">' + (k + 1) + '</td><td>' + plink(r[0]) + '</td><td>' + (p[4] ? tlink(p[4]) : '') + '</td><td class="n b">' + r[1] + '</td></tr>'; }).join('') +
+        '</tbody></table></div><p class="note">За протоколами матчів upl.ua, без автоголів. Хочете за всі роки — додайте «за всі сезони».</p>';
+    }
+    if (it === 'player') {
+      var i = findPlayer(n);
+      if (i == null) return null;
+      var p = XP.p[i], bits = [];
+      if (p[2]) bits.push('<b>' + p[2] + '</b> ' + pl(p[2], 'гол', 'голи', 'голів') + ' в УПЛ' + (p[3] ? ' (' + p[3] + ' з пенальті)' : '') + ' за протоколами ' + esc(XP.span) + (p[4] ? ', останній клуб — ' + tlink(p[4]) : ''));
+      if (p[6]) bits.push('<b>' + p[6] + '</b> ' + pl(p[6], 'матч', 'матчі', 'матчів') + ' і <b>' + p[7] + '</b> ' + pl(p[7], 'гол', 'голи', 'голів') + ' за збірну');
+      if (!bits.length) return null;
+      return '<p class="ans-h">' + plink(i) + '</p><ul class="rank">' + bits.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul><p class="note">Голи в УПЛ — з протоколів upl.ua; матчі за збірну — Wikidata (CC0). Голи за кордоном у клубах поки не рахуємо.</p>';
+    }
+    return null;
+  }
+
   function run(q) {
     if (!q.trim()) return;
     load(function () {
+      var xi = extraIntent(q);
+      if (xi) return loadX(function () {
+        var h = XP && answerExtra(q, xi);
+        if (h) { out.hidden = false; out.innerHTML = h + FOOT; } else normal(q);
+      });
+      normal(q);
+    });
+  }
+  function normal(q) {
+    {
       // our own parser first; for questions it doesn't get (no club found, or long free-form wording) ask Gemini to
       // rephrase it into our query words — the numbers are still computed here, from our data
       var P = parse(q), simple = q.trim().split(/\s+/).length <= 6;
@@ -303,7 +404,7 @@
         if (done) return; done = true; clearTimeout(t);
         if (j && j.q && (parse(j.q).teams.length || leagueIntent(j.q))) show(j.q, j.q); else show(q);
       }).catch(function () { if (!done) { done = true; clearTimeout(t); show(q); } });
-    });
+    }
   }
   function expandAll(q) {
     // re-render the same answer with every match listed

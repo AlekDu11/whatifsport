@@ -1,0 +1,685 @@
+{
+ "code": "ita",
+ "name": "Серія A",
+ "country": "Italy",
+ "slug": "italiia",
+ "from": "1995-07-01",
+ "teams": {
+  "inter": {
+   "uk": "Інтер",
+   "wiki": "Inter Milan",
+   "aliases": [
+    "FC Internazionale Milano",
+    "Inter"
+   ],
+   "kit": [
+    "#0068A8",
+    "#000000",
+    "stripes"
+   ]
+  },
+  "milan": {
+   "uk": "Мілан",
+   "wiki": "AC Milan",
+   "aliases": [
+    "AC Milan",
+    "Milan"
+   ],
+   "kit": [
+    "#FB090B",
+    "#000000",
+    "stripes"
+   ]
+  },
+  "juventus": {
+   "uk": "Ювентус",
+   "wiki": "Juventus FC",
+   "aliases": [
+    "Juventus",
+    "Juventus FC"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#000000",
+    "stripes"
+   ]
+  },
+  "roma": {
+   "uk": "Рома",
+   "wiki": "AS Roma",
+   "aliases": [
+    "AS Roma",
+    "Roma"
+   ],
+   "kit": [
+    "#8E1F2F",
+    "#F0BC42",
+    "solid"
+   ]
+  },
+  "lazio": {
+   "uk": "Лаціо",
+   "wiki": "SS Lazio",
+   "aliases": [
+    "Lazio",
+    "SS Lazio"
+   ],
+   "kit": [
+    "#87D8F7",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "napoli": {
+   "uk": "Наполі",
+   "wiki": "SSC Napoli",
+   "aliases": [
+    "Napoli",
+    "SSC Napoli"
+   ],
+   "kit": [
+    "#12A0D7",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "fiorentina": {
+   "uk": "Фіорентина",
+   "wiki": "ACF Fiorentina",
+   "aliases": [
+    "ACF Fiorentina",
+    "Acf Fiorentina",
+    "Fiorentina"
+   ],
+   "kit": [
+    "#482E92",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "atalanta": {
+   "uk": "Аталанта",
+   "wiki": "Atalanta BC",
+   "aliases": [
+    "Atalanta",
+    "Atalanta BC"
+   ],
+   "kit": [
+    "#1E71B8",
+    "#000000",
+    "stripes"
+   ]
+  },
+  "bologna": {
+   "uk": "Болонья",
+   "wiki": "Bologna FC 1909",
+   "aliases": [
+    "Bologna",
+    "Bologna FC 1909"
+   ],
+   "kit": [
+    "#1A2F48",
+    "#A21C26",
+    "halves"
+   ]
+  },
+  "torino": {
+   "uk": "Торіно",
+   "wiki": "Torino FC",
+   "aliases": [
+    "Torino",
+    "Torino FC"
+   ],
+   "kit": [
+    "#8A1E03",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "udinese": {
+   "uk": "Удінезе",
+   "wiki": "Udinese Calcio",
+   "aliases": [
+    "Udinese",
+    "Udinese Calcio"
+   ],
+   "kit": [
+    "#000000",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "genoa": {
+   "uk": "Дженоа",
+   "wiki": "Genoa CFC",
+   "aliases": [
+    "Genoa",
+    "Genoa CFC"
+   ],
+   "kit": [
+    "#AD1919",
+    "#1B2954",
+    "halves"
+   ]
+  },
+  "sampdoria": {
+   "uk": "Сампдорія",
+   "wiki": "UC Sampdoria",
+   "aliases": [
+    "Sampdoria"
+   ],
+   "kit": [
+    "#1B5497",
+    "#FFFFFF",
+    "hoops"
+   ]
+  },
+  "cagliari": {
+   "uk": "Кальярі",
+   "wiki": "Cagliari Calcio",
+   "aliases": [
+    "Cagliari",
+    "Cagliari Calcio"
+   ],
+   "kit": [
+    "#A6192E",
+    "#002350",
+    "halves"
+   ]
+  },
+  "parma": {
+   "uk": "Парма",
+   "wiki": "Parma Calcio 1913",
+   "aliases": [
+    "Parma",
+    "Parma Calcio 1913"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#F7D117",
+    "solid"
+   ]
+  },
+  "hellas-verona": {
+   "uk": "Верона",
+   "wiki": "Hellas Verona FC",
+   "aliases": [
+    "Hellas Verona",
+    "Verona"
+   ],
+   "kit": [
+    "#002F6C",
+    "#FFD600",
+    "solid"
+   ]
+  },
+  "lecce": {
+   "uk": "Лечче",
+   "wiki": "US Lecce",
+   "aliases": [
+    "Lecce",
+    "US Lecce"
+   ],
+   "kit": [
+    "#FFD200",
+    "#D71920",
+    "stripes"
+   ]
+  },
+  "sassuolo": {
+   "uk": "Сассуоло",
+   "wiki": "US Sassuolo Calcio",
+   "aliases": [
+    "Sassuolo",
+    "Sassuolo Calcio",
+    "US Sassuolo Calcio"
+   ],
+   "kit": [
+    "#00A752",
+    "#000000",
+    "stripes"
+   ]
+  },
+  "empoli": {
+   "uk": "Емполі",
+   "wiki": "Empoli FC",
+   "aliases": [
+    "Empoli"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "chievo": {
+   "uk": "К’єво",
+   "wiki": "AC ChievoVerona",
+   "aliases": [
+    "Chievo",
+    "Chievo Verona"
+   ],
+   "kit": [
+    "#FFE600",
+    "#002F6C",
+    "solid"
+   ]
+  },
+  "palermo": {
+   "uk": "Палермо",
+   "wiki": "Palermo FC",
+   "aliases": [
+    "Palermo",
+    "US Palermo"
+   ],
+   "kit": [
+    "#F4B6C7",
+    "#000000",
+    "solid"
+   ]
+  },
+  "siena": {
+   "uk": "Сієна",
+   "wiki": "ACN Siena 1904",
+   "aliases": [
+    "AC Siena",
+    "Siena"
+   ],
+   "kit": [
+    "#000000",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "reggina": {
+   "uk": "Реджина",
+   "wiki": "Reggina 1914",
+   "aliases": [
+    "Reggina",
+    "Reggina Calcio"
+   ],
+   "kit": [
+    "#8A1538",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "brescia": {
+   "uk": "Брешія",
+   "wiki": "Brescia Calcio",
+   "aliases": [
+    "Brescia",
+    "Brescia Calcio"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "band"
+   ]
+  },
+  "catania": {
+   "uk": "Катанія",
+   "wiki": "Catania FC",
+   "aliases": [
+    "Calcio Catania",
+    "Catania"
+   ],
+   "kit": [
+    "#0A3A82",
+    "#C8102E",
+    "stripes"
+   ]
+  },
+  "bari": {
+   "uk": "Барі",
+   "wiki": "SSC Bari",
+   "aliases": [
+    "As Bari",
+    "Bari"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#C8102E",
+    "solid"
+   ]
+  },
+  "perugia": {
+   "uk": "Перуджа",
+   "wiki": "AC Perugia Calcio",
+   "aliases": [
+    "Ac Perugia Calcio",
+    "Perugia"
+   ],
+   "kit": [
+    "#C8102E",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "piacenza": {
+   "uk": "П’яченца",
+   "wiki": "Piacenza Calcio 1919",
+   "aliases": [
+    "Piacenza",
+    "Piacenza Calcio"
+   ],
+   "kit": [
+    "#C8102E",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "livorno": {
+   "uk": "Ліворно",
+   "wiki": "US Livorno 1915",
+   "aliases": [
+    "As Livorno",
+    "Livorno"
+   ],
+   "kit": [
+    "#8A1538",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "vicenza": {
+   "uk": "Віченца",
+   "wiki": "LR Vicenza",
+   "aliases": [
+    "Vicenza",
+    "Vicenza Calcio"
+   ],
+   "kit": [
+    "#C8102E",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "venezia": {
+   "uk": "Венеція",
+   "wiki": "Venezia FC",
+   "aliases": [
+    "Venezia",
+    "Venezia FC"
+   ],
+   "kit": [
+    "#000000",
+    "#F47920",
+    "solid"
+   ]
+  },
+  "salernitana": {
+   "uk": "Салернітана",
+   "wiki": "US Salernitana 1919",
+   "aliases": [
+    "Salernitana",
+    "Salernitana Calcio 1919"
+   ],
+   "kit": [
+    "#8A1538",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "cremonese": {
+   "uk": "Кремонезе",
+   "wiki": "US Cremonese",
+   "aliases": [
+    "Cremonese",
+    "US Cremonese"
+   ],
+   "kit": [
+    "#C8102E",
+    "#9E9E9E",
+    "stripes"
+   ]
+  },
+  "como": {
+   "uk": "Комо",
+   "wiki": "Como 1907",
+   "aliases": [
+    "Como",
+    "Como 1907"
+   ],
+   "kit": [
+    "#1B3D6E",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "monza": {
+   "uk": "Монца",
+   "wiki": "AC Monza",
+   "aliases": [
+    "AC Monza",
+    "Monza"
+   ],
+   "kit": [
+    "#E2001A",
+    "#FFFFFF",
+    "halves"
+   ]
+  },
+  "frosinone": {
+   "uk": "Фрозіноне",
+   "wiki": "Frosinone Calcio",
+   "aliases": [
+    "Frosinone",
+    "Frosinone Calcio"
+   ],
+   "kit": [
+    "#FFE600",
+    "#005BAC",
+    "solid"
+   ]
+  },
+  "spal": {
+   "uk": "СПАЛ",
+   "wiki": "SPAL (football club)",
+   "aliases": [
+    "SPAL Ferrara",
+    "Spal"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "spezia": {
+   "uk": "Специя",
+   "wiki": "Spezia Calcio",
+   "aliases": [
+    "Asd Spezia Calcio 2008",
+    "Spezia"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#000000",
+    "solid"
+   ]
+  },
+  "cesena": {
+   "uk": "Чезена",
+   "wiki": "Cesena FC",
+   "aliases": [
+    "Ac Cesena",
+    "Cesena"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#000000",
+    "solid"
+   ]
+  },
+  "messina": {
+   "uk": "Мессіна",
+   "wiki": "ACR Messina",
+   "aliases": [
+    "Acr Messina",
+    "Messina"
+   ],
+   "kit": [
+    "#FFD200",
+    "#C8102E",
+    "solid"
+   ]
+  },
+  "ascoli": {
+   "uk": "Асколі",
+   "wiki": "Ascoli Calcio 1898 FC",
+   "aliases": [
+    "Ascoli",
+    "Ascoli Calcio"
+   ],
+   "kit": [
+    "#000000",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "benevento": {
+   "uk": "Беневенто",
+   "wiki": "Benevento Calcio",
+   "aliases": [
+    "Benevento",
+    "Benevento Calcio"
+   ],
+   "kit": [
+    "#FFD200",
+    "#C8102E",
+    "stripes"
+   ]
+  },
+  "crotone": {
+   "uk": "Кротоне",
+   "wiki": "FC Crotone",
+   "aliases": [
+    "Crotone",
+    "FC Crotone"
+   ],
+   "kit": [
+    "#C8102E",
+    "#005BAC",
+    "stripes"
+   ]
+  },
+  "pescara": {
+   "uk": "Пескара",
+   "wiki": "Delfino Pescara 1936",
+   "aliases": [
+    "Pescara",
+    "Pescara Calcio"
+   ],
+   "kit": [
+    "#87CEEB",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "carpi": {
+   "uk": "Карпі",
+   "wiki": "Carpi FC 1909",
+   "aliases": [
+    "Carpi",
+    "Carpi FC 1909"
+   ],
+   "kit": [
+    "#C8102E",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "novara": {
+   "uk": "Новара",
+   "wiki": "Novara FC",
+   "aliases": [
+    "Novara",
+    "Novara Calcio"
+   ],
+   "kit": [
+    "#005BAC",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "modena": {
+   "uk": "Модена",
+   "wiki": "Modena FC 2018",
+   "aliases": [
+    "Modena",
+    "Modena FC"
+   ],
+   "kit": [
+    "#FFD200",
+    "#005BAC",
+    "solid"
+   ]
+  },
+  "ancona": {
+   "uk": "Анкона",
+   "wiki": "US Ancona",
+   "aliases": [
+    "Ancona",
+    "Ancona Calcio"
+   ],
+   "kit": [
+    "#C8102E",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "treviso": {
+   "uk": "Тревізо",
+   "wiki": "Treviso FBC 1993",
+   "aliases": [
+    "FC Treviso",
+    "Treviso"
+   ],
+   "kit": [
+    "#0A7D3B",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "reggiana": {
+   "uk": "Реджяна",
+   "wiki": "AC Reggiana 1919",
+   "aliases": [
+    "AC Reggiana",
+    "Reggiana"
+   ],
+   "kit": [
+    "#8A1538",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "padova": {
+   "uk": "Падова",
+   "wiki": "Calcio Padova",
+   "aliases": [
+    "Calcio Padova",
+    "Padova"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#C8102E",
+    "solid"
+   ]
+  },
+  "pisa": {
+   "uk": "Піза",
+   "wiki": "Pisa SC",
+   "aliases": [
+    "Pisa",
+    "Pisa SC"
+   ],
+   "kit": [
+    "#000000",
+    "#005BAC",
+    "stripes"
+   ]
+  }
+ }
+}

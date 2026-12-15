@@ -269,6 +269,7 @@ window.wisLive();
     apply();
     if (window.wisLive) window.wisLive();
     if (window.wisFd) window.wisFd();
+    if (window.wisRecent) window.wisRecent();
   }
   sel.addEventListener('change', () => go(sel.value));
   document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
@@ -338,6 +339,46 @@ window.wisFd = function () {
   tick(true);
 };
 window.wisFd();
+
+
+/* Final scores between the weekly deploys: the data bot commits data/recent.json twice a day (all our leagues, last 12 days);
+   rows of matches that should be over but still show «–» get their score from it. One small request per page view, no Vercel cost. */
+window.wisRecent = function () {
+  const els = Array.from(document.querySelectorAll('[data-live],[data-fd]'));
+  if (!els.length) return;
+  const kyiv = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
+  const key = (el) => (el.dataset.live || el.dataset.fd).split('|');
+  const over = (el) => { const [d, , , tm] = key(el); const ko = new Date(d + 'T' + (/^\d\d:\d\d$/.test(tm || '') ? tm : '23:00') + ':00'); return kyiv - ko > 115 * 60000; };
+  const empty = (el) => el.classList.contains('mrow') ? !!el.querySelector('.mr-s.mr-empty, .mr-tag') || !el.querySelector('.mr-s') : !!el.querySelector('.mx-score.vs');
+  const want = els.filter((el) => over(el) && empty(el));
+  if (!want.length) return;
+  const bust = Math.floor(Date.now() / 6e5);   // the file changes a few times a day: the browser keeps it 10 minutes
+  fetch('https://raw.githubusercontent.com/AlekDu11/whatifsport/main/data/recent.json?v=' + bust).then((r) => r.json()).then((j) => {
+    const map = {};
+    (j.m || []).forEach((m) => { map[m[0] + '|' + m[1] + '|' + m[2]] = m; });
+    want.forEach((el) => {
+      const [d, h, a] = key(el);
+      const m = map[d + '|' + h + '|' + a];
+      if (!m || m[3] === null || m[3] === undefined) return;
+      const gh = m[3], ga = m[4];
+      if (el.classList.contains('mrow')) {
+        el.querySelector('.mr-l').innerHTML = 'Кін.';
+        let r = el.querySelector('.mr-s');
+        if (!r) { r = document.createElement('span'); (el.querySelector('.mr-tag') || el.appendChild(document.createElement('span'))).replaceWith(r); }
+        r.className = 'mr-s';
+        r.innerHTML = '<b>' + gh + '</b><b>' + ga + '</b>';
+        const t = el.querySelectorAll('.mr-team');
+        if (t.length === 2) { t[0].classList.toggle('w', gh > ga); t[1].classList.toggle('w', ga > gh); }
+        el.dataset.st = 'fin';
+        const i = el.querySelector('.mr-i');
+        if (i) i.textContent = i.textContent.replace(/^рахунок оновлюється( · )?/, '');
+      } else {
+        el.innerHTML = '<div class="mx-score">' + gh + '<i>:</i>' + ga + '</div><div class="mx-st">Кінець матчу · повна статистика з’явиться з оновленням сайту</div>';
+      }
+    });
+  }).catch(() => { /* no file — rows stay as they were */ });
+};
+window.wisRecent();
 
 
 /* Scoped sub-tabs: inside a [data-sg] box, buttons [data-st] show the pane [data-sp] with the same key (nested boxes allowed). */

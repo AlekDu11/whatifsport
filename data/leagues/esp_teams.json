@@ -1,0 +1,633 @@
+{
+ "code": "esp",
+ "name": "Ла Ліга",
+ "country": "Spain",
+ "slug": "ispaniia",
+ "from": "1995-07-01",
+ "teams": {
+  "athletic-bilbao": {
+   "uk": "Атлетик Більбао",
+   "wiki": "Athletic Bilbao",
+   "aliases": [
+    "Ath Bilbao",
+    "Athletic Club"
+   ],
+   "kit": [
+    "#EE2523",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "atletico-madrid": {
+   "uk": "Атлетіко Мадрид",
+   "wiki": "Atlético Madrid",
+   "aliases": [
+    "Ath Madrid",
+    "Atlético Madrid",
+    "Atlético de Madrid",
+    "Club Atlético de Madrid"
+   ],
+   "kit": [
+    "#CB3524",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "barcelona": {
+   "uk": "Барселона",
+   "wiki": "FC Barcelona",
+   "aliases": [
+    "Barcelona",
+    "FC Barcelona"
+   ],
+   "kit": [
+    "#004D98",
+    "#A50044",
+    "stripes"
+   ]
+  },
+  "real-madrid": {
+   "uk": "Реал Мадрид",
+   "wiki": "Real Madrid CF",
+   "aliases": [
+    "Real Madrid",
+    "Real Madrid C.F.",
+    "Real Madrid CF"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#FEBE10",
+    "solid"
+   ]
+  },
+  "valencia": {
+   "uk": "Валенсія",
+   "wiki": "Valencia CF",
+   "aliases": [
+    "Valencia",
+    "Valencia CF"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#000000",
+    "solid"
+   ]
+  },
+  "sevilla": {
+   "uk": "Севілья",
+   "wiki": "Sevilla FC",
+   "aliases": [
+    "Sevilla",
+    "Sevilla FC"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#D81E05",
+    "solid"
+   ]
+  },
+  "real-betis": {
+   "uk": "Реал Бетіс",
+   "wiki": "Real Betis",
+   "aliases": [
+    "Betis",
+    "Real Betis",
+    "Real Betis Balompié"
+   ],
+   "kit": [
+    "#0BB363",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "real-sociedad": {
+   "uk": "Реал Сосьєдад",
+   "wiki": "Real Sociedad",
+   "aliases": [
+    "Real Sociedad",
+    "Real Sociedad de Fútbol",
+    "Sociedad"
+   ],
+   "kit": [
+    "#0067B1",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "villarreal": {
+   "uk": "Вільярреал",
+   "wiki": "Villarreal CF",
+   "aliases": [
+    "Villareal",
+    "Villarreal",
+    "Villarreal CF"
+   ],
+   "kit": [
+    "#FFE667",
+    "#005187",
+    "solid"
+   ]
+  },
+  "celta": {
+   "uk": "Сельта",
+   "wiki": "RC Celta de Vigo",
+   "aliases": [
+    "Celta",
+    "Celta de Vigo",
+    "RC Celta",
+    "RC Celta de Vigo"
+   ],
+   "kit": [
+    "#8AC3EE",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "espanyol": {
+   "uk": "Еспаньйол",
+   "wiki": "RCD Espanyol",
+   "aliases": [
+    "Espanol",
+    "Espanyol",
+    "RCD Espanyol",
+    "RCD Espanyol de Barcelona"
+   ],
+   "kit": [
+    "#007FC8",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "deportivo": {
+   "uk": "Депортіво Ла-Корунья",
+   "wiki": "Deportivo de La Coruña",
+   "aliases": [
+    "Deportivo La Coruna",
+    "La Coruna",
+    "RC Deportivo La Coruña"
+   ],
+   "kit": [
+    "#0067B1",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "mallorca": {
+   "uk": "Мальорка",
+   "wiki": "RCD Mallorca",
+   "aliases": [
+    "Mallorca",
+    "RCD Mallorca"
+   ],
+   "kit": [
+    "#E20613",
+    "#000000",
+    "solid"
+   ]
+  },
+  "osasuna": {
+   "uk": "Осасуна",
+   "wiki": "CA Osasuna",
+   "aliases": [
+    "CA Osasuna",
+    "Osasuna"
+   ],
+   "kit": [
+    "#D91A21",
+    "#0A346F",
+    "solid"
+   ]
+  },
+  "getafe": {
+   "uk": "Хетафе",
+   "wiki": "Getafe CF",
+   "aliases": [
+    "Getafe",
+    "Getafe CF"
+   ],
+   "kit": [
+    "#005999",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "alaves": {
+   "uk": "Алавес",
+   "wiki": "Deportivo Alavés",
+   "aliases": [
+    "Alaves",
+    "Deportivo Alavés"
+   ],
+   "kit": [
+    "#0761AF",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "levante": {
+   "uk": "Леванте",
+   "wiki": "Levante UD",
+   "aliases": [
+    "Levante",
+    "Levante UD",
+    "Levante Ud"
+   ],
+   "kit": [
+    "#B4053F",
+    "#004F9F",
+    "stripes"
+   ]
+  },
+  "rayo-vallecano": {
+   "uk": "Райо Вальєкано",
+   "wiki": "Rayo Vallecano",
+   "aliases": [
+    "Rayo Vallecano",
+    "Rayo Vallecano de Madrid",
+    "Vallecano"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#E53027",
+    "band"
+   ]
+  },
+  "malaga": {
+   "uk": "Малага",
+   "wiki": "Málaga CF",
+   "aliases": [
+    "Malaga",
+    "Malaga CF",
+    "Málaga CF"
+   ],
+   "kit": [
+    "#0B5AA2",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "racing-santander": {
+   "uk": "Расінг Сантандер",
+   "wiki": "Racing de Santander",
+   "aliases": [
+    "Racing Santander",
+    "Real Racing Club de Santander",
+    "Santander"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#00764B",
+    "solid"
+   ]
+  },
+  "real-zaragoza": {
+   "uk": "Реал Сарагоса",
+   "wiki": "Real Zaragoza",
+   "aliases": [
+    "Real Zaragoza",
+    "Zaragoza"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#0B3B8C",
+    "solid"
+   ]
+  },
+  "real-valladolid": {
+   "uk": "Реал Вальядолід",
+   "wiki": "Real Valladolid",
+   "aliases": [
+    "Real Valladolid",
+    "Valladolid"
+   ],
+   "kit": [
+    "#5E2A84",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "sporting-gijon": {
+   "uk": "Спортінг Хіхон",
+   "wiki": "Sporting de Gijón",
+   "aliases": [
+    "Sp Gijon",
+    "Sporting Gijon"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "real-oviedo": {
+   "uk": "Реал Ов’єдо",
+   "wiki": "Real Oviedo",
+   "aliases": [
+    "Oviedo",
+    "Real Oviedo"
+   ],
+   "kit": [
+    "#0A3A82",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "las-palmas": {
+   "uk": "Лас-Пальмас",
+   "wiki": "UD Las Palmas",
+   "aliases": [
+    "Las Palmas"
+   ],
+   "kit": [
+    "#FFE400",
+    "#0055A5",
+    "solid"
+   ]
+  },
+  "tenerife": {
+   "uk": "Тенерифе",
+   "wiki": "CD Tenerife",
+   "aliases": [
+    "CD Tenerife",
+    "Tenerife"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#0A3D91",
+    "solid"
+   ]
+  },
+  "girona": {
+   "uk": "Жирона",
+   "wiki": "Girona FC",
+   "aliases": [
+    "Girona",
+    "Girona FC"
+   ],
+   "kit": [
+    "#E2001A",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "granada": {
+   "uk": "Гранада",
+   "wiki": "Granada CF",
+   "aliases": [
+    "Granada",
+    "Granada CF"
+   ],
+   "kit": [
+    "#C8102E",
+    "#FFFFFF",
+    "hoops"
+   ]
+  },
+  "almeria": {
+   "uk": "Альмерія",
+   "wiki": "UD Almería",
+   "aliases": [
+    "Almeria",
+    "Ud Almeria"
+   ],
+   "kit": [
+    "#E30613",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "cadiz": {
+   "uk": "Кадіс",
+   "wiki": "Cádiz CF",
+   "aliases": [
+    "Cadiz",
+    "Cadiz CF"
+   ],
+   "kit": [
+    "#FFE500",
+    "#0045A5",
+    "solid"
+   ]
+  },
+  "elche": {
+   "uk": "Ельче",
+   "wiki": "Elche CF",
+   "aliases": [
+    "Elche",
+    "Elche CF",
+    "Elche Ilicitano"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#05642C",
+    "band"
+   ]
+  },
+  "eibar": {
+   "uk": "Ейбар",
+   "wiki": "SD Eibar",
+   "aliases": [
+    "Eibar",
+    "Sd Eibar"
+   ],
+   "kit": [
+    "#A6192E",
+    "#0047AB",
+    "stripes"
+   ]
+  },
+  "leganes": {
+   "uk": "Леганес",
+   "wiki": "CD Leganés",
+   "aliases": [
+    "Leganes",
+    "Leganés"
+   ],
+   "kit": [
+    "#0B4EA2",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "huesca": {
+   "uk": "Уеска",
+   "wiki": "SD Huesca",
+   "aliases": [
+    "Huesca",
+    "SD Huesca"
+   ],
+   "kit": [
+    "#A6192E",
+    "#0047AB",
+    "stripes"
+   ]
+  },
+  "numancia": {
+   "uk": "Нумансія",
+   "wiki": "CD Numancia",
+   "aliases": [
+    "CD Numancia",
+    "Numancia"
+   ],
+   "kit": [
+    "#E30613",
+    "#0A2C7A",
+    "solid"
+   ]
+  },
+  "albacete": {
+   "uk": "Альбасете",
+   "wiki": "Albacete Balompié",
+   "aliases": [
+    "Albacete"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#E30613",
+    "solid"
+   ]
+  },
+  "recreativo": {
+   "uk": "Рекреатіво",
+   "wiki": "Recreativo de Huelva",
+   "aliases": [
+    "Recreativo",
+    "Recreativo Huelva"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#0047AB",
+    "stripes"
+   ]
+  },
+  "hercules": {
+   "uk": "Еркулес",
+   "wiki": "Hércules CF",
+   "aliases": [
+    "Hercules",
+    "Hercules CF"
+   ],
+   "kit": [
+    "#0047AB",
+    "#FFFFFF",
+    "stripes"
+   ]
+  },
+  "real-murcia": {
+   "uk": "Реал Мурсія",
+   "wiki": "Real Murcia",
+   "aliases": [
+    "Murcia",
+    "Real Murcia"
+   ],
+   "kit": [
+    "#C8102E",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "salamanca": {
+   "uk": "Саламанка",
+   "wiki": "UD Salamanca",
+   "aliases": [
+    "Salamanca",
+    "Ud Salamanca"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#000000",
+    "solid"
+   ]
+  },
+  "compostela": {
+   "uk": "Компостела",
+   "wiki": "SD Compostela",
+   "aliases": [
+    "Compostela",
+    "Sd Compostela"
+   ],
+   "kit": [
+    "#0072CE",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "extremadura": {
+   "uk": "Естремадура",
+   "wiki": "CF Extremadura",
+   "aliases": [
+    "CF Extremadura",
+    "Extremadura"
+   ],
+   "kit": [
+    "#0A7D3B",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "merida": {
+   "uk": "Мерида",
+   "wiki": "CP Mérida",
+   "aliases": [
+    "Merida",
+    "Merida Ad"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#2C2A6B",
+    "solid"
+   ]
+  },
+  "logrones": {
+   "uk": "Логроньєс",
+   "wiki": "CD Logroñés",
+   "aliases": [
+    "CD Logrones",
+    "Logrones"
+   ],
+   "kit": [
+    "#C8102E",
+    "#FFFFFF",
+    "solid"
+   ]
+  },
+  "gimnastic": {
+   "uk": "Хімнастік",
+   "wiki": "Gimnàstic de Tarragona",
+   "aliases": [
+    "Gimnastic"
+   ],
+   "kit": [
+    "#C8102E",
+    "#000000",
+    "solid"
+   ]
+  },
+  "cordoba": {
+   "uk": "Кордова",
+   "wiki": "Córdoba CF",
+   "aliases": [
+    "Cordoba",
+    "Cordoba CF"
+   ],
+   "kit": [
+    "#FFFFFF",
+    "#0A7D3B",
+    "stripes"
+   ]
+  },
+  "xerez": {
+   "uk": "Херес",
+   "wiki": "Xerez CD",
+   "aliases": [
+    "Xerez",
+    "Xerez Cd"
+   ],
+   "kit": [
+    "#0047AB",
+    "#FFFFFF",
+    "stripes"
+   ]
+  }
+ }
+}

@@ -75,6 +75,58 @@ def ask(key, model, facts):
     return json.loads(re.sub(r'^```(?:json)?|```$', '', txt.strip()))
 
 
+
+NAME = r"[А-ЯІЇЄҐ][\w’'\-]+(?: (?:[А-ЯІЇЄҐ0-9][\w’'\-]*))*"
+
+
+def club_stems(facts):
+    """Stems of the club names in the facts: names in «…» and both sides of «A — B» pairs."""
+    names = set(re.findall(r'«([^»]+)»', facts))
+    for a, b in re.findall(f'({NAME}) — ({NAME})', facts):
+        names |= {a, b}
+    for ln in facts.splitlines():                       # table rows: « | Ліверпуль | 0:0 | Лідс Юнайтед»
+        if re.search(r'\|\s*\d+:\d+\s*\|', ln):
+            names |= {c.strip() for c in ln.split('|') if re.fullmatch(NAME, c.strip() or '-') and not re.search(r'\d{4}', c)}
+    st = set()
+    for n in names:
+        for w in re.split(r"[\s\-]+", n):
+            w = w.lower().replace('’', '').replace("'", '')
+            if len(w) >= 4 and not w.isdigit():
+                st.add(w[:max(4, len(w) - 2)])
+    return st
+
+
+def stems_in(text, st):
+    out = set()
+    for w in re.findall(r"[А-ЯІЇЄҐа-яіїєґ’'\-]{4,}", text):
+        w = w.lower().replace('’', '').replace("'", '')
+        for x in st:
+            if w.startswith(x):
+                out.add(x)
+    return out
+
+
+def pair_check(text, facts):
+    """Every score in the text must sit next to the clubs it belongs to: the sentence that names clubs and a score needs a line
+    of the facts with that score (either way round) and those clubs. Catches «Динамо — Зоря 2:1» when 2:1 was Динамо — Шахтар."""
+    st = club_stems(facts)
+    if not st:
+        return None
+    lines = [(set(re.findall(r'\d+:\d+', ln)), stems_in(ln, st)) for ln in facts.splitlines()]
+    # clause by clause: «A обіграв B 2:1, а C зіграв 0:0 із D» holds two separate claims
+    for sent in re.split(r'(?<=[.!?…])\s+|[,;]\s+(?:а\s+|і\s+|й\s+|та\s+|тоді як\s+)?', text):
+        for sc in set(re.findall(r'\d+:\d+', sent)):
+            cl = stems_in(sent, st)
+            if not cl:
+                continue
+            g1, g2 = sc.split(':')
+            want = {sc, f'{g2}:{g1}'}
+            need = cl if len(cl) <= 2 else None
+            ok = any(want & scs and (need <= cls if need is not None else len(cl & cls) >= 2) for scs, cls in lines)
+            if not ok:
+                return f'score {sc} with clubs not as in facts'
+    return None
+
 def check(out, facts):
     if not isinstance(out, dict) or not out.get('title') or not out.get('lead') or not isinstance(out.get('paras'), list):
         return 'bad shape'
@@ -84,6 +136,9 @@ def check(out, facts):
     extra = nums(text) - nums(facts)
     if extra:
         return f'numbers not in facts: {sorted(extra)[:5]}'
+    bad_pair = pair_check(text, facts)
+    if bad_pair:
+        return bad_pair
     if len(out['title']) > 110 or not 1 <= len(out['paras']) <= 6:
         return 'length'
     return None

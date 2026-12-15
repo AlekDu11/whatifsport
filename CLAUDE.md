@@ -242,3 +242,30 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - **Bots don't deploy.** The data bot and Claude only commit to main, and that's free. Everything goes live with the next approved deploy. Never add push or workflow_run triggers back without the owner's OK.
 - **Secret.** VERCEL_TOKEN is the owner's token, scoped to project whatifsport, expiring 2027-12-16.
 - **Upload memory.** NODE_OPTIONS is set to 12 GB because the upload ran out of memory.
+
+## Top-5 leagues (since 2026-12-15): La Liga, Serie A, Bundesliga, Ligue 1 on the EPL template
+- **Data.**
+  - Archive (1995/96–2024/25): `scripts/import_league.py <games.parquet> esp|ita|ger|fra`, from schochastics/football-data.
+  - Fresh seasons: `fetch_openfootball.py`. Each league's openfootball path is set in `LEAGUES`; France lives in openfootball/europe. football-data.co.uk divisions are SP1, I1, D1, F1. `fetch_openfootball.py esp` runs a single league.
+- **Kick-off times.** openfootball keeps local time (UK for England, CET elsewhere) and the football-data.co.uk CSV is in UK time; the fetch converts it to CET. Build adds +2 h for eng and +1 h for the rest to get Kyiv time.
+- **Clubs.** Configs live in `data/leagues/<code>_teams.json`: uk name, enwiki title, aliases from all three sources, kit. `qid` and `founded` are filled by `fetch_club_facts.py resolve()` on GitHub (Wikipedia + Wikidata; the sandbox gets 429).
+- **Names.** `LGM` in build.py holds each league's grammatical cases (nom, gen, loc, acc), `since`, the story slug prefix and `clubs_open`. Always use `lgn(code, case)` / `lgs(code)`; never hardcode «Прем’єр-ліга» or 1992 in lg_* code.
+- **Index wave 2 (pending).** New leagues index only the league page, the current season and stories. Club pages stay noindex (`clubs_open: False`) until the next wave. Stories start at `LG_START` (2026-12-12) and «Цей день» at 2026-12-16.
+- **Club pages.** Each has «Історія клубу в цифрах» (`lg_club_story`): decades, best/worst season, podiums, rivals, home/away. All numbers are counted from results.
+
+## Scores between weekly deploys (no cost)
+- **Source file.** build.py writes `data/recent.json` with final scores of the last 12 days, all leagues; the bot commits it.
+- **Browser fill-in.** `wisRecent` in search.js reads it from raw.githubusercontent.com (CSP connect-src allows it). Any `[data-live]`/`[data-fd]` row that should be over but still shows «–» gets its score.
+- **Window.** Fixture rows carry data-live/data-fd from TODAY-4 to TODAY+9 (`LIVE_BACK`/`LIVE_AHEAD`), so live scores keep working for the whole week after a deploy.
+
+## «Спитай» v2
+- **League naming.** m.json `lg` holds [comp index, regex, label, code] for each foreign league; `lgOf()` in ask.js reads it. `pref` lists the club a single word usually means («Реал» → Real Madrid). Foreign clubs also match by their last word («Дортмунд»).
+- **Players, scorers, titles.** `/assets/askp.json` (`ask_extra()`) is lazy-loaded only for these questions. It holds:
+  - UPL goals from match reports, 2015/16 onward;
+  - national-team caps and goals (Wikidata), merged by name for Ukraine;
+  - top 10 scorers per UPL club;
+  - current-season Wikipedia scorers abroad;
+  - champions (UPL from 1992, foreign leagues since `lgs`).
+
+## Gemini check
+- `ai_write.py pair_check`: every score in the AI text must appear in a facts line together with the clubs named in the same clause (either way round). Otherwise the text is rejected.
