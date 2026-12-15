@@ -18,7 +18,7 @@ env:
   VERCEL_PROJECT_ID: prj_3qpqH7JGotme7tPltgNwe9FUMHKO
 jobs:
   deploy:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -30,9 +30,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Did the bot actually commit new data? (no commit → no deploy, no cost)
+        id: need
+        env:
+          SINCE: ${{ github.event.workflow_run.created_at }}
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_run" ]; then echo "go=1" >> $GITHUB_OUTPUT; exit 0; fi
+          git fetch -q --depth=50 origin main
+          n=$(git log origin/main --since="$SINCE" --author=whatifsport-bot --format=%h | wc -l)
+          echo "bot commits since run start: $n"
+          echo "go=$([ $n -gt 0 ] && echo 1 || echo 0)" >> $GITHUB_OUTPUT
       - name: Vercel CLI
+        if: ${{ steps.need.outputs.go == '1' }}
         run: npm i -g vercel@latest >/dev/null
       - name: Build and deploy (production)
+        if: ${{ steps.need.outputs.go == '1' }}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           NODE_OPTIONS: --max-old-space-size=12288   # ~270 MB of static pages; the runner has 16 GB

@@ -110,5 +110,8 @@
       "destination": "https://whatif-sport.com/:path*",
       "permanent": true
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }

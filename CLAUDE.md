@@ -231,3 +231,15 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - «Спитай» + Gemini (15.12): api/ask.mjs (Vercel env GEMINI_API_KEY) rephrases free-form questions into our parser's words (clubs, years, home/away, competition, intent); never answers, no numbers; CDN-cached per question for a day; models flash-lite-latest → 3.6-flash → flash-latest. src/ask.js calls it only when its own parser finds no club or the question is longer than 6 words; shows «Зрозумів питання як: …»; 6 s timeout falls back to the local parser.
 - Home (15.12, owner): «Спитай» is the signature block on top of the centre column (.ask-hero): headline with the total match count, 3 examples, database strip (UPL clubs since 1936, EPL since 1992, national teams since 1992, «0 вигаданих цифр»). Removed from the right column.
 - «Спитай» covers national teams too (15.12): m.json has every international match since 1992 (team id = English name, entries flagged 'nt', tournaments as comps from nt0); «збірн» prefers national teams, «чемпіонат України / ліга Англії» stays a league, club + country without «збірна» drops the country; namesakes switched to the one with matches (Арсенал Київ → London for EPL); league-wide answers for national teams («найсильніша збірна»). m.json ≈1.5 MB (≈350 KB gzip), loaded only on the first question.
+
+## Deploys (since 2026-12-15): built on GitHub, Vercel only hosts
+- `.github/workflows/deploy.yml` runs `vercel build` on GitHub (free for this public repo), then `vercel deploy --prebuilt --prod`. Vercel spends no build minutes.
+- `vercel.json` → `"git": {"deploymentEnabled": false}`: Vercel no longer builds on push.
+- Triggers, each a separate shelf:
+  - code push to main: deploy, except commits touching only CLAUDE.md or telegram_posted.json;
+  - Fresh matches / National team players finished: deploy only if the bot committed new data;
+  - manual: Actions → Deploy → Run workflow.
+- `concurrency: deploy` with cancel-in-progress: of several changes in a row, only the newest is deployed.
+- Secret VERCEL_TOKEN: the owner's token, scoped to project whatifsport, expires 2027-12-16. Renew it then, or deploys stop. With no token the job exits quietly.
+- NODE_OPTIONS 12 GB: the upload (~160–270 MB) ran out of memory with the default.
+- Batch Claude's own changes into one push.
