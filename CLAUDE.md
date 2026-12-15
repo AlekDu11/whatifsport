@@ -226,3 +226,4 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   stories, EPL league + current season + 20 current clubs, /zbirni/ + Ukraine + Ukraine pairs ≥6, Ukraine players ≥25 caps.
   Everything else noindex (match pages, foreign pairs, other national teams/players, old seasons). Titles > 68 chars drop
   « | WhatIfSpot». Open the next layer only after Search Console shows the first pages indexed and getting impressions.
+- Google Analytics 4 (15.12): property «WhatIfSpot (whatif-sport.com)», ID G-NLNX6VX4LW in account a419972510 (owner's, next to DIYA TORG). gtag.js + /assets/ga.js (no inline script; CSP allows googletagmanager / google-analytics). Only with SITE_INDEX=1.

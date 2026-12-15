@@ -27,6 +27,8 @@ DIST = ROOT / 'dist'
 SITE = os.environ.get('SITE_URL') or ('https://' + os.environ['VERCEL_PROJECT_PRODUCTION_URL'] if os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') else 'https://whatifsport.vercel.app')
 OPEN = os.environ.get('SITE_INDEX') == '1'
 # Google «Додати у вибране» (Preferred Sources) — only on our own indexed domain: a noindex vercel.app address is useless as a source.
+GA_ID = 'G-NLNX6VX4LW'                 # Google Analytics 4, property «WhatIfSpot (whatif-sport.com)»
+GA_JS = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script><script src="/assets/ga.js"></script>') if OPEN else ''
 VA_JS = '<script defer src="/_vercel/insights/script.js"></script>' if OPEN else ''   # Vercel Web Analytics (no cookies; enabled in the project 14.12)
 GFAV_JS = '<script async src="https://news.google.com/swg/js/v1/publisher.js"></script>' if OPEN else ''
 GFAV = ('<div class="gfav"><span>Хочете бачити WhatIfSpot частіше в Google?</span><div google-favorites-btn data-theme="dark" data-lang="uk"></div></div>'
@@ -390,7 +392,7 @@ def head(title, desc, path, index=True, extra='', image=None):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#0B0E13">
-<link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{GFAV_JS}{VA_JS}{extra}</head><body>
+<link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{GFAV_JS}{VA_JS}{GA_JS}{extra}</head><body>
 <header class="bar"><div class="wrap"><nav class="top"><a class="logo" href="/">WhatIf<span>Spot</span></a>
 <div class="search"><input id="qs" type="search" placeholder="Команда або гравець" aria-label="Знайти команду або гравця" autocomplete="off"><div id="qsr" class="qsr" hidden></div></div>
 {MENU}</nav></div></header>
@@ -6132,7 +6134,7 @@ def about_page():
 
 
 def write(path, text):
-    f = DIST / path.strip('/') / 'index.html' if not path.endswith(('.html', '.xml', '.txt', '.json')) else DIST / path.strip('/')
+    f = DIST / path.strip('/') / 'index.html' if not path.endswith(('.html', '.xml', '.txt', '.json', '.js')) else DIST / path.strip('/')
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(text)
 
@@ -6282,6 +6284,8 @@ def main():
     for sec in SECTIONS:
         write(f'/blog/{sec[0]}/', blog_page(sec))
     write('/assets/articles.json', articles_json())
+    # GA bootstrap as a file, not inline: the CSP allows only our own scripts
+    write('/assets/ga.js', f"window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');\n")
     if (ROOT / 'src/covers').exists():
         shutil.copytree(ROOT / 'src/covers', DIST / 'covers')
     write('/404.html', head('Сторінку не знайдено | WhatIfSpot', '', '/404', False) +
