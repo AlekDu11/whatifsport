@@ -440,7 +440,7 @@ def ask_index():
     LG_RE = {'eng': 'англ|апл', 'esp': 'іспан|ла ?ліг|ла ?лізі|laliga', 'ita': 'італ|сері[яїю] ?[aа](?![а-я])', 'ger': 'німеч|бундеслі', 'fra': 'франц|ліг[аиі] ?1(?!\\d)|лізі ?1(?!\\d)'}
     lgq = [[len(comps) + list(LG).index(c), LG_RE.get(c, c), f'{lgn(c)} ({LG_COUNTRY[c][0]})', c] for c in LG]
     # one word naming several clubs («Реал», «Боруссія», «Айнтрахт»): the one people usually mean
-    pref = ['real-madrid', 'dortmund', 'frankfurt', 'atletico-madrid']
+    pref = ['real-madrid', 'dortmund', 'frankfurt']
     return json.dumps({'c': cn, 'nt0': ntc0, 'lg': lgq, 'pref': pref, 't': teams, 'm': rows}, ensure_ascii=False, separators=(',', ':'))
 
 
@@ -546,13 +546,17 @@ def search_index(stats):
 
 
 def foot():
-    return f'''</main><footer><div class="wrap">{GFAV}<div class="flinks"><a href="/league/upl/">Прем'єр-ліга</a><a href="/league/ussr/">Чемпіонат СРСР</a><a href="/teams/">Команди</a><a href="/blog/">Новини</a><a href="/h2h/">Протистояння</a><a href="/zbirni/">Збірні</a><a href="/players/molodi/">Молоді гравці</a><a href="/about/">Про дані</a></div>
-<p>Дані: архів <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ODC-By) і <a href="https://upl.ua/">офіційний сайт УПЛ</a> (сезони з 2015/16, розклад, таблиці, протоколи), збірні — <a href="https://github.com/martj42/international_results">martj42/international_results</a> (CC0), Англія — openfootball і football-data.co.uk. Football data provided by the <a href="https://www.football-data.org/">Football-Data.org</a> API. Останній матч у базі — {day(DATA["last_match"])}. Кубки та єврокубки після вересня 2025 поки не враховані.</p></div></footer><script src="/assets/search.js?v={CSS_V}" defer></script><script src="/assets/ask.js?v={CSS_V}" defer></script></body></html>'''
+    return f'''</main><footer><div class="wrap">{GFAV}<div class="flinks"><a href="/league/upl/">Прем'єр-ліга</a><a href="/league/ussr/">Чемпіонат СРСР</a><a href="/teams/">Команди</a><a href="/blog/">Новини</a><a href="/h2h/">Протистояння</a><a href="/zbirni/">Збірні</a><a href="/players/molodi/">Молоді гравці</a><a href="/liha/">Ліги Європи</a><a href="/about/">Про нас</a><a href="/about/#yak-rakhuiemo">Як ми рахуємо</a><a href="/about/#redaktsiia">Редакційна політика</a><a href="/about/#kontakty">Контакти</a></div>
+<p>Дані: архів <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ODC-By), <a href="https://upl.ua/">офіційний сайт УПЛ</a> (сезони з 2015/16, розклад, таблиці, протоколи), топ-ліги Європи — <a href="https://github.com/openfootball">openfootball</a> і <a href="https://www.football-data.co.uk/">football-data.co.uk</a>, збірні — <a href="https://github.com/martj42/international_results">martj42/international_results</a> (CC0), гравці й стадіони — <a href="https://www.wikidata.org/">Wikidata</a> (CC0). Football data provided by the <a href="https://www.football-data.org/">Football-Data.org</a> API. Останній матч у базі — {day(DATA["last_match"])}.</p></div></footer><script src="/assets/search.js?v={CSS_V}" defer></script><script src="/assets/ask.js?v={CSS_V}" defer></script></body></html>'''
 
 
 def crumbs(*items):
     out = ['<a href="/">Головна</a>'] + [f'<a href="{u}">{e(t)}</a>' if u else e(t) for t, u in items]
     return '<div class="crumbs">' + ' · '.join(out) + '</div>'
+
+
+LASTMOD = {}                            # sitemap <lastmod>: only dates we really know (a story's date), never «today» for every page
+ORG_LD = {'@type': 'Organization', 'name': 'WhatIfSpot', 'url': 'https://whatif-sport.com/', 'logo': {'@type': 'ImageObject', 'url': 'https://whatif-sport.com/favicon.svg'}}
 
 
 def ld(obj):
@@ -6053,14 +6057,16 @@ def article_page(a):
     sec = section_of(a)
     p = [head(f'{a["title"]} | WhatIfSpot', a['lead'][:155], f'/blog/{a["slug"]}/', True,
               ld({'@context': 'https://schema.org', '@type': 'NewsArticle' if sec[0] == 'novyny' else 'Article', 'headline': a['title'], 'datePublished': a['date'],
-                  'dateModified': a['date'], 'image': SITE + cover_url(a['slug']), 'publisher': {'@type': 'Organization', 'name': 'WhatIfSpot'}}),
+                  'dateModified': a['date'], 'image': SITE + cover_url(a['slug']), 'inLanguage': 'uk', 'mainEntityOfPage': f'{SITE}/blog/{a["slug"]}/',
+                  'author': {'@type': 'Organization', 'name': 'Редакція WhatIfSpot', 'url': SITE + '/about/#redaktsiia'}, 'publisher': ORG_LD}),
               image=cover_url(a['slug'])),
          crumbs(('Новини', '/blog/'), (sec[1], f'/blog/{sec[0]}/'), (a['title'], None))]
     rel = [x for x in ARTICLES if x is not a and section_of(x) is sec and (set(x.get('clubs', [])) & set(a.get('clubs', [])) or True)]
     rel = sorted(rel, key=lambda x: (not (set(x.get('clubs', [])) & set(a.get('clubs', []))), x['date'] < a['date'], -date.fromisoformat(x['date']).toordinal()))[:3]
     p.append(f'<article class="card post"><img class="cover" src="{cover_url(a["slug"])}" alt="{e(a["title"])}" width="1200" height="630">'
              f'<div class="note"><a class="sec sec-{sec[0]}" href="/blog/{sec[0]}/">{e(sec[1])}</a> · {e(day(a["date"]))}</div><h1 class="h">{e(a["title"])}</h1>{a["body"]}'
-             f'<p class="note mt8">Текст складено автоматично з результатів матчів у базі WhatIfSpot.</p>{GFAV}</article>')
+             f'<p class="note mt8 byline"><b>Редакція WhatIfSpot.</b> Усі цифри в тексті пораховані з бази матчів WhatIfSpot і перевірені автоматично; '
+             f'<a href="/about/#redaktsiia">як ми пишемо</a> · <a href="/about/#kontakty">повідомити про помилку</a>.</p>{GFAV}</article>')
     if rel:
         p.append('<section><h2 class="h">Читайте також</h2><div class="posts">' + ''.join(post_card(x) for x in rel) + '</div></section>')
     p.append(foot())
@@ -6300,9 +6306,6 @@ def days_json():
 
 
 def home_page(stats):
-    days = [shift(TODAY, k) for k in range(-HOME_DAYS, HOME_DAYS + 1)]
-    opts = ''.join(f'<option value="{d}"{" selected" if d == TODAY else ""}>{day_label(d)}</option>' for d in days)
-    today_html = day_groups(TODAY)
     pinned = [(cflag(NT, 12), 'Україна · УПЛ', f'/league/upl/{slug_season(CUR)}/')]
     pinned += [(cflag(LG_COUNTRY[c][1], 12), f'{LG_COUNTRY[c][0]} · {lgn(c)}', lg_league_url(c)) for c in LG]
     pinned += [('<span class="fs-globe">🌍</span>', 'Збірні', '/zbirni/'), (cflag(NT, 12), 'Збірна України', '/zbirni/ukraina/')]
@@ -6326,13 +6329,8 @@ def home_page(stats):
     for code in LG:
         picker += ''.join(f'<button type="button" class="pick" data-club="{k}" title="{e(lg_name(k))}">{lg_badge(k, 34)}<span>{e(lg_name(k))}</span></button>'
                           for k in sorted((r[0] for r in lg_table(code, lg_cur(code))), key=lg_name))
-    main_ = (f'<section class="card fs-main"><h1 class="sr">Футбол сьогодні: результати й розклад матчів</h1>{pins}<div class="fs-bar"><div class="fs-filt" role="tablist">'
-             '<button type="button" class="on" data-f="all">Усі</button><button type="button" data-f="live">LIVE</button>'
-             '<button type="button" data-f="fin">Завершені</button><button type="button" data-f="sched">Розклад</button></div>'
-             f'<div class="fs-date"><button type="button" data-step="-1" aria-label="Попередній день">‹</button><select id="fs-d" aria-label="Дата">{opts}</select>'
-             f'<button type="button" data-step="1" aria-label="Наступний день">›</button></div></div>'
-             f'<div id="fs-day" data-date="{TODAY}">{today_html or ""}</div><p class="fs-none" hidden>Матчів за цим фільтром немає.</p>'
-             '<p class="note fs-legend">Під кожним матчем — один рядок суті: серія, місце в таблиці або що означає результат.</p></section>')
+    # the «day of football» list (results by date, LIVE filter) is off until we have a paid live-scores API: tables and stories stay
+    main_ = f'<h1 class="sr">WhatIfSpot — футбольна статистика, яка говорить</h1><div class="fs-pinbox">{pins}</div>'
     # tables under the day: УПЛ | England, one tab each
     tbs = []
     if CUR in TABLES:
@@ -6364,8 +6362,12 @@ def home_page(stats):
              f'<section class="card myclub" id="myclub-box"><div class="mc-empty"><h2 class="h">Мій клуб</h2><p>Обери свій клуб — тут з’явиться його місце і наступний матч.</p>'
              f'<div class="picks">{picker}</div></div><div class="mc-full" hidden></div></section>'
              f'<section class="card fresh"><div class="sec-head"><h2 class="h">Свіже</h2><a href="/blog/">Усі →</a></div>{fresh}</section></aside>')
-    desc = f'Футбол сьогодні: результати, розклад і LIVE-рахунки УПЛ, англійської Прем’єр-ліги та збірних — з одним рядком суті під кожним матчем.'
-    return '\n'.join([head('WhatIfSpot — футбол сьогодні: результати, розклад, LIVE, таблиці', desc, '/'),
+    desc = ('Футбольна статистика українською: УПЛ з 1992 року, АПЛ, Ла Ліга, Серія A, Бундесліга, Ліга 1 і збірні. '
+            'Таблиці, історія клубів, протистояння, аналітика — і «Спитай»: відповіді, пораховані з бази матчів.')
+    site_ld = ld({'@context': 'https://schema.org', '@graph': [
+        {**ORG_LD, '@id': SITE + '/#org', 'description': 'Футбольна статистика українською: УПЛ, топ-ліги Європи, збірні. Кожна цифра — з бази матчів.'},
+        {'@type': 'WebSite', '@id': SITE + '/#site', 'name': 'WhatIfSpot', 'url': SITE + '/', 'inLanguage': 'uk', 'publisher': {'@id': SITE + '/#org'}}]})
+    return '\n'.join([head('WhatIfSpot — футбольна статистика: УПЛ, топ-ліги Європи, збірні', desc, '/', True, site_ld),
                       f'<div class="fs">{side}{main_}{right}</div>', foot()])
 
 
@@ -6385,16 +6387,40 @@ def teams_page(stats):
 
 
 def about_page():
-    p = [head('Про дані WhatIfSpot: звідки цифри і як ми їх рахуємо', 'Джерела даних, що враховано, що ні, і як рахуються таблиці, серії та рекорди.', '/about/'),
-         crumbs(('Про дані', None))]
-    p.append(f'''<section class="hero-league"><h1 class="h">Про дані</h1></section>
-<section class="card post"><p>Історія — з відкритого архіву <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (ліцензія Open Data Commons Attribution): матчі українських клубів у чемпіонаті СРСР, чемпіонаті України і єврокубках.</p>
-<p>Сезони Прем’єр-ліги з 2015/16, свіжі результати, розклад і офіційні таблиці щодня беремо з <a href="https://upl.ua/">офіційного сайту УПЛ</a>. Логотипи клубів — також з upl.ua. Останній матч у базі — {day(DATA["last_match"])}.</p>
-<p><b>Таблиці до 2015/16</b> розраховані з результатів (2 очки за перемогу до 1994/95, 3 — пізніше; при рівності — очні матчі, різниця і забиті м’ячі). Чемпіони — за офіційними підсумками.</p>
-<p><b>Поки не враховано:</b> кубки України та СРСР, нижчі ліги, автори голів, єврокубки після вересня 2025.</p>
-<p><b>Серії</b> рахуються лише в матчах чемпіонату, у порядку дат. <b>Огляди турів</b> складаються автоматично з результатів.</p>
-<p>Знайшли помилку? <a href="https://github.com/AlekDu11/whatifsport/issues/new" rel="nofollow">Напишіть нам</a> — виправимо.</p>
-<p><b>Очки у вічній таблиці й графіках</b> рахуються як 3 за перемогу для всіх років, щоб сезони можна було порівнювати між собою. У таблицях самих сезонів до 1994/95 — 2 очки, як було тоді.</p></section>''')
+    n_ua = len(DATA['matches'])
+    n_lg = sum(len(L['matches']) for L in LG.values())
+    n_cl = sum(len(L['cfg']['teams']) for L in LG.values())
+    rows = ''.join(f'<tr><td>{cflag(LG_COUNTRY[c][1], 14)} {e(lgn(c))} ({e(LG_COUNTRY[c][0])})</td><td class="n">{lgs(c, True)}</td><td class="n">{num(len(LG[c]["matches"]))}</td>'
+                   f'<td>{"архів football-data, openfootball, football-data.co.uk" }</td></tr>' for c in LG)
+    p = [head('Про WhatIfSpot: хто ми, звідки дані і як ми рахуємо', 'WhatIfSpot — футбольна статистика українською. Джерела даних, як рахуються таблиці й рекорди, як ми використовуємо ШІ і як повідомити про помилку.', '/about/', True,
+              ld({'@context': 'https://schema.org', '@type': 'AboutPage', 'name': 'Про WhatIfSpot', 'url': SITE + '/about/', 'inLanguage': 'uk', 'publisher': ORG_LD})),
+         crumbs(('Про нас', None))]
+    p.append(f'''<section class="hero-league"><h1 class="h">Про WhatIfSpot</h1><div class="sub">Статистика, яка говорить: футбол у цифрах — українською і без вигаданих чисел.</div></section>
+<section class="card post" id="pro-nas"><h2 class="h">Хто ми</h2>
+<p>WhatIfSpot — незалежний український проєкт про футбольну статистику. Ми зібрали в одну базу {num(n_ua)} матчів українських клубів (з 1936 року), {num(n_lg)} матчів п’яти найсильніших ліг Європи і {num(len(INTL))} матчів національних збірних — і показуємо, що з цих цифр випливає: форму, серії, протистояння, рекорди, історію клубів.</p>
+<p>Ми не букмекер і не даємо порад щодо ставок. Усе на сайті — підсумок уже зіграних матчів, а не прогноз.</p></section>
+<section class="card post" id="shcho-v-bazi"><h2 class="h">Що є в базі</h2>
+<div class="scroll"><table class="tbl"><thead><tr><th>Турнір</th><th class="n">З сезону</th><th class="n">Матчів</th><th>Джерела</th></tr></thead><tbody>
+<tr><td>{cflag(NT, 14)} Чемпіонат України (УПЛ)</td><td class="n">1992</td><td class="n">{num(sum(1 for m in DATA['matches'] if m[5] == 'upl'))}</td><td>архів football-data; з 2015/16 — офіційний сайт УПЛ (таблиці, протоколи)</td></tr>
+<tr><td>Чемпіонат СРСР (українські клуби)</td><td class="n">1936</td><td class="n">{num(sum(1 for m in DATA['matches'] if m[5] == 'ussr'))}</td><td>архів football-data</td></tr>
+{rows}
+<tr><td>🌍 Матчі збірних</td><td class="n">1992</td><td class="n">{num(len(INTL))}</td><td>martj42/international_results (CC0)</td></tr></tbody></table></div>
+<p>Також: {n_cl} клубів топ-ліг Європи з їхніми стадіонами й тренерами, {num(len(NTP))} гравців національних збірних (Wikidata), гравці УПЛ поточного сезону й автори голів з протоколів upl.ua з 2015/16.</p>
+<p><b>Поки не враховано:</b> кубки, нижчі ліги, єврокубки після вересня 2025, голи гравців у чемпіонатах за кордоном.</p></section>
+<section class="card post" id="dzherela"><h2 class="h">Джерела</h2>
+<p>Ми беремо лише відкриті дані з дозволеною ліцензією і завжди їх називаємо: <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (Open Data Commons Attribution), <a href="https://upl.ua/">офіційний сайт УПЛ</a>, <a href="https://github.com/openfootball">openfootball</a> (public domain), <a href="https://www.football-data.co.uk/">football-data.co.uk</a>, <a href="https://www.football-data.org/">football-data.org</a>, <a href="https://github.com/martj42/international_results">martj42/international_results</a> (CC0), <a href="https://www.wikidata.org/">Wikidata</a> (CC0) і списки бомбардирів з англійської Вікіпедії (CC BY-SA). Дані оновлюються автоматично двічі на день.</p>
+<p>Ми не використовуємо фото гравців і справжні емблеми іноземних клубів: замість емблем — власні щити в кольорах форми клубу. Логотипи клубів УПЛ — з upl.ua.</p></section>
+<section class="card post" id="yak-rakhuiemo"><h2 class="h">Як ми рахуємо</h2>
+<p><b>Таблиці.</b> Для УПЛ поточних сезонів — офіційна таблиця upl.ua. Таблиці до 2015/16 і таблиці іноземних ліг пораховані з результатів: 3 очки за перемогу (у сезонах УПЛ до 1994/95 — 2), при рівності — різниця і забиті м’ячі; для УПЛ — ще й очні матчі. Зняті за порушення очки в розрахованих таблицях не враховані. Чемпіони УПЛ — за офіційними підсумками.</p>
+<p><b>Вічні таблиці й графіки</b> — 3 очки за перемогу для всіх років, щоб сезони можна було порівнювати.</p>
+<p><b>Серії, форма, «що повторюється».</b> Лише матчі чемпіонату, у порядку дат. «8 з 10» означає, що сценарій справдився у 8 з 10 останніх матчів — це опис минулого, не прогноз.</p>
+<p><b>«Спитай».</b> Відповіді рахуються у вашому браузері з нашої бази матчів. Штучний інтелект лише переформульовує незрозуміле питання словами, які розуміє наш пошук; жодної цифри він не додає.</p></section>
+<section class="card post" id="redaktsiia"><h2 class="h">Редакційна політика і ШІ</h2>
+<p>Огляди турів, новини матчів, прев’ю й «Цифри клубу» пишуться автоматично з результатів: кожне число в тексті походить з бази і зафіксоване на дату публікації (прев’ю не знає результатів туру, про який пише).</p>
+<p>Частину текстів переписує мовна модель Gemini — лише з наданих їй фактів. Перед публікацією програма перевіряє: кожна цифра має бути у фактах, кожен рахунок — біля тих самих клубів, жодних слів про ставки. Текст, що не пройшов перевірку, не публікується — залишається звичайний. Такі тексти позначені на сторінці.</p>
+<p>Ми не пишемо чуток, трансферних здогадок і оцінок гравців — лише те, що можна порахувати.</p></section>
+<section class="card post" id="kontakty"><h2 class="h">Помилки й контакти</h2>
+<p>Знайшли неточність — неправильний рахунок, назву, таблицю? <a href="https://github.com/AlekDu11/whatifsport/issues/new" rel="nofollow">Напишіть нам</a>: виправлення потрапляють на сайт з найближчим оновленням, а помилку в даних ми виправляємо в самій базі, щоб вона не повторилася на інших сторінках.</p></section>''')
     p.append(foot())
     return '\n'.join(p)
 
@@ -6445,7 +6471,6 @@ def main():
     lo = shift(TODAY, -12)
     rec = [m[:5] for m in DATA['matches'] if m[0] >= lo and m[3] is not None] + [m[:5] for L in LG.values() for m in L['matches'] if m[0] >= lo]
     (ROOT / 'data/recent.json').write_text(json.dumps({'updated': datetime.now(ZoneInfo('Europe/Kyiv')).strftime('%Y-%m-%d %H:%M'), 'm': sorted(rec)}, ensure_ascii=False, separators=(',', ':')))
-    write('/assets/days.json', days_json())
     # newest stories for scripts/telegram_post.py
     write('/assets/feed.json', json.dumps([{'slug': a['slug'], 'title': a['title'], 'lead': a.get('lead', ''), 'date': a.get('date', '')}
                                            for a in sorted(ARTICLES, key=lambda a: a.get('date', ''), reverse=True)[:80]], ensure_ascii=False))
@@ -6461,6 +6486,7 @@ def main():
     for a in ARTICLES:
         write(f'/blog/{a["slug"]}/', article_page(a))
         urls.append(f'/blog/{a["slug"]}/')
+        LASTMOD[f'/blog/{a["slug"]}/'] = a['date']
     urls += [f'/blog/{s_[0]}/' for s_ in SECTIONS]
     write('/players/', players_index())
     urls.append('/players/')
@@ -6595,7 +6621,7 @@ def main():
             return False
     urls = [u for u in dict.fromkeys(urls) if _open(u)]
     (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-                                      ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod></url>\n' for u in urls) + '</urlset>\n')
+                                      ''.join(f'<url><loc>{SITE}{u}</loc>' + (f'<lastmod>{LASTMOD[u]}</lastmod>' if u in LASTMOD else '') + '</url>\n' for u in urls) + '</urlset>\n')
     (DIST / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
     print(f'{len(stats)} teams, {len(SEASONS)} UPL seasons, {len(ARTICLES)} articles, sitemap {len(urls)} URLs, '
           f'current season {CUR} ({len(CURRENT)} clubs), logos {len(LOGOS)}, site {SITE}, index {"ON" if OPEN else "OFF (preview)"}')

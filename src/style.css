@@ -494,3 +494,6 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 @media(max-width:600px){#ask-box.ask-hero .ask{flex-direction:column}#ask-box.ask-hero .ask input,#ask-box.ask-hero .ask button{width:100%}}
 #ask-box.ask-hero .ask button{opacity:1}
 @media(max-width:600px){#ask-box.ask-hero .ask input{flex:none}}
+
+/* tournament chips on mobile only (the left column shows them on desktop) */
+.fs-pinbox .fs-pins{border-bottom:0;margin:0 0 4px}

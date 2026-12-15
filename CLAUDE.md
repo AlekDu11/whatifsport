@@ -279,3 +279,13 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - **Club hero line.** Foreign club pages (`data-hero`) recalculate their place and points line the same way.
 - **What stays static.** Google reads the static HTML. Everything else (patterns, stories, charts) updates with the weekly deploy.
 - **Perf note.** `lg_seasons` is memoised; calling `lg_cur()` inside per-match loops made the build 3× slower.
+
+## 2026-12-16: focus on trust, not live scores
+- **Home page.** The «day of football» list (results by date, LIVE filter) is removed until we buy a live-scores API; days.json is no longer built. The day_groups code is kept for later.
+- **«Спитай» examples.** The hint buttons in `.ask-hero` work again (the selector was only `.ask-card`).
+- **Parser.** Decades («в 2010-ті») are parsed, and a city can stand for its club (`CITY` in ask.js: Києва → Динамо, Донецька → Шахтар, Мадрида → Реал…).
+- **Trust (E-E-A-T).**
+  - /about/ is rewritten: who we are, what's in the database (live counts), sources, how we count, editorial and AI policy, corrections and contacts. The anchors are linked from the footer.
+  - Articles carry `author: Редакція WhatIfSpot` and a publisher logo, plus a visible byline.
+  - The home page has Organization and WebSite JSON-LD.
+  - The sitemap `<lastmod>` holds only real dates (story dates), never «today» for every URL.

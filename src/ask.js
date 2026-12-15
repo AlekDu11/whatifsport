@@ -64,6 +64,8 @@
         if (!best || score > best.score) best = { t: t, n: n, score: score, alts: [] };
         if (best && best.t !== t) best.alts.push({ t: t, n: n });
       }
+      // a city instead of a club: «дербі Києва і Донецька», «Мадрида», «Мілана»
+      if (!best) { var cid = cityClub(toks[i]); if (cid != null) best = { t: cid, n: 1, score: 0, alts: [] }; }
       if (best && found.every(function (f) { return f.t !== best.t; })) {
         found.push(best);
         for (var j = i; j < i + best.n; j++) used[j] = 1;
@@ -82,6 +84,12 @@
       found = found.filter(function (f) { return DB.t[f.t][5] !== 'nt'; });
     return found.map(function (f) { return f.t; });
   }
+  var CITY = [['києв', 'dynamo-kyiv'], ['київ', 'dynamo-kyiv'], ['донецьк', 'shakhtar-donetsk'], ['львов', 'karpaty-lviv'], ['львів', 'karpaty-lviv'], ['одес', 'chornomorets-odesa'],
+    ['харков', 'metalist-1925'], ['харків', 'metalist-1925'], ['дніпр', 'dnipro-1'], ['луганськ', 'zorya-luhansk'], ['мадрид', 'real-madrid'], ['мілан', 'milan'], ['манчестер', 'manchester-united'], ['ліверпул', 'liverpool']];
+  function cityClub(tok) {
+    for (var c = 0; c < CITY.length; c++) if (tok.indexOf(CITY[c][0]) === 0) { for (var k = 0; k < DB.t.length; k++) if (DB.t[k][0] === CITY[c][1]) return k; }
+    return null;
+  }
   function met(x, y) { return DB.m.some(function (m) { return (m[1] === x && m[2] === y) || (m[1] === y && m[2] === x); }); }
 
   var ZB = false;
@@ -91,7 +99,9 @@
     var f = { from: 0, to: 99999999, comp: null, home: null, label: [] };
     var yrs = n.match(/(18|19|20)\d\d/g) || [];
     var range = n.match(/((?:19|20)\d\d)\s*(?:-|—|по|до)\s*((?:19|20)\d\d)/);
-    if (range) { f.from = +range[1] * 10000; f.to = +range[2] * 10000 + 1231; f.label.push(range[1] + '–' + range[2]); }
+    var decade = n.match(/((?:19|20)\d)0\s*-?\s*(?:ті|тих|х)/);
+    if (decade) { var d0 = +decade[1] * 10; f.from = d0 * 10000; f.to = (d0 + 9) * 10000 + 1231; f.label.push(d0 + '-ті'); }
+    else if (range) { f.from = +range[1] * 10000; f.to = +range[2] * 10000 + 1231; f.label.push(range[1] + '–' + range[2]); }
     else if (yrs.length) {
       var y = +yrs[0];
       if (/(після|пізніше)\s*(19|20)\d\d/.test(n)) { f.from = (y + 1) * 10000; f.label.push('після ' + y); }
@@ -414,7 +424,7 @@
     table = old;
   }
   form.addEventListener('submit', function (ev) { ev.preventDefault(); run(input.value); });
-  document.querySelectorAll('.ask-card .ex').forEach(function (b) {
+  document.querySelectorAll('.ask-card .ex, .ask-hero .ex').forEach(function (b) {
     b.addEventListener('click', function () { input.value = b.textContent; run(b.textContent); });
   });
 })();
