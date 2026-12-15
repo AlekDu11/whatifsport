@@ -1,1 +1,89 @@
-{}
+{
+"analityka-forma-eng-2026-27-tur-15": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"analityka-forma-upl-2026-27-tur-16": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"apl-2026-27-tur-15": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"novyna-hull-city-tottenham-2026-12-14": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"novyna-karpaty-lviv-kryvbas-2026-12-14": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"novyna-obolon-kyiv-epitsentr-2026-12-14": {
+"date": "2026-12-15",
+"lead": "14 грудня 2026 року в матчі 16-го туру Прем’єр-ліги «Оболонь Київ» здобула домашню перемогу над «Епіцентр Кам'янець-Подільський» з рахунком 3:1. Господарі піднялися з 14-го на 10-е місце, а гості поступилися в чемпіонаті втретє поспіль.",
+"model": "gemini-3.8-flash",
+"paras": [
+"Кияни зробили вагому заявку на успіх ще в першому таймі, коли Слободян двічі відзначився з пенальті на 11-й та 24-й хвилинах. По перерві Козак скоротив відставання на 52-й хвилині, проте вже на 56-й хвилині Маткевич забив третій м'яч господарів і встановив остаточний результат.",
+"Після гри «Оболонь Київ» має 15 очок і розташувалася на 10-му рядку таблиці, тоді як «Епіцентр Кам'янець-Подільський» посідає 13-ту позицію з 13 балами. Це була 4-та очна зустріч команд в історії: тепер на рахунку київського клубу 2 перемоги, 1 поєдинок завершився внічию, і ще 1 матч виграв їхній суперник.",
+"Свої наступні зустрічі в чемпіонаті обидва колективи проведуть 27 лютого 2027 року. «Оболонь Київ» зустрінеться з «Буковина Чернівці», а «Епіцентр Кам'янець-Подільський» гратиме проти «Шахтар Донецьк»."
+],
+"title": "«Оболонь Київ» перемогла «Епіцентр Кам'янець-Подільський» 3:1 у 16-му турі"
+},
+"tsei-den-apl-2026-12-14": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsei-den-apl-2026-12-15": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsei-den-v-istorii-2026-12-13": {
+"fail": 1,
+"why": "error The read operation timed out"
+},
+"tsei-den-v-istorii-2026-12-14": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsei-den-v-istorii-2026-12-15": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsyfry-arsenal-rekordy": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsyfry-aston-villa-supernyky": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsyfry-chornomorets-odesa-desiatylittia": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsyfry-dynamo-kyiv-yevrokubky": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsyfry-karpaty-lviv-supernyky": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsyfry-kolos-kovalivka-vdoma-i-na-vyizdi": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsyfry-shakhtar-donetsk-desiatylittia": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"tsyfry-zorya-luhansk-rekordy": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+},
+"upl-2026-27-tur-16": {
+"fail": 1,
+"why": "error HTTP Error 429: Too Many Requests"
+}
+}
