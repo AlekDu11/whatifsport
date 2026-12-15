@@ -1,0 +1,363 @@
+{
+"alaves": {
+"cap": 19840,
+"city": "Віторія",
+"coach": "Кіке Санчес Флорес",
+"coach_from": "2026-03-03",
+"coach_q": "Q352313",
+"stadium": "Мендісорроса"
+},
+"albacete": {
+"cap": 17524,
+"city": "Альбасете",
+"coach": "Альберто Гонсалес (футбольний тренер)",
+"coach_from": "2024-03-27",
+"coach_q": "Q106834905",
+"stadium": "Карлос Бельмонте (стадіон)"
+},
+"almeria": {
+"cap": 22000,
+"city": "Альмерія",
+"coach": "García Pimienta",
+"coach_from": "2026-01-01",
+"coach_q": "Q2671442",
+"stadium": "Хуегос Медітерранеос"
+},
+"athletic-bilbao": {
+"cap": 3250,
+"city": "Лесама",
+"coach": "Един Терзич",
+"coach_from": "2026-05-01",
+"coach_q": "Q61709977",
+"stadium": "Lezama Facilities"
+},
+"atletico-madrid": {
+"cap": 70813,
+"city": "Мадрид",
+"coach": "Дієго Сімеоне",
+"coach_from": "2011-12-23",
+"coach_q": "Q258115",
+"stadium": "Столичний стадіон"
+},
+"barcelona": {
+"cap": 105000,
+"city": "La Maternitat i Sant Ramon",
+"coach": "Ганс-Дітер Флік",
+"coach_from": "2024-07-01",
+"coach_q": "Q577384",
+"stadium": "Камп Ноу"
+},
+"cadiz": {
+"cap": 26000,
+"city": "Кадіс",
+"coach": "Альберт Селадес",
+"coach_from": "2026-08-12",
+"coach_q": "Q459099",
+"stadium": "Нуево Міранділла"
+},
+"celta": {
+"cap": 24870,
+"city": "Віго",
+"coach": "Клаудіо Хіральдес",
+"coach_from": "2024-03-12",
+"coach_q": "Q20534503",
+"stadium": "Балаїдос"
+},
+"compostela": {
+"cap": 16666,
+"city": "San Lázaro, Santiago de Compostela",
+"stadium": "Estadio Multiusos de San Lázaro"
+},
+"cordoba": {
+"cap": 21822,
+"city": "Кордова",
+"coach": "Іван Аніа",
+"coach_from": "2023-07-01",
+"coach_q": "Q3779635",
+"stadium": "Нуево Арканхель"
+},
+"deportivo": {
+"cap": 32490,
+"city": "Ла-Корунья",
+"coach": "Antonio Hidalgo",
+"coach_from": "2025-06-10",
+"coach_q": "Q602465",
+"stadium": "Ріасор"
+},
+"eibar": {
+"cap": 8164,
+"city": "Ейбар",
+"coach": "Беньят Сан-Хосе",
+"coach_from": "2025-02-16",
+"coach_q": "Q10556689",
+"stadium": "Іпуруа"
+},
+"elche": {
+"cap": 31388,
+"city": "Ельче",
+"coach": "Мартін Ансельмі",
+"coach_from": "2026-06-13",
+"coach_q": "Q110278664",
+"stadium": "Мануель Мартінес Валеро"
+},
+"espanyol": {
+"cap": 40500,
+"city": "Курналя-да-Любрагат",
+"coach": "Едер Сарабія",
+"coach_from": "2026-10-28",
+"coach_q": "Q106834887",
+"stadium": "Естаді Корнелья-Ель Прат"
+},
+"extremadura": {
+"cap": 11580,
+"city": "Альмендралехо",
+"stadium": "Естадіо Франціско де ла Гера"
+},
+"getafe": {
+"cap": 16500,
+"city": "Хетафе",
+"coach": "Хосе Бордалас",
+"coach_from": "2023-04-29",
+"coach_q": "Q3323802",
+"stadium": "Колісеум Альфонсо Перес"
+},
+"gimnastic": {
+"cap": 14591,
+"city": "Тарраґона",
+"coach": "Luis César Sampedro",
+"coach_from": "2025-05-12",
+"coach_q": "Q3392030",
+"stadium": "Ноу Естаді де Таррагона"
+},
+"girona": {
+"cap": 14624,
+"city": "Жирона",
+"coach": "Quique Álvarez",
+"coach_from": "2026-07-01",
+"coach_q": "Q939408",
+"stadium": "Естаді Монтіліві"
+},
+"granada": {
+"cap": 19436,
+"city": "Гранада",
+"coach": "Pacheta",
+"coach_from": "2025-05-14",
+"coach_q": "Q1704254",
+"stadium": "Лос Карменес"
+},
+"hercules": {
+"cap": 24704,
+"city": "Аліканте",
+"coach": "Серхіо Мора Санчес",
+"coach_from": "",
+"coach_q": "Q3824222",
+"stadium": "Хосе Ріко Перес (стадіон)"
+},
+"huesca": {
+"cap": 9000,
+"city": "Уеска",
+"coach": "Antonio Hidalgo",
+"coach_from": "2023-10-11",
+"coach_q": "Q602465",
+"stadium": "Ель Алькорас"
+},
+"las-palmas": {
+"cap": 32392,
+"city": "Лас-Пальмас-де-Гран-Канарія",
+"coach": "Луїс Гарсія (футболіст, 1981)",
+"coach_from": "2025-07-01",
+"coach_q": "Q440855",
+"stadium": "Естадіо Гран Канарія"
+},
+"leganes": {
+"cap": 11454,
+"city": "Леганес",
+"coach": "Rubén Albés",
+"coach_from": "2026-07-01",
+"coach_q": "Q20021323",
+"stadium": "Естадіо Муніципаль де Бутарке"
+},
+"levante": {
+"cap": 26354,
+"city": "Валенсія",
+"coach": "Луїш Каштру (1980)",
+"coach_from": "2025-12-20",
+"coach_q": "Q112860643",
+"stadium": "Естадіо Сьютат де Валенсія"
+},
+"logrones": {
+"cap": 16000,
+"city": "Логроньйо",
+"stadium": "Estadio Las Gaunas"
+},
+"malaga": {
+"cap": 30778,
+"city": "La Rosaleda",
+"coach": "Juan Francisco Funes Arjona",
+"coach_from": "2025-11-01",
+"coach_q": "Q111423428",
+"stadium": "Ла Росаледа"
+},
+"mallorca": {
+"cap": 25736,
+"city": "Пальма",
+"coach": "Луїс Гарсія (футболіст, 1981)",
+"coach_from": "2026-06-01",
+"coach_q": "Q440855",
+"stadium": "Майорка Сон Муа"
+},
+"merida": {
+"cap": 14600,
+"city": "Мерида",
+"stadium": "Естадіо Романо"
+},
+"numancia": {
+"cap": 9025,
+"city": "Сорія",
+"coach": "Jagoba Arrasate",
+"coach_from": "",
+"coach_q": "Q13422032",
+"stadium": "Лос-Пахарітос"
+},
+"osasuna": {
+"cap": 23576,
+"city": "Памплона",
+"coach": "Jagoba Arrasate",
+"coach_from": "2026-10-12",
+"coach_q": "Q13422032",
+"stadium": "Естадіо Ель Садар"
+},
+"racing-santander": {
+"cap": 22,
+"city": "Сантандер",
+"coach": "José Alberto López Menéndez",
+"coach_from": "2022-12-13",
+"coach_q": "Q58839682",
+"stadium": "Ель Сардінеро"
+},
+"rayo-vallecano": {
+"cap": 14708,
+"city": "Мадрид",
+"coach": "Беньят Сан-Хосе",
+"coach_from": "2026-06-18",
+"coach_q": "Q10556689",
+"stadium": "Кампо де Футбол де Вальєкас"
+},
+"real-betis": {
+"cap": 60721,
+"city": "Севілья",
+"coach": "Мануель Пеллегріні",
+"coach_from": "2020-08-01",
+"coach_q": "Q296036",
+"stadium": "Естадіо Беніто Вільямарін"
+},
+"real-madrid": {
+"cap": 83186,
+"city": "Мадрид",
+"coach": "Жозе Моурінью",
+"coach_from": "2026-01-01",
+"coach_q": "Q79983",
+"stadium": "Сантьяго Бернабеу"
+},
+"real-murcia": {
+"cap": 32024,
+"city": "Мурсія",
+"coach": "Курро Торрес",
+"coach_from": "",
+"coach_q": "Q169983",
+"stadium": "Нуева-Кондоміна"
+},
+"real-oviedo": {
+"cap": 30500,
+"city": "Ов'єдо",
+"coach": "Рауль Гонсалес",
+"coach_from": "2026-11-09",
+"coach_q": "Q11576",
+"stadium": "Карлос Тартьєре (стадіон)"
+},
+"real-sociedad": {
+"cap": 42247,
+"city": "Сан-Себастьян",
+"coach": "Пеллегріно Матараццо",
+"coach_from": "2025-12-20",
+"coach_q": "Q80310717",
+"stadium": "Аноета (стадіон)"
+},
+"real-valladolid": {
+"cap": 27618,
+"city": "Вальядолід",
+"coach": "Франсіско Ескріба",
+"coach_from": "2026-02-16",
+"coach_q": "Q3259945",
+"stadium": "Естадіо Нуево Хосе Зорілла"
+},
+"real-zaragoza": {
+"cap": 43110,
+"city": "Сарагоса",
+"coach": "Emilio Larraz",
+"coach_from": "2025-10-12",
+"coach_q": "Q21711792",
+"stadium": "New Stadium La Romareda"
+},
+"recreativo": {
+"cap": 21670,
+"city": "Уельва",
+"coach": "Alberto Gallego",
+"coach_from": "",
+"coach_q": "Q96624646",
+"stadium": "Estadio Nuevo Colombino"
+},
+"salamanca": {
+"cap": 17341,
+"city": "Вільярес-де-ла-Рейна",
+"stadium": "Estadio El Helmántico"
+},
+"sevilla": {
+"cap": 43751,
+"city": "Севілья",
+"coach": "Луїс Гарсія (футболіст, 1972)",
+"coach_from": "2026-03-25",
+"coach_q": "Q2531438",
+"stadium": "Рамон Санчес Пісхуан"
+},
+"sporting-gijon": {
+"cap": 29371,
+"city": "Хіхон",
+"coach": "Borja Jiménez Sáez",
+"coach_from": "2025-10-08",
+"coach_q": "Q66752039",
+"stadium": "Ель-Молінон"
+},
+"tenerife": {
+"cap": 21732,
+"city": "Санта-Крус-де-Тенерифе",
+"coach": "Альваро Сервера",
+"coach_from": "2024-12-23",
+"coach_q": "Q250859",
+"stadium": "Еліодоре Родрігес Лопес"
+},
+"valencia": {
+"cap": 49430,
+"city": "Q12231035",
+"coach": "Хав'єр Агірре",
+"coach_from": "2026-09-23",
+"coach_q": "Q194311",
+"stadium": "Месталья"
+},
+"villarreal": {
+"cap": 24891,
+"city": "Вілярреаль",
+"coach": "Іньїго Перес",
+"coach_from": "2026-06-01",
+"coach_q": "Q2499750",
+"stadium": "Естадіо де ла Кераміка"
+},
+"xerez": {
+"cap": 20523,
+"city": "Херес-де-ла-Фронтера",
+"coach": "José Carlos Romero Infante",
+"coach_from": "2023-01-01",
+"coach_q": "Q24634605",
+"stadium": "Estadio Municipal de Chapín"
+}
+}

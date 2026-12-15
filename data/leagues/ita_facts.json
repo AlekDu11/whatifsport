@@ -1,0 +1,392 @@
+{
+"ancona": {
+"cap": 26000,
+"city": "Анкона",
+"stadium": "Stadio del Conero"
+},
+"ascoli": {
+"cap": 13708,
+"city": "Асколі-Пічено",
+"coach": "Валеріо Бертотто",
+"coach_from": "2020-08-25",
+"coach_q": "Q1408854",
+"stadium": "Стадіо Чіно е Лілло Дель Дука"
+},
+"atalanta": {
+"cap": 24950,
+"city": "Бергамо",
+"coach": "Мауріціо Саррі",
+"coach_from": "2026-06-15",
+"coach_q": "Q3852721",
+"stadium": "Стадіо Атлеті Адзуррі д'Італія"
+},
+"bari": {
+"cap": 58270,
+"city": "Барі",
+"coach": "Fabio Caserta",
+"coach_from": "2025-06-18",
+"coach_q": "Q267797",
+"stadium": "Сан-Нікола (стадіон)"
+},
+"benevento": {
+"cap": 25000,
+"city": "Беневенто",
+"coach": "Fabio Caserta",
+"coach_from": "2021-06-15",
+"coach_q": "Q267797",
+"stadium": "Чиро Вігоріто (стадіон)"
+},
+"bologna": {
+"cap": 36462,
+"city": "Болонья",
+"coach": "Раффаеле Палладіно",
+"coach_from": "2026-09-16",
+"coach_q": "Q282551",
+"stadium": "Ренато Даль’Ара"
+},
+"brescia": {
+"cap": 16308,
+"city": "Брешія",
+"stadium": "Маріо Рігамонті (стадіон)"
+},
+"cagliari": {
+"cap": 16416,
+"city": "Кальярі",
+"coach": "Fabio Pisacane",
+"coach_from": "2025-06-11",
+"coach_q": "Q3737807",
+"stadium": "Unipol Domus"
+},
+"carpi": {
+"cap": 21151,
+"city": "Модена",
+"stadium": "Стадіо Альберто Бралья"
+},
+"catania": {
+"cap": 23420,
+"city": "Катанія",
+"stadium": "Анджело Массіміно (стадіон)"
+},
+"cesena": {
+"cap": 23860,
+"city": "Чезена",
+"coach": "Алессандро Діаманті",
+"coach_from": "2026-07-01",
+"coach_q": "Q211048",
+"stadium": "Стадіо Діно Мануцці"
+},
+"chievo": {
+"cap": 31045,
+"city": "Верона",
+"coach": "Marco Zaffaroni",
+"coach_from": "2021-07-09",
+"coach_q": "Q3846591",
+"stadium": "Стадіо Маркантоніо Бентегоді"
+},
+"como": {
+"cap": 13602,
+"city": "Комо",
+"coach": "Сеск Фабрегас",
+"coach_from": "2024-07-19",
+"coach_q": "Q17499",
+"stadium": "Джузеппе Сінігалья (стадіон)"
+},
+"cremonese": {
+"cap": 15191,
+"city": "Кремона",
+"coach": "Фабіо Пекк'я",
+"coach_from": "2026-09-02",
+"coach_q": "Q1087530",
+"stadium": "Стадіо Джованні Дзині"
+},
+"crotone": {
+"cap": 16640,
+"city": "Кротоне",
+"coach": "Franco Lerda",
+"coach_from": "2022-05-30",
+"coach_q": "Q2657704",
+"stadium": "Стадіо Еціо Шида"
+},
+"empoli": {
+"cap": 19847,
+"city": "Емполі",
+"coach": "Лоренцо Тонеллі",
+"coach_from": "2026-11-26",
+"coach_q": "Q1651703",
+"stadium": "Стадіо Карло Кастеллані"
+},
+"fiorentina": {
+"cap": 43325,
+"city": "Флоренція",
+"coach": "Паоло Ванолі",
+"coach_from": "2026-09-07",
+"coach_q": "Q3362674",
+"stadium": "Артеміо Франкі"
+},
+"frosinone": {
+"cap": 16227,
+"city": "Фрозіноне",
+"coach": "Леандро Греко",
+"coach_from": "2024-10-22",
+"coach_q": "Q935117",
+"stadium": "Стадіо Беніто Стірпе"
+},
+"genoa": {
+"cap": 33205,
+"city": "Генуя",
+"coach": "Данієле Де Россі",
+"coach_from": "2025-11-06",
+"coach_q": "Q168497",
+"stadium": "Стадіо Луїджі Ферраріс"
+},
+"hellas-verona": {
+"cap": 31045,
+"city": "Верона",
+"coach": "Паоло Саммарко",
+"coach_from": "2026-02-03",
+"coach_q": "Q2706967",
+"stadium": "Стадіо Маркантоніо Бентегоді"
+},
+"inter": {
+"cap": 75817,
+"city": "Мілан",
+"coach": "Крістіан Ківу",
+"coach_from": "2025-06-09",
+"coach_q": "Q210491",
+"stadium": "Сан-Сіро"
+},
+"juventus": {
+"cap": 41700,
+"city": "Турин",
+"coach": "Лучано Спаллетті",
+"coach_from": "2025-10-30",
+"coach_q": "Q310813",
+"stadium": "Ювентус Стедіум"
+},
+"lazio": {
+"cap": 70634,
+"city": "Рим",
+"coach": "Дженнаро Гаттузо",
+"coach_from": "2026-06-23",
+"coach_q": "Q116980",
+"stadium": "Олімпійський стадіон"
+},
+"lecce": {
+"cap": 31461,
+"city": "Лечче",
+"coach": "Еусебіо Ді Франческо",
+"coach_from": "2025-06-26",
+"coach_q": "Q396154",
+"stadium": "Віа дель Маре"
+},
+"livorno": {
+"cap": 14312,
+"city": "Ліворно",
+"coach": "Roberto Breda",
+"coach_from": "2018-11-07",
+"coach_q": "Q1466614",
+"stadium": "Stadio Armando Picchi"
+},
+"messina": {
+"cap": 37895,
+"city": "Мессіна",
+"coach": "Джакомо Модіка",
+"coach_from": "2023-07-08",
+"coach_q": "Q3762191",
+"stadium": "Stadio San Filippo"
+},
+"milan": {
+"cap": 75817,
+"city": "Мілан",
+"coach": "Рубен Аморім",
+"coach_from": "2026-06-16",
+"coach_q": "Q368682",
+"stadium": "Сан-Сіро"
+},
+"modena": {
+"cap": 21151,
+"city": "Модена",
+"coach": "Ezio Capuano",
+"coach_from": "",
+"coach_q": "Q2806177",
+"stadium": "Стадіо Альберто Бралья"
+},
+"monza": {
+"cap": 17102,
+"city": "Монца",
+"coach": "Іван Юрич",
+"coach_from": "2026-06-29",
+"coach_q": "Q556688",
+"stadium": "Бріантео"
+},
+"napoli": {
+"cap": 54726,
+"city": "Неаполь",
+"coach": "Массіміліано Аллегрі",
+"coach_from": "2026-07-03",
+"coach_q": "Q354529",
+"stadium": "Дієго Армандо Марадона"
+},
+"novara": {
+"cap": 17875,
+"city": "Новара",
+"coach": "Еудженіо Коріні",
+"coach_from": "",
+"coach_q": "Q511092",
+"stadium": "Stadio Silvio Piola (Novara)"
+},
+"padova": {
+"cap": 32420,
+"city": "Падуя",
+"coach": "position not filled",
+"coach_from": "",
+"coach_q": "Q108437605",
+"stadium": "Еуганео"
+},
+"palermo": {
+"cap": 36365,
+"city": "Палермо",
+"coach": "Філіппо Індзагі",
+"coach_from": "2025-06-17",
+"coach_q": "Q126503",
+"stadium": "Стадіо Ренцо Барбера"
+},
+"parma": {
+"cap": 22352,
+"city": "Парма",
+"coach": "Альберто Джилардіно",
+"coach_from": "2026-09-29",
+"coach_q": "Q182451",
+"stadium": "Енніо Тардіні (стадіон)"
+},
+"perugia": {
+"cap": 28000,
+"city": "Перуджа",
+"coach": "Fabrizio Castori",
+"coach_from": "2022-06-08",
+"coach_q": "Q3737975",
+"stadium": "Ренато Курі (стадіон)"
+},
+"pescara": {
+"cap": 20515,
+"city": "Пескара",
+"coach": "Альберто Коломбо",
+"coach_from": "2022-06-22",
+"coach_q": "Q1871054",
+"stadium": "Стадіо Адріатіко"
+},
+"piacenza": {
+"cap": 12914,
+"city": "П'яченца",
+"coach": "Cristiano Scazzola",
+"coach_from": "2021-01-26",
+"coach_q": "Q18224577",
+"stadium": "Stadio Leonardo Garilli"
+},
+"pisa": {
+"cap": 10442,
+"city": "Піза",
+"coach": "Мігел Велозу",
+"coach_from": "2026-12-09",
+"coach_q": "Q244363",
+"stadium": "Арена Гарібальді"
+},
+"reggiana": {
+"cap": 21525,
+"city": "Реджо-нель-Емілія",
+"stadium": "Стадіо Мапеі - Чітта дель Тріколоре"
+},
+"reggina": {
+"cap": 27543,
+"city": "Реджо-Калабрія",
+"coach": "Domenico Toscano",
+"coach_from": "2019-06-21",
+"coach_q": "Q3713267",
+"stadium": "Оресте Гранілло"
+},
+"roma": {
+"cap": 70634,
+"city": "Рим",
+"coach": "Джан П'єро Гасперіні",
+"coach_from": "2025-06-06",
+"coach_q": "Q367846",
+"stadium": "Олімпійський стадіон"
+},
+"salernitana": {
+"cap": 37245,
+"city": "Салерно",
+"coach": "Паскале Маріно",
+"coach_from": "2025-04-07",
+"coach_q": "Q2305065",
+"stadium": "Арекі"
+},
+"sampdoria": {
+"cap": 33205,
+"city": "Генуя",
+"coach": "Luca D'Angelo",
+"coach_from": "2026-10-22",
+"coach_q": "Q3838092",
+"stadium": "Стадіо Луїджі Ферраріс"
+},
+"sassuolo": {
+"cap": 21525,
+"city": "Реджо-нель-Емілія",
+"coach": "position not filled",
+"coach_from": "",
+"coach_q": "Q108437605",
+"stadium": "Стадіо Мапеі - Чітта дель Тріколоре"
+},
+"siena": {
+"cap": 15373,
+"city": "Сієна",
+"coach": "Мікеле Міньяні",
+"coach_from": "",
+"coach_q": "Q947752",
+"stadium": "Артеміо Франкі (стадіон, Сієна)"
+},
+"spezia": {
+"cap": 12037,
+"city": "Ла-Спеція",
+"coach": "Роберто Донадоні",
+"coach_from": "2025-11-04",
+"coach_q": "Q294718",
+"stadium": "Альберто Піко"
+},
+"torino": {
+"cap": 28177,
+"city": "Турин",
+"coach": "Іньяціо Абате",
+"coach_from": "2026-06-12",
+"coach_q": "Q213007",
+"stadium": "Олімпійський стадіон"
+},
+"treviso": {
+"cap": 10000,
+"city": "Тревізо",
+"stadium": "Stadio Omobono Tenni"
+},
+"udinese": {
+"cap": 25312,
+"city": "Удіне",
+"coach": "Paolo Zanetti",
+"coach_from": "2026-11-02",
+"coach_q": "Q1494098",
+"stadium": "Стадіо Фріулі"
+},
+"venezia": {
+"cap": 10500,
+"city": "Венеція",
+"coach": "Давіде Нікола",
+"coach_from": "2026-10-14",
+"coach_q": "Q3019103",
+"stadium": "П'єрлуїджі Пенцо (стадіон)"
+},
+"vicenza": {
+"cap": 12163,
+"city": "Віченца",
+"coach": "Доменіко Ді Карло",
+"coach_from": "",
+"coach_q": "Q507043",
+"stadium": "Stadio Romeo Menti"
+}
+}

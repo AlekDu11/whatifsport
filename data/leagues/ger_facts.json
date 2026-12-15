@@ -1,0 +1,326 @@
+{
+"aachen": {
+"cap": 32960,
+"city": "Аахен-Мітте",
+"coach": "Peter Schubert",
+"coach_from": "2013-06-03",
+"coach_q": "Q15840154",
+"stadium": "Новий Тіволі"
+},
+"augsburg": {
+"cap": 30660,
+"city": "Аугсбург",
+"stadium": "Аугсбург Арена"
+},
+"bayern": {
+"cap": 75024,
+"city": "Schwabing-Freimann",
+"coach": "Венсан Компані",
+"coach_from": "2024-07-01",
+"coach_q": "Q201381",
+"stadium": "Альянц Арена"
+},
+"bielefeld": {
+"cap": 27300,
+"city": "Білефельд",
+"coach": "Daniel Scherning",
+"coach_from": "2022-08-18",
+"coach_q": "Q107153253",
+"stadium": "Білефельд Альм"
+},
+"bochum": {
+"cap": 29299,
+"city": "Бохум",
+"coach": "Уве Реслер",
+"coach_from": "2025-10-06",
+"coach_q": "Q566127",
+"stadium": "Воновія Рурштадіон"
+},
+"braunschweig": {
+"cap": 24406,
+"city": "Брауншвейг",
+"coach": "André Schubert",
+"coach_from": "2018-10-10",
+"coach_q": "Q522759",
+"stadium": "Айнтрахтштадіон"
+},
+"cottbus": {
+"cap": 22528,
+"city": "Котбус",
+"coach": "Claus-Dieter Wollitz",
+"coach_from": "2021-01-01",
+"coach_q": "Q1098383",
+"stadium": "Стадіон LEAG Energie"
+},
+"darmstadt": {
+"cap": 19000,
+"city": "Дармштадт",
+"coach": "Florian Kohfeldt",
+"coach_from": "2024-09-07",
+"coach_q": "Q23061384",
+"stadium": "Штадіон ам Бьолленфальтор"
+},
+"dortmund": {
+"cap": 81359,
+"city": "Дортмунд",
+"coach": "Ніко Ковач",
+"coach_from": "2025-01-30",
+"coach_q": "Q154305",
+"stadium": "Зігналь Ідуна Парк"
+},
+"duisburg": {
+"cap": 31500,
+"city": "Duisburg-Mitte",
+"coach": "Торстен Ліберкнехт",
+"coach_from": "2018-01-01",
+"coach_q": "Q1673975",
+"stadium": "Schauinsland-Reisen-Arena"
+},
+"dusseldorf": {
+"cap": 66500,
+"city": "Stockum",
+"coach": "Jens Langeneke",
+"coach_from": "2026-10-18",
+"coach_q": "Q320820",
+"stadium": "Esprit Arena"
+},
+"elversberg": {
+"cap": 10000,
+"city": "Шпізен-Ельферсберг",
+"coach": "Horst Steffen",
+"coach_from": "",
+"coach_q": "Q1629978",
+"stadium": "Вальдштадіон ан дер Кайзерлінде"
+},
+"frankfurt": {
+"cap": 51500,
+"city": "Frankfurt-Süd",
+"coach": "Адольф Гюттер",
+"coach_from": "2026-05-31",
+"coach_q": "Q362506",
+"stadium": "Дойче Банк-Парк"
+},
+"freiburg": {
+"cap": 34700,
+"city": "Фрайбург",
+"coach": "Юліан Шустер",
+"coach_from": "2024-07-01",
+"coach_q": "Q66301",
+"stadium": "Європа-Парк-Стадіон"
+},
+"gladbach": {
+"cap": 59749,
+"city": "Менхенгладбах",
+"coach": "Александер Блессін",
+"coach_from": "2026-09-23",
+"coach_q": "Q1560347",
+"stadium": "Боруссія Парк"
+},
+"greuther-furth": {
+"cap": 18500,
+"city": "Фюрт",
+"coach": "Thomas Kleine",
+"coach_from": "2025-05-05",
+"coach_q": "Q543119",
+"stadium": "Троллі-Арена"
+},
+"hamburg": {
+"cap": 57000,
+"city": "Альтона",
+"coach": "Merlin Polzin",
+"coach_from": "2024-11-25",
+"coach_q": "Q124514448",
+"stadium": "Імтех-Арена"
+},
+"hannover": {
+"cap": 49000,
+"city": "Mitte",
+"coach": "Сандро Вагнер",
+"coach_from": "2026-09-21",
+"coach_q": "Q523555",
+"stadium": "АВД-Арена"
+},
+"hansa-rostock": {
+"cap": 29000,
+"city": "Hansaviertel",
+"coach": "Alois Schwartz",
+"coach_from": "",
+"coach_q": "Q875077",
+"stadium": "Остзеештадіон"
+},
+"heidenheim": {
+"cap": 10001,
+"city": "Гайденгайм-ан-дер-Бренц",
+"coach": "Франк Шмідт",
+"coach_from": "2007-09-17",
+"coach_q": "Q212139",
+"stadium": "Фойт-Арена"
+},
+"hertha": {
+"cap": 74475,
+"city": "Шарлоттенбург-Вільмерсдорф",
+"coach": "Stefan Leitl",
+"coach_from": "2025-02-17",
+"coach_q": "Q2336933",
+"stadium": "Олімпійський стадіон"
+},
+"hoffenheim": {
+"cap": 30150,
+"city": "Зінсгайм",
+"coach": "Крістіан Ільцер",
+"coach_from": "2024-11-15",
+"coach_q": "Q32592613",
+"stadium": "Рейн-Некар-Арена"
+},
+"holstein-kiel": {
+"cap": 15034,
+"city": "Кіль",
+"coach": "position not filled",
+"coach_from": "",
+"coach_q": "Q108437605",
+"stadium": "Гольштайн-Штадіон"
+},
+"ingolstadt": {
+"cap": 15000,
+"city": "Інгольштадт",
+"coach": "Ахім Баєрлорцер",
+"coach_from": "2026-09-25",
+"coach_q": "Q19257969",
+"stadium": "Ауді Шпортпарк"
+},
+"kaiserslautern": {
+"cap": 49780,
+"city": "Кайзерслаутерн",
+"coach": "Торстен Ліберкнехт",
+"coach_from": "2025-04-22",
+"coach_q": "Q1673975",
+"stadium": "Фріц-Вальтер-Штадіон"
+},
+"karlsruhe": {
+"cap": 33180,
+"city": "Карлсруе",
+"coach": "Alois Schwartz",
+"coach_from": "",
+"coach_q": "Q875077",
+"stadium": "Вільдпаркштадіон"
+},
+"koln": {
+"cap": 46195,
+"city": "Müngersdorf",
+"coach": "René Wagner",
+"coach_from": "2026-03-23",
+"coach_q": "Q138763771",
+"stadium": "Рейн Енергі Штадіон"
+},
+"leverkusen": {
+"cap": 30210,
+"city": "Леверкузен",
+"coach": "Carles Martínez Novell",
+"coach_from": "2026-06-04",
+"coach_q": "Q119505783",
+"stadium": "БайАрена"
+},
+"mainz": {
+"cap": 34034,
+"city": "Майнц",
+"coach": "Урс Фішер",
+"coach_from": "2025-12-07",
+"coach_q": "Q347771",
+"stadium": "Опель Арена"
+},
+"munich-1860": {
+"cap": 15000,
+"city": "Мюнхен",
+"coach": "Michael Köllner",
+"coach_from": "",
+"coach_q": "Q21055706",
+"stadium": "Грюнвальдер"
+},
+"nurnberg": {
+"cap": 50000,
+"city": "Нюрнберг",
+"coach": "Мирослав Клозе",
+"coach_from": "2024-06-11",
+"coach_q": "Q80471",
+"stadium": "ІзіКредіт-Штадіон"
+},
+"paderborn": {
+"cap": 15000,
+"city": "Падерборн",
+"coach": "Ralf Kettemann",
+"coach_from": "2025-01-01",
+"coach_q": "Q2129274",
+"stadium": "Бентелер Арена"
+},
+"rb-leipzig": {
+"cap": 42000,
+"city": "Лейпциг",
+"coach": "Мартін Демікеліс",
+"coach_from": "2026-06-22",
+"coach_q": "Q150947",
+"stadium": "Ред Булл Арена"
+},
+"schalke": {
+"cap": 62271,
+"city": "Gelsenkirchen-Nord",
+"stadium": "Фельтінс-Арена"
+},
+"st-pauli": {
+"cap": 29546,
+"city": "Гамбург-Центр",
+"coach": "Marcel Rapp",
+"coach_from": "2026-06-05",
+"coach_q": "Q1893160",
+"stadium": "Міллернтор-Штадіон"
+},
+"stuttgart": {
+"cap": 60058,
+"city": "Бад-Канштатт",
+"coach": "Себастьян Генесс",
+"coach_from": "2023-04-03",
+"coach_q": "Q64626953",
+"stadium": "МХП-Арена"
+},
+"uerdingen": {
+"cap": 34500,
+"city": "Крефельд",
+"stadium": "Grotenburg-Stadion"
+},
+"ulm": {
+"cap": 19500,
+"city": "Ульм",
+"stadium": "Донауштадіон"
+},
+"union-berlin": {
+"cap": 21704,
+"city": "Трептов-Кепенік",
+"coach": "Джесс Торуп",
+"coach_from": "2026-11-30",
+"coach_q": "Q6517092",
+"stadium": "Штадіон-ан-дер-Альтен-Форстерай"
+},
+"unterhaching": {
+"cap": 15053,
+"city": "Унтергахінґ",
+"coach": "Сандро Вагнер",
+"coach_from": "",
+"coach_q": "Q523555",
+"stadium": "Generali Sportpark"
+},
+"werder": {
+"cap": 42500,
+"city": "Östliche Vorstadt",
+"coach": "Daniel Thioune",
+"coach_from": "2026-02-04",
+"coach_q": "Q123126",
+"stadium": "Везерштадіон"
+},
+"wolfsburg": {
+"cap": 30000,
+"city": "Вольфсбург",
+"coach": "Дітер Гекінг",
+"coach_from": "2026-03-08",
+"coach_q": "Q73135",
+"stadium": "Фольксваген Арена"
+}
+}

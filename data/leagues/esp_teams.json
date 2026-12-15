@@ -16,7 +16,9 @@
     "#EE2523",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q8687",
+   "founded": "1898"
   },
   "atletico-madrid": {
    "uk": "Атлетіко Мадрид",
@@ -31,7 +33,9 @@
     "#CB3524",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q8701",
+   "founded": "1903"
   },
   "barcelona": {
    "uk": "Барселона",
@@ -44,7 +48,9 @@
     "#004D98",
     "#A50044",
     "stripes"
-   ]
+   ],
+   "qid": "Q7156",
+   "founded": "1899"
   },
   "real-madrid": {
    "uk": "Реал Мадрид",
@@ -58,7 +64,9 @@
     "#FFFFFF",
     "#FEBE10",
     "solid"
-   ]
+   ],
+   "qid": "Q8682",
+   "founded": "1902"
   },
   "valencia": {
    "uk": "Валенсія",
@@ -71,7 +79,9 @@
     "#FFFFFF",
     "#000000",
     "solid"
-   ]
+   ],
+   "qid": "Q10333",
+   "founded": "1919"
   },
   "sevilla": {
    "uk": "Севілья",
@@ -84,7 +94,9 @@
     "#FFFFFF",
     "#D81E05",
     "solid"
-   ]
+   ],
+   "qid": "Q10329",
+   "founded": "1890"
   },
   "real-betis": {
    "uk": "Реал Бетіс",
@@ -98,7 +110,9 @@
     "#0BB363",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q8723",
+   "founded": "1907"
   },
   "real-sociedad": {
    "uk": "Реал Сосьєдад",
@@ -112,7 +126,9 @@
     "#0067B1",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q10315",
+   "founded": "1909"
   },
   "villarreal": {
    "uk": "Вільярреал",
@@ -126,7 +142,9 @@
     "#FFE667",
     "#005187",
     "solid"
-   ]
+   ],
+   "qid": "Q12297",
+   "founded": "1923"
   },
   "celta": {
    "uk": "Сельта",
@@ -141,7 +159,9 @@
     "#8AC3EE",
     "#FFFFFF",
     "solid"
-   ]
+   ],
+   "qid": "Q8749",
+   "founded": "1923"
   },
   "espanyol": {
    "uk": "Еспаньйол",
@@ -156,7 +176,9 @@
     "#007FC8",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q8780",
+   "founded": "1900"
   },
   "deportivo": {
    "uk": "Депортіво Ла-Корунья",
@@ -170,7 +192,9 @@
     "#0067B1",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q8760",
+   "founded": "1906"
   },
   "mallorca": {
    "uk": "Мальорка",
@@ -183,7 +207,9 @@
     "#E20613",
     "#000000",
     "solid"
-   ]
+   ],
+   "qid": "Q8835",
+   "founded": "1916"
   },
   "osasuna": {
    "uk": "Осасуна",
@@ -196,7 +222,9 @@
     "#D91A21",
     "#0A346F",
     "solid"
-   ]
+   ],
+   "qid": "Q10286",
+   "founded": "1920"
   },
   "getafe": {
    "uk": "Хетафе",
@@ -209,7 +237,9 @@
     "#005999",
     "#FFFFFF",
     "solid"
-   ]
+   ],
+   "qid": "Q8806",
+   "founded": "1983"
   },
   "alaves": {
    "uk": "Алавес",
@@ -222,7 +252,9 @@
     "#0761AF",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q223620",
+   "founded": "1921"
   },
   "levante": {
    "uk": "Леванте",
@@ -236,7 +268,9 @@
     "#B4053F",
     "#004F9F",
     "stripes"
-   ]
+   ],
+   "qid": "Q8823",
+   "founded": "1909"
   },
   "rayo-vallecano": {
    "uk": "Райо Вальєкано",
@@ -250,7 +284,9 @@
     "#FFFFFF",
     "#E53027",
     "band"
-   ]
+   ],
+   "qid": "Q10300",
+   "founded": "1924"
   },
   "malaga": {
    "uk": "Малага",
@@ -264,7 +300,9 @@
     "#0B5AA2",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q8857",
+   "founded": "1904"
   },
   "racing-santander": {
    "uk": "Расінг Сантандер",
@@ -278,7 +316,9 @@
     "#FFFFFF",
     "#00764B",
     "solid"
-   ]
+   ],
+   "qid": "Q12236",
+   "founded": "1913"
   },
   "real-zaragoza": {
    "uk": "Реал Сарагоса",
@@ -291,7 +331,9 @@
     "#FFFFFF",
     "#0B3B8C",
     "solid"
-   ]
+   ],
+   "qid": "Q10308",
+   "founded": "1932"
   },
   "real-valladolid": {
    "uk": "Реал Вальядолід",
@@ -304,7 +346,9 @@
     "#5E2A84",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q10319",
+   "founded": "1928"
   },
   "sporting-gijon": {
    "uk": "Спортінг Хіхон",
@@ -317,7 +361,9 @@
     "#E30613",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q12278",
+   "founded": "1905"
   },
   "real-oviedo": {
    "uk": "Реал Ов’єдо",
@@ -330,7 +376,9 @@
     "#0A3A82",
     "#FFFFFF",
     "solid"
-   ]
+   ],
+   "qid": "Q271574",
+   "founded": "1926"
   },
   "las-palmas": {
    "uk": "Лас-Пальмас",
@@ -342,7 +390,9 @@
     "#FFE400",
     "#0055A5",
     "solid"
-   ]
+   ],
+   "qid": "Q11979",
+   "founded": "1949"
   },
   "tenerife": {
    "uk": "Тенерифе",
@@ -355,7 +405,9 @@
     "#FFFFFF",
     "#0A3D91",
     "solid"
-   ]
+   ],
+   "qid": "Q216661",
+   "founded": "1922"
   },
   "girona": {
    "uk": "Жирона",
@@ -368,7 +420,9 @@
     "#E2001A",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q11945",
+   "founded": "1930"
   },
   "granada": {
    "uk": "Гранада",
@@ -381,7 +435,9 @@
     "#C8102E",
     "#FFFFFF",
     "hoops"
-   ]
+   ],
+   "qid": "Q8812",
+   "founded": "1931"
   },
   "almeria": {
    "uk": "Альмерія",
@@ -394,7 +450,9 @@
     "#E30613",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q10407",
+   "founded": "1989"
   },
   "cadiz": {
    "uk": "Кадіс",
@@ -407,7 +465,9 @@
     "#FFE500",
     "#0045A5",
     "solid"
-   ]
+   ],
+   "qid": "Q460448",
+   "founded": "1910"
   },
   "elche": {
    "uk": "Ельче",
@@ -421,7 +481,9 @@
     "#FFFFFF",
     "#05642C",
     "band"
-   ]
+   ],
+   "qid": "Q10512",
+   "founded": "1923"
   },
   "eibar": {
    "uk": "Ейбар",
@@ -434,7 +496,9 @@
     "#A6192E",
     "#0047AB",
     "stripes"
-   ]
+   ],
+   "qid": "Q770740",
+   "founded": "1940"
   },
   "leganes": {
    "uk": "Леганес",
@@ -447,7 +511,9 @@
     "#0B4EA2",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q856119",
+   "founded": "1928"
   },
   "huesca": {
    "uk": "Уеска",
@@ -460,7 +526,9 @@
     "#A6192E",
     "#0047AB",
     "stripes"
-   ]
+   ],
+   "qid": "Q11971",
+   "founded": "1922"
   },
   "numancia": {
    "uk": "Нумансія",
@@ -473,7 +541,9 @@
     "#E30613",
     "#0A2C7A",
     "solid"
-   ]
+   ],
+   "qid": "Q12158",
+   "founded": "1945"
   },
   "albacete": {
    "uk": "Альбасете",
@@ -485,7 +555,9 @@
     "#FFFFFF",
     "#E30613",
     "solid"
-   ]
+   ],
+   "qid": "Q576285",
+   "founded": "1940"
   },
   "recreativo": {
    "uk": "Рекреатіво",
@@ -498,7 +570,9 @@
     "#FFFFFF",
     "#0047AB",
     "stripes"
-   ]
+   ],
+   "qid": "Q12249",
+   "founded": "1889"
   },
   "hercules": {
    "uk": "Еркулес",
@@ -511,7 +585,9 @@
     "#0047AB",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q11963",
+   "founded": "1922"
   },
   "real-murcia": {
    "uk": "Реал Мурсія",
@@ -524,7 +600,9 @@
     "#C8102E",
     "#FFFFFF",
     "solid"
-   ]
+   ],
+   "qid": "Q12230",
+   "founded": "1919"
   },
   "salamanca": {
    "uk": "Саламанка",
@@ -537,7 +615,9 @@
     "#FFFFFF",
     "#000000",
     "solid"
-   ]
+   ],
+   "qid": "Q697353",
+   "founded": "1923"
   },
   "compostela": {
    "uk": "Компостела",
@@ -550,7 +630,9 @@
     "#0072CE",
     "#FFFFFF",
     "solid"
-   ]
+   ],
+   "qid": "Q929753",
+   "founded": "1928"
   },
   "extremadura": {
    "uk": "Естремадура",
@@ -563,7 +645,9 @@
     "#0A7D3B",
     "#FFFFFF",
     "solid"
-   ]
+   ],
+   "qid": "Q732742",
+   "founded": "1924"
   },
   "merida": {
    "uk": "Мерида",
@@ -576,7 +660,9 @@
     "#FFFFFF",
     "#2C2A6B",
     "solid"
-   ]
+   ],
+   "qid": "Q856416",
+   "founded": "1912"
   },
   "logrones": {
    "uk": "Логроньєс",
@@ -589,7 +675,9 @@
     "#C8102E",
     "#FFFFFF",
     "solid"
-   ]
+   ],
+   "qid": "Q657865",
+   "founded": "1940"
   },
   "gimnastic": {
    "uk": "Хімнастік",
@@ -601,7 +689,9 @@
     "#C8102E",
     "#000000",
     "solid"
-   ]
+   ],
+   "qid": "Q257984",
+   "founded": "1886"
   },
   "cordoba": {
    "uk": "Кордова",
@@ -614,7 +704,9 @@
     "#FFFFFF",
     "#0A7D3B",
     "stripes"
-   ]
+   ],
+   "qid": "Q10499",
+   "founded": "1906"
   },
   "xerez": {
    "uk": "Херес",
@@ -627,7 +719,9 @@
     "#0047AB",
     "#FFFFFF",
     "stripes"
-   ]
+   ],
+   "qid": "Q12308",
+   "founded": "1947"
   }
  }
 }

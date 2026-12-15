@@ -1,0 +1,361 @@
+{
+"ajaccio": {
+"cap": 10660,
+"city": "Аяччо",
+"coach": "Olivier Pantaloni",
+"coach_from": "2014-11-06",
+"coach_q": "Q2073968",
+"stadium": "Франсуа Коті"
+},
+"amiens": {
+"cap": 12097,
+"city": "Ам'єн",
+"coach": "Омар Даф",
+"coach_from": "2023-06-01",
+"coach_q": "Q465144",
+"stadium": "Стад де ла Лікорн"
+},
+"angers": {
+"cap": 18000,
+"city": "Анже",
+"coach": "Stéphane Gilli",
+"coach_from": "2026-06-09",
+"coach_q": "Q121891089",
+"stadium": "Стад Раймон Копа"
+},
+"arles": {
+"cap": 17518,
+"city": "Авіньйон",
+"stadium": "Avignon Sports Ground"
+},
+"auxerre": {
+"cap": 18541,
+"city": "Осер",
+"coach": "Will Still",
+"coach_from": "2026-06-12",
+"coach_q": "Q42097340",
+"stadium": "Аббе-Дешам"
+},
+"bastia": {
+"cap": 16000,
+"city": "Фуріані",
+"coach": "Réginald Ray",
+"coach_from": "2025-11-15",
+"coach_q": "Q3455482",
+"stadium": "Арман-Сезарі"
+},
+"bordeaux": {
+"cap": 42566,
+"city": "Бордо",
+"coach": "Альберт Рієра",
+"coach_from": "2023-10-12",
+"coach_q": "Q215435",
+"stadium": "Новий стадіон"
+},
+"boulogne": {
+"cap": 6600,
+"city": "Булонь-сюр-Мер",
+"coach": "Fabien Dagneaux",
+"coach_from": "2023-01-01",
+"coach_q": "Q135914679",
+"stadium": "Стад де ла Ліберасьон"
+},
+"brest": {
+"cap": 15097,
+"city": "Брест",
+"coach": "Julien Lachuer",
+"coach_from": "2026-06-27",
+"coach_q": "Q3189545",
+"stadium": "Стад Франсіс Ле Бле"
+},
+"caen": {
+"cap": 21068,
+"city": "Кан",
+"coach": "Bruno Baltazar",
+"coach_from": "2024-12-29",
+"coach_q": "Q4979321",
+"stadium": "Стад Мішель Д'Орнано"
+},
+"cannes": {
+"cap": 10000,
+"city": "Канни",
+"coach": "Jean-Marc Pilorget",
+"coach_from": "",
+"coach_q": "Q3167459",
+"stadium": "Stade Pierre de Coubertin"
+},
+"chateauroux": {
+"cap": 17173,
+"city": "Шатору",
+"coach": "Nicolas Usaï",
+"coach_from": "2018-01-01",
+"coach_q": "Q24192128",
+"stadium": "Стад Гастон Петі"
+},
+"clermont": {
+"cap": 11980,
+"city": "Клермон-Ферран",
+"coach": "David Guion",
+"coach_from": "2026-07-01",
+"coach_q": "Q5234461",
+"stadium": "Стад Габріель Монп'є"
+},
+"dijon": {
+"cap": 15995,
+"city": "Діжон",
+"coach": "Baptiste Ridira",
+"coach_from": "2026-01-01",
+"coach_q": "Q139827258",
+"stadium": "Стад Гастон Жерар"
+},
+"evian": {
+"cap": 15714,
+"city": "Ансі",
+"coach": "Брайан Бергунью",
+"coach_from": "",
+"coach_q": "Q936402",
+"stadium": "Парк де Спорт"
+},
+"gfc-ajaccio": {
+"cap": 6000,
+"city": "Аяччо",
+"coach": "David Ducourtioux",
+"coach_from": "",
+"coach_q": "Q81583",
+"stadium": "Стад Анже Казанова"
+},
+"grenoble": {
+"cap": 20068,
+"city": "Гренобль",
+"coach": "Olivier Frapolli",
+"coach_from": "2026-06-11",
+"coach_q": "Q3351042",
+"stadium": "Стад де Альп"
+},
+"gueugnon": {
+"cap": 2200,
+"city": "Геньон",
+"stadium": "Stade Jean Laville"
+},
+"guingamp": {
+"cap": 18250,
+"city": "Генгам",
+"coach": "Сільвен Ріполь",
+"coach_from": "2024-01-01",
+"coach_q": "Q3507117",
+"stadium": "Стад де Рудуру"
+},
+"istres": {
+"cap": 17000,
+"city": "Фос-сюр-Мер",
+"coach": "José Pasqualetti",
+"coach_from": "",
+"coach_q": "Q3186507",
+"stadium": "Стад Парсемен"
+},
+"le-havre": {
+"cap": 33000,
+"city": "Гавр",
+"coach": "Валер'ян Ісмаель",
+"coach_from": "2026-11-12",
+"coach_q": "Q456652",
+"stadium": "Стад Осеан"
+},
+"le-mans": {
+"cap": 25000,
+"city": "Ле-Ман",
+"coach": "Patrick Videira",
+"coach_from": "2024-01-01",
+"coach_q": "Q105071491",
+"stadium": "ММАрена"
+},
+"lens": {
+"cap": 38223,
+"city": "Ланс",
+"coach": "Дідьє Дігар",
+"coach_from": "2026-11-13",
+"coach_q": "Q267128",
+"stadium": "Фелікс Боллар"
+},
+"lille": {
+"cap": 50000,
+"city": "Вільнев-д'Аск",
+"coach": "Давіде Анчелотті",
+"coach_from": "2026-06-01",
+"coach_q": "Q113627113",
+"stadium": "П'єр Моруа (стадіон)"
+},
+"lorient": {
+"cap": 19010,
+"city": "Лор'ян",
+"coach": "Alexandre Dujeux",
+"coach_from": "2026-06-09",
+"coach_q": "Q2833638",
+"stadium": "Стад дю Мустуар"
+},
+"lyon": {
+"cap": 59286,
+"city": "Десін-Шарп'є",
+"coach": "Carlos Vicens",
+"coach_from": "2026-11-09",
+"coach_q": "Q111889218",
+"stadium": "Стад де Люм'єр"
+},
+"marseille": {
+"cap": 67394,
+"city": "8th arrondissement of Marseille",
+"coach": "Бруно Женезіо",
+"coach_from": "2026-07-01",
+"coach_q": "Q2926833",
+"stadium": "Велодром"
+},
+"martigues": {
+"cap": 11500,
+"city": "Мартіг",
+"coach": "Жан-Люк Ваннукі",
+"coach_from": "",
+"coach_q": "Q680823",
+"stadium": "Стад Франсіс-Туркан"
+},
+"metz": {
+"cap": 26671,
+"city": "Лонжвіль-ле-Мец",
+"coach": "Люк Гольц",
+"coach_from": "2026-06-05",
+"coach_q": "Q981251",
+"stadium": "Стад Сен-Симфор'єн"
+},
+"monaco": {
+"cap": 18523,
+"city": "Фонв'єй",
+"coach": "Філіпе Луїс Касмірскі",
+"coach_from": "2026-07-06",
+"coach_q": "Q350547",
+"stadium": "Стадіон Луї II"
+},
+"montpellier": {
+"cap": 32900,
+"city": "Монпельє",
+"coach": "Зумана Камара",
+"coach_from": "2025-04-08",
+"coach_q": "Q227053",
+"stadium": "Стад де ла Моссон"
+},
+"nancy": {
+"cap": 20087,
+"city": "Томблен",
+"coach": "Oswald Tanchot",
+"coach_from": "2026-07-01",
+"coach_q": "Q7108172",
+"stadium": "Стад Марсель Піко"
+},
+"nantes": {
+"cap": 35318,
+"city": "Нант",
+"coach": "Grégory Poirier",
+"coach_from": "2026-08-25",
+"coach_q": "Q5612783",
+"stadium": "Стад де Божуар — Луї Фонтено"
+},
+"nice": {
+"cap": 36178,
+"city": "Ніцца",
+"coach": "Olivier Pantaloni",
+"coach_from": "2026-06-17",
+"coach_q": "Q2073968",
+"stadium": "Альянц Рив'єра"
+},
+"nimes": {
+"cap": 18482,
+"city": "Нім",
+"coach": "Аділь Хермаш",
+"coach_from": "2024-04-08",
+"coach_q": "Q662053",
+"stadium": "Стад де Костьєр"
+},
+"paris-fc": {
+"cap": 20000,
+"city": "XIII округ Парижа",
+"coach": "Ліам Росеньйор",
+"coach_from": "2026-07-07",
+"coach_q": "Q1336865",
+"stadium": "Стад Шарлеті"
+},
+"psg": {
+"cap": 47930,
+"city": "XVI округ Парижа",
+"coach": "Луїс Енріке",
+"coach_from": "2023-07-05",
+"coach_q": "Q222789",
+"stadium": "Парк-де-Пренс"
+},
+"reims": {
+"cap": 21684,
+"city": "Реймс",
+"coach": "Nicolas Usaï",
+"coach_from": "2026-05-21",
+"coach_q": "Q24192128",
+"stadium": "Стад Огюст Делон"
+},
+"rennes": {
+"cap": 31127,
+"city": "Ренн",
+"coach": "Sébastien Tambouret",
+"coach_from": "2026-11-27",
+"coach_q": "Q131143401",
+"stadium": "Руазон-Парк"
+},
+"saint-etienne": {
+"cap": 41965,
+"city": "Сент-Етьєн",
+"coach": "Іан Катро",
+"coach_from": "2026-06-08",
+"coach_q": "Q18205458",
+"stadium": "Жоффруа Гішар"
+},
+"sedan": {
+"cap": 23189,
+"city": "Седан",
+"stadium": "Stade Louis Dugauguez"
+},
+"sochaux": {
+"cap": 20025,
+"city": "Монбельяр",
+"coach": "Vincent Hognon",
+"coach_from": "2025-06-01",
+"coach_q": "Q1383750",
+"stadium": "Стадіон Огюста Боналі"
+},
+"strasbourg": {
+"cap": 26109,
+"city": "Страсбург",
+"coach": "Vítor Matos",
+"coach_from": "2026-11-18",
+"coach_q": "Q136368685",
+"stadium": "Стад де ла Мено"
+},
+"toulouse": {
+"cap": 33150,
+"city": "Тулуза",
+"coach": "Jens Berthel Askou",
+"coach_from": "2026-05-21",
+"coach_q": "Q3807922",
+"stadium": "Муніципальний стадіон"
+},
+"troyes": {
+"cap": 20400,
+"city": "Труа",
+"coach": "Stéphane Dumont",
+"coach_from": "2024-08-01",
+"coach_q": "Q2180092",
+"stadium": "Стад де л'Об"
+},
+"valenciennes": {
+"cap": 25000,
+"city": "Валансьєнн",
+"coach": "position not filled",
+"coach_from": "",
+"coach_q": "Q108437605",
+"stadium": "Стад дю Ено"
+}
+}
