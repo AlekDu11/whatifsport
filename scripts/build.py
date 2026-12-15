@@ -5860,6 +5860,27 @@ def blog_page(section=None):
     return '\n'.join(p)
 
 
+
+AI_NOTE = ('<p class="note ai-note">Текст написано за допомогою ШІ (Gemini) лише з наших даних; кожну цифру автоматично звірено '
+           'з базою WhatIfSpot. Таблиці нижче — без змін.</p>')
+
+
+def ai_texts(arts):
+    """Swap in Gemini texts from data/ai_texts.json (scripts/ai_write.py): title, lead and the opening paragraphs.
+    Tables, form and links stay ours. The originals are kept (t0/l0/b0) as the facts for the next AI run."""
+    ai = load('ai_texts.json', {})
+    for a in arts:
+        x = ai.get(a['slug'])
+        if not x or not x.get('paras'):
+            continue
+        a['t0'], a['l0'], a['b0'] = a['title'], a['lead'], a['body']
+        b = a['body']
+        cut = min([i for i in (b.find('<h2'), b.find('<div class="scroll"'), b.find('<p class="pv-res"'), b.find('<div class="card'),
+                               b.find('<p class="note'), b.find('<p><a ')) if i > 0] or [len(b)])
+        a['title'], a['lead'] = x['title'], x['lead']
+        a['body'] = (f'<p class="lead-p">{e(x["lead"])}</p>' + ''.join(f'<p>{e(p)}</p>' for p in x['paras']) + b[cut:] + AI_NOTE)
+
+
 def articles_json():
     host = SITE.split('//', 1)[-1].rstrip('/')
     arts = [{'slug': a['slug'], 'title': a['title'], 'section': section_of(a)[0], 'date_uk': day(a['date']), 'clubs': a.get('clubs', []),
@@ -6158,6 +6179,7 @@ def main():
     lg_match_list()
     ARTICLES = sorted(round_articles() + derby_article() + preview_articles() + fact_articles() + news_articles() + form_table_articles() + this_day_articles() + lg_news_articles() + lg_preview_articles() + lg_form_articles() + lg_round_reviews() + lg_fact_articles() + lg_this_day_articles(),
                       key=lambda a: (a['date'], a['slug']), reverse=True)
+    ai_texts(ARTICLES)
     stats = {t['id']: s for t in TEAMS if (s := team_stats(t['id']))}
     write('/assets/teams.json', search_index(stats))
     write('/assets/m.json', ask_index())
@@ -6284,6 +6306,14 @@ def main():
     for sec in SECTIONS:
         write(f'/blog/{sec[0]}/', blog_page(sec))
     write('/assets/articles.json', articles_json())
+    # facts for scripts/ai_write.py (Gemini): the newest stories as plain text — the only material the model may use
+    def _plain(h):
+        h = re.sub(r'<(td|th)[^>]*>', ' | ', h)
+        h = re.sub(r'</(tr|p|h2|h3|li|div)>', '\n', h)
+        return re.sub(r'[ \t]+', ' ', re.sub(r'\n\s*\n+', '\n', html.unescape(re.sub(r'<[^>]+>', '', h)))).strip()
+    ai_src = [{'slug': a['slug'], 'facts': f'Заголовок: {a.get("t0", a["title"])}\nДата: {day(a["date"])}\nЛід: {a.get("l0", a["lead"])}\n{_plain(a.get("b0", a["body"]))[:6000]}'}
+              for a in sorted(ARTICLES, key=lambda x: x['date'], reverse=True) if a['date'] >= shift(TODAY, -21)][:60]
+    write('/assets/ai_src.json', json.dumps(ai_src, ensure_ascii=False))
     # GA bootstrap as a file, not inline: the CSP allows only our own scripts
     write('/assets/ga.js', f"window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');\n")
     if (ROOT / 'src/covers').exists():
