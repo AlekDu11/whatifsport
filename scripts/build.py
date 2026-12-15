@@ -6109,13 +6109,23 @@ def home_page(stats):
         main_ += ('<section class="card fs-tables"><div class="sec-head"><h2 class="h">Таблиці</h2><div class="fs-filt">'
                   + ''.join(f'<button type="button" data-mt="t-{k}"{" class=on" if i == 0 else ""}>{e(lab)}</button>' for i, (k, lab, _h, _u) in enumerate(tbs)) + '</div></div>'
                   + ''.join(f'<div data-mpane="t-{k}"{"" if i == 0 else " hidden"}>{h}<a href="{u}">Повна таблиця →</a></div>' for i, (k, _l, h, u) in enumerate(tbs)) + '</section>')
-        main_ = f'<div class="fs-center">{main_}</div>'
-    ask = ('<section class="card ask-card fs-ask" id="ask-box"><div class="ask-k">Спитай</div>'
+    # our signature on top: «Спитай» over the whole match database (Gemini only reads the question; numbers come from the data)
+    n_ua = len(DATA['matches'])
+    n_lg = sum(len(LG[c]['matches']) for c in LG)
+    n_nt = len(INTL)
+    y0 = min(m[0][:4] for m in DATA['matches'])
+    ask = ('<section class="card ask-hero" id="ask-box"><div class="ah-k">Спитай WhatIfSpot</div>'
+           f'<h2 class="ah-h">Будь-яке питання про футбол — відповідь з {num(n_ua + n_lg + n_nt)} матчів</h2>'
+           f'<p class="ah-sub">Пишіть як другові. Ми не вгадуємо: рахуємо з нашої бази й показуємо матчі, на яких тримається кожна цифра.</p>'
            f'<form class="ask" id="ask" data-v="{e(DATA["last_match"])}" data-team=""><label class="sr" for="q">Питання</label>'
-           '<input id="q" name="q" autocomplete="off" placeholder="Скільки разів Динамо обігрувало Шахтар?"><button type="submit">→</button></form>'
-           '<div class="exs"><button type="button" class="ex">Найбільші перемоги Карпат</button><button type="button" class="ex">Динамо в єврокубках з 2010</button></div>'
-           '<div id="ans" class="ans" hidden></div></section>')
-    right = (f'<aside class="fs-right">{ask}'
+           '<input id="q" name="q" autocomplete="off" placeholder="Хто частіше вигравав у дербі Києва і Донецька в 2010-ті?"><button type="submit">Спитати →</button></form>'
+           '<div class="exs"><button type="button" class="ex">Хто частіше вигравав у дербі Києва і Донецька в 2010-ті?</button>'
+           '<button type="button" class="ex">Найбільші перемоги Карпат</button><button type="button" class="ex">Арсенал проти Челсі вдома</button></div>'
+           '<div id="ans" class="ans" hidden></div>'
+           f'<div class="ah-db"><span><b>{num(n_ua)}</b> матчів українських клубів з {y0}</span><span><b>{num(n_lg)}</b> матчів АПЛ з 1992</span>'
+           f'<span><b>{num(n_nt)}</b> матчів збірних з 1992</span><span><b>0</b> вигаданих цифр</span></div></section>')
+    main_ = f'<div class="fs-center">{ask}{main_}</div>'
+    right = (f'<aside class="fs-right">'
              f'<section class="card myclub" id="myclub-box"><div class="mc-empty"><h2 class="h">Мій клуб</h2><p>Обери свій клуб — тут з’явиться його місце і наступний матч.</p>'
              f'<div class="picks">{picker}</div></div><div class="mc-full" hidden></div></section>'
              f'<section class="card fresh"><div class="sec-head"><h2 class="h">Свіже</h2><a href="/blog/">Усі →</a></div>{fresh}</section></aside>')

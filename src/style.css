@@ -476,3 +476,21 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 .fsq i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;font:700 11px/1 inherit;font-style:normal;color:#0B0E13}
 .fsq i.W{background:#C6F432}.fsq i.D{background:#5B6573;color:#fff}.fsq i.L{background:#FF8A5C}
 .lgt .kitb{margin-right:7px;vertical-align:-3px}
+
+/* «Спитай» hero on top of the home page — our signature */
+.ask-hero{padding:22px 24px;border-color:color-mix(in srgb,var(--acc) 45%,var(--line));background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--acc) 14%,var(--card)) 0%,var(--card) 55%)}
+.ah-k{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.ah-h{font:800 clamp(20px,2.6vw,28px)/1.2 Unbounded,Inter,sans-serif;margin:6px 0 6px;letter-spacing:-.01em}
+.ah-sub{color:#AEB7C2;margin:0 0 14px;max-width:62ch}
+.ask-hero .ask{display:flex;gap:8px}.ask-hero .ask input{flex:1;min-width:0;height:50px;font-size:16px;padding:0 16px;border-radius:12px}
+.ask-hero .ask button{height:50px;padding:0 18px;border-radius:12px;font-weight:800;white-space:nowrap}
+.ask-hero .exs{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}.ask-hero .exs .ex{font-size:13px}
+.ah-db{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:#8B95A3}
+.ah-db b{color:#E8ECF1;font-weight:800}
+@media(max-width:600px){.ask-hero{padding:18px 16px}.ask-hero .ask button{padding:0 12px}.ah-db{gap:4px 12px}}
+.ask-hero .ask button{background:#C6F432;color:#0B0E13;border:0}.ask-hero .ask button:hover{filter:brightness(1.08)}
+#ask-box.ask-hero .ask button{background:#C6F432!important;color:#0B0E13!important;border:0}
+#ask-box.ask-hero .ask input{height:50px!important;min-height:50px;font-size:16px}
+@media(max-width:600px){#ask-box.ask-hero .ask{flex-direction:column}#ask-box.ask-hero .ask input,#ask-box.ask-hero .ask button{width:100%}}
+#ask-box.ask-hero .ask button{opacity:1}
+@media(max-width:600px){#ask-box.ask-hero .ask input{flex:none}}
