@@ -414,15 +414,28 @@ def ask_index():
     for code in LG:                     # foreign leagues: comp index len(comps) + k
         ci = len(comps) + list(LG).index(code)
         rows += [[int(d.replace('-', '')), ix(h), ix(a), gh, ga, ci] for d, h, a, gh, ga in LG[code]['matches']]
+    # national teams: every match since 1992, tournaments as their own competitions (the team id is the English name)
+    ntc0 = len(comps) + len(LG)
+    tours = {}
+    for m in INTL:
+        if m[0] < '1992-01-01' or m[3] is None:
+            continue
+        if m[5] not in tours:
+            tours[m[5]] = ntc0 + len(tours)
+        rows.append([int(m[0].replace('-', '')), ix('NT:' + m[1]), ix('NT:' + m[2]), int(m[3]), int(m[4]), tours[m[5]]])
     teams = []
     for t in ids:
+        if t.startswith('NT:'):
+            x = t[3:]
+            teams.append([cslug(x), cname(x), x, 1 if x in NT_TEAMS else 0, nt_url(x) or '', 'nt'])
+            continue
         ukr = t in T
         if t in LG_TEAM:
             teams.append([t, lg_name(t), ' '.join(LG[LG_TEAM[t]]['cfg']['teams'][t]['aliases'][:1]), 1, lg_url(t)])
             continue
         teams.append([t if ukr else '', name(t), T[t].get('en', '') if ukr else '', 1 if ukr else 0])
-    cn = [COMP_UK[c] for c in comps] + [f'Прем’єр-ліга ({LG_COUNTRY[c][0]})' for c in LG]
-    return json.dumps({'c': cn, 't': teams, 'm': rows}, ensure_ascii=False, separators=(',', ':'))
+    cn = [COMP_UK[c] for c in comps] + [f'Прем’єр-ліга ({LG_COUNTRY[c][0]})' for c in LG] + [tname(k) for k in tours]
+    return json.dumps({'c': cn, 'nt0': ntc0, 't': teams, 'm': rows}, ensure_ascii=False, separators=(',', ':'))
 
 
 def ask_box(team=None):

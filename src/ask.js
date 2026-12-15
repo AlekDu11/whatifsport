@@ -40,19 +40,22 @@
   var STOP = ('скільки разів хто який яка які коли де як чи що проти між після до від з із у в на за по та і й або про для серія серії серій поспіль без ' +
     'поразок поразки поразка перемог перемоги перемога нічия нічиї нічиїх матч матчі матчів гра ігри голи голів гол рахунок сезон сезоні сезону ' +
     'вдома виїзді гостях найбільші найбільша найбільший найкращий найгірший найнезручніший найзручніший суперник суперники суперника ' +
-    'єврокубки єврокубках чемпіонат чемпіонаті ліга лізі ліги україни року роки році рік обігрувало обіграв обігрував грав грали зіграли ' +
-    'результат результати статистика історія останні останній англії англія апл').split(' ');
+    'єврокубки єврокубках чемпіонат чемпіонаті ліга лізі ліги року роки році рік обігрувало обіграв обігрував грав грали зіграли ' +
+    'результат результати статистика історія останні останній апл').split(' ');
   function findTeams(toks) {
     var found = [], used = {};
     for (var i = 0; i < toks.length; i++) {
       if (used[i] || STOP.indexOf(toks[i]) >= 0 || /^\d+$/.test(toks[i])) continue;
+      // «чемпіонат України», «ліга Англії» name a league, not the national team
+      if (!ZB && /^(україн|англі)/.test(toks[i]) && i > 0 && /^(чемпіонат|ліг|прем|упл)/.test(toks[i - 1])) continue;
       var best = null;
       for (var t = 0; t < DB.t.length; t++) {
         var ws = DB.words[t];
         if (!ws.length || !same(toks[i], ws[0])) continue;
         var n = 1;
         while (n < ws.length && i + n < toks.length && same(toks[i + n], ws[n])) n++;
-        var score = n * 1000 + (DB.t[t][3] ? 300 : 0) + Math.min(DB.cnt[t], 299);
+        var isNT = DB.t[t][5] === 'nt';
+        var score = n * 1000 + (DB.t[t][3] ? 300 : 0) + Math.min(DB.cnt[t], 299) + (isNT ? (ZB ? 600 : -50) : (ZB ? -600 : 0));
         if (!best || score > best.score) best = { t: t, n: n, score: score, alts: [] };
         if (best && best.t !== t) best.alts.push({ t: t, n: n });
       }
@@ -69,12 +72,17 @@
         for (var k = 0; k < alts.length; k++) if (met(alts[k].t, found[1 - a].t)) { found[a] = { t: alts[k].t }; break outer; }
       }
     }
+    // a club and a country in one question without «збірна»: the country word was about the league («Арсенал Англія»)
+    if (!ZB && found.some(function (f) { return DB.t[f.t][5] === 'nt'; }) && found.some(function (f) { return DB.t[f.t][5] !== 'nt'; }))
+      found = found.filter(function (f) { return DB.t[f.t][5] !== 'nt'; });
     return found.map(function (f) { return f.t; });
   }
   function met(x, y) { return DB.m.some(function (m) { return (m[1] === x && m[2] === y) || (m[1] === y && m[2] === x); }); }
 
+  var ZB = false;
   function parse(q) {
     var n = norm(q), toks = n.split(/\s+/).filter(Boolean);
+    ZB = /збірн/.test(n);
     var f = { from: 0, to: 99999999, comp: null, home: null, label: [] };
     var yrs = n.match(/(18|19|20)\d\d/g) || [];
     var range = n.match(/((?:19|20)\d\d)\s*(?:-|—|по|до)\s*((?:19|20)\d\d)/);
@@ -104,6 +112,7 @@
     return { f: f, teams: teams, intent: intent };
   }
 
+  function compsLike(re) { var out = []; DB.c.forEach(function (c, i) { if (i >= DB.nt0 && re.test(c)) out.push(i); }); return out.length ? out : null; }
   function side(m, t) { var h = m[1] === t; return { gf: h ? m[3] : m[4], ga: h ? m[4] : m[3], opp: h ? m[2] : m[1], home: h }; }
   function pick(t, f, other) {
     return DB.m.filter(function (m) {
@@ -154,6 +163,15 @@
       return '<p>Не впізнав жодної команди в питанні. Спробуйте, наприклад: «Динамо проти Шахтаря після 2014», «найсильніші команди УПЛ з 2015» або «найбільші перемоги в АПЛ».</p>';
     }
     var a = T[0], b = T.length > 1 ? T[1] : null, html = '', ms, r;
+    // namesakes: «Арсенал Англія» — the Kyiv club has no EPL matches, the London one does
+    if (b == null && !pick(a, f).length) {
+      var w0 = DB.words[a][0];
+      for (var k = 0; k < DB.t.length; k++) if (k !== a && DB.words[k][0] === w0 && pick(k, f).length) { a = k; break; }
+    }
+    if (DB.t[a][5] === 'nt') {
+      f.comp = /чемпіонат.? світу|кубок світу/.test(norm(q)) ? compsLike(/World Cup|світу/) : /євро|чемпіонат.? європ/.test(norm(q)) ? compsLike(/Euro|Європи/) : /товарис/.test(norm(q)) ? compsLike(/Friendly|Товарис/) : null;
+      f.label = f.label.filter(function (x) { return !/чемпіонат|англ|єврокуб/i.test(x); });
+    }
     var scope = f.label.length ? ' (' + f.label.join(', ') + ')' : '';
     if (b != null) {
       ms = pick(a, f, b).reverse(); r = tally(ms, a);
@@ -227,8 +245,13 @@
   function leagueAnswer(P, q) {
     var it = leagueIntent(q);
     if (!it) return null;
-    var f = P.f, comp = f.comp && f.comp.length === 1 ? f.comp : (f.comp && f.comp.indexOf(7) >= 0 && !/україн|упл/.test(norm(q)) && /англ|апл/.test(norm(q)) ? [7] : [1]);
-    var cname = comp[0] === 7 ? 'Прем’єр-ліга Англії' : comp[0] === 0 ? 'чемпіонат СРСР' : 'чемпіонат України';
+    var f = P.f;
+    if (/збірн/.test(norm(q))) {
+      var ntc = []; for (var i = DB.nt0; i < DB.c.length; i++) ntc.push(i);
+      f.comp = ntc;
+    }
+    var comp = /збірн/.test(norm(q)) ? f.comp : f.comp && f.comp.length === 1 ? f.comp : (f.comp && f.comp.indexOf(7) >= 0 && !/україн|упл/.test(norm(q)) && /англ|апл/.test(norm(q)) ? [7] : [1]);
+    var cname = comp[0] >= DB.nt0 ? 'матчі збірних' : comp[0] === 7 ? 'Прем’єр-ліга Англії' : comp[0] === 0 ? 'чемпіонат СРСР' : 'чемпіонат України';
     var ms = DB.m.filter(function (m) { return comp.indexOf(m[5]) >= 0 && m[0] >= f.from && m[0] <= f.to; });
     if (!ms.length) return '<p>У базі немає матчів за цим запитом.</p>';
     var span = String(ms[0][0]).slice(0, 4) + '–' + String(ms[ms.length - 1][0]).slice(0, 4);
