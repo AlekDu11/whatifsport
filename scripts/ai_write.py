@@ -12,13 +12,14 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'data/ai_texts.json'
-MAX = 20
+MAX = 15
 PAUSE = 13          # seconds between calls (free tier ≈ 5 requests a minute)
 API = 'https://generativelanguage.googleapis.com/v1beta'
 BAD = re.compile(r'ставк|коефіц|прохідн|букмекер|прогноз на матч|гарантован', re.I)
@@ -49,17 +50,18 @@ def nums(s):
     return out
 
 
-def pick_model(key):
+def pick_models(key):
     try:
         with urllib.request.urlopen(f'{API}/models?key={key}&pageSize=200', timeout=30) as r:
             ms = json.loads(r.read()).get('models', [])
     except Exception as ex:
         print(f'! gemini models: {ex}')
-        return None
+        return []
     ok = [m['name'] for m in ms if 'generateContent' in m.get('supportedGenerationMethods', [])
-          and 'flash' in m['name'] and not re.search(r'lite|image|tts|live|audio|thinking|exp|preview', m['name'])]
-    ok.sort(key=lambda n: [int(x) for x in re.findall(r'\d+', n)][:3], reverse=True)
-    return ok[0] if ok else None
+          and 'flash' in m['name'] and not re.search(r'image|tts|live|audio|thinking|exp|preview', m['name'])]
+    # newest full flash first, then the lite ones (they usually have a larger free quota)
+    ok.sort(key=lambda n: ('lite' in n, [-int(x) for x in re.findall(r'\d+', n)][:3]))
+    return ok
 
 
 def ask(key, model, facts):
@@ -98,36 +100,53 @@ def main():
         return
     items = json.loads(src.read_text())
     have = json.loads(OUT.read_text()) if OUT.exists() else {}
+    have = {k: v for k, v in have.items() if v.get('paras') or 'error' not in v.get('why', '')}   # retry network/quota errors
     todo = [a for a in items if a['slug'] not in have or (have[a['slug']].get('fail', 0) and have[a['slug']]['fail'] < 2 and not have[a['slug']].get('paras'))]
     todo = [a for a in todo if not have.get(a['slug'], {}).get('paras')][:MAX]
     if not todo:
         print('ai_write: nothing new')
         return
-    model = pick_model(key)
-    if not model:
+    models = pick_models(key)
+    if not models:
         print('ai_write: no usable Gemini model')
         return
-    print(f'ai_write: {len(todo)} stories with {model}')
-    done = 0
-    for i, a in enumerate(todo):
-        if i:
+    mi = 0
+    print(f'ai_write: {len(todo)} stories, models {[m.split("/")[-1] for m in models[:4]]}')
+    done, i = 0, 0
+    while i < len(todo) and mi < len(models):
+        a, model = todo[i], models[mi]
+        if done or i:
             time.sleep(PAUSE)
         try:
             out = ask(key, model, a['facts'])
             why = check(out, a['facts'])
+        except urllib.error.HTTPError as ex:
+            if ex.code == 429:                      # free quota: wait once, then try the next model
+                print(f'  … 429 on {model.split("/")[-1]}, waiting')
+                time.sleep(65)
+                try:
+                    out = ask(key, model, a['facts'])
+                    why = check(out, a['facts'])
+                except urllib.error.HTTPError as ex2:
+                    if ex2.code == 429:
+                        mi += 1
+                        print(f'  → quota spent, next model {models[mi].split("/")[-1] if mi < len(models) else "none"}')
+                        continue
+                    out, why = None, f'error {ex2.code}'
+            else:
+                out, why = None, f'error {ex.code}'
         except Exception as ex:
             out, why = None, f'error {str(ex)[:80]}'
+        i += 1
         if why:
             rec = have.get(a['slug'], {})
             have[a['slug']] = {'fail': rec.get('fail', 0) + 1, 'why': why}
             print(f'  ✗ {a["slug"]}: {why}')
-            if 'error 429' in why or 'quota' in why.lower():
-                break
             continue
         have[a['slug']] = {'title': out['title'].strip(), 'lead': out['lead'].strip(), 'paras': [str(p).strip() for p in out['paras'] if str(p).strip()],
                            'model': model.split('/')[-1], 'date': date.today().isoformat()}
         done += 1
-        print(f'  ✓ {a["slug"]}')
+        print(f'  ✓ {a["slug"]} ({model.split("/")[-1]})')
     OUT.write_text(json.dumps(have, ensure_ascii=False, indent=0, sort_keys=True))
     print(f'ai_write: {done} new texts')
 
