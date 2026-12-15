@@ -16,6 +16,7 @@ import sys
 import os
 import re
 import shutil
+import subprocess
 from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
@@ -6337,6 +6338,12 @@ def main():
     ai_src = [{'slug': a['slug'], 'facts': f'Заголовок: {a.get("t0", a["title"])}\nДата: {day(a["date"])}\nЛід: {a.get("l0", a["lead"])}\n{_plain(a.get("b0", a["body"]))[:6000]}'}
               for a in sorted(ARTICLES, key=lambda x: x['date'], reverse=True) if a['date'] >= shift(TODAY, -21)][:60]
     write('/assets/ai_src.json', json.dumps(ai_src, ensure_ascii=False))
+    # which commit this site was built from: the weekly deploy compares it with main and skips when nothing changed
+    sha = os.environ.get('GITHUB_SHA') or os.environ.get('VERCEL_GIT_COMMIT_SHA') or ''
+    if not sha:
+        try: sha = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        except Exception: sha = ''
+    write('/assets/version.txt', sha + '\n')
     # GA bootstrap as a file, not inline: the CSP allows only our own scripts
     write('/assets/ga.js', f"window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');\n")
     if (ROOT / 'src/covers').exists():

@@ -1,24 +1,52 @@
-name: Deploy to Vercel (built here, free)
+name: Deploy to Vercel (weekly, owner approves)
 # The site is built on GitHub (free for this public repo) and uploaded ready-made: Vercel spends no build minutes.
-# Runs after the bot's data runs and after code pushes; at most one deploy at a time, the newest wins.
-# Needs secrets VERCEL_TOKEN (owner's token); VERCEL_ORG_ID / VERCEL_PROJECT_ID are not secret.
+# Once a week: if main changed since the live version (/assets/version.txt), a deploy waits for the owner's
+# "Approve and deploy" (environment "production", required reviewer AlekDu11). No change → nothing to approve.
+# Manual: Actions → this workflow → Run workflow (also waits for approval). force=true skips the change check.
+# The data bot keeps committing daily for free; those commits go live with the next approved deploy.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['CLAUDE.md', 'data/telegram_posted.json', '.github/workflows/players.yml']
-  workflow_run:
-    workflows: ['Fresh matches', 'National team players']
-    types: [completed]
+  schedule:
+    - cron: '23 6 * * 1'   # Monday 08:23 Kyiv (winter), after the morning bot run
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Deploy even if nothing changed'
+        type: boolean
+        default: false
 concurrency:
   group: deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 env:
   VERCEL_ORG_ID: team_XJn2J0Y1j98jn3eGesbtzTR4
   VERCEL_PROJECT_ID: prj_3qpqH7JGotme7tPltgNwe9FUMHKO
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.diff.outputs.go }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: What changed since the live version?
+        id: diff
+        run: |
+          live=$(curl -fsS https://whatif-sport.com/assets/version.txt | tr -d '[:space:]' || true)
+          echo "live: ${live:-unknown}   main: $(git rev-parse HEAD)"
+          if [ "${{ inputs.force }}" = "true" ] || [ -z "$live" ] || ! git cat-file -e "$live^{commit}" 2>/dev/null; then echo "go=1" >> $GITHUB_OUTPUT; exit 0; fi
+          ch=$(git diff --name-only "$live" HEAD -- . ':!CLAUDE.md' ':!data/telegram_posted.json' ':!.github')
+          n=$(printf '%s' "$ch" | grep -c . || true)
+          echo "changed files: $n"; printf '%s\n' "$ch" | sed 's#/[^/]*$##' | sort | uniq -c | sort -rn | head -15
+          {
+            echo "### Що зміниться на сайті"
+            git log --format='- %s' "$live"..HEAD -- . ':!CLAUDE.md' ':!data/telegram_posted.json' ':!.github' | sort | uniq -c | sort -rn | head -20
+          } >> $GITHUB_STEP_SUMMARY
+          echo "go=$([ "$n" -gt 0 ] && echo 1 || echo 0)" >> $GITHUB_OUTPUT
   deploy:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled' }}
+    needs: check
+    if: ${{ needs.check.outputs.go == '1' }}
+    environment: production   # ← waits here for the owner's approval
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -30,26 +58,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Did the bot actually commit new data? (no commit → no deploy, no cost)
-        id: need
-        env:
-          SINCE: ${{ github.event.workflow_run.created_at }}
-        run: |
-          if [ "${{ github.event_name }}" != "workflow_run" ]; then echo "go=1" >> $GITHUB_OUTPUT; exit 0; fi
-          git fetch -q --depth=50 origin main
-          n=$(git log origin/main --since="$SINCE" --author=whatifsport-bot --format=%h | wc -l)
-          echo "bot commits since run start: $n"
-          echo "go=$([ $n -gt 0 ] && echo 1 || echo 0)" >> $GITHUB_OUTPUT
       - name: Vercel CLI
-        if: ${{ steps.need.outputs.go == '1' }}
         run: npm i -g vercel@latest >/dev/null
       - name: Build and deploy (production)
-        if: ${{ steps.need.outputs.go == '1' }}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          NODE_OPTIONS: --max-old-space-size=12288   # ~270 MB of static pages; the runner has 16 GB
+          NODE_OPTIONS: --max-old-space-size=12288   # ~160–270 MB of static pages; the runner has 16 GB
         run: |
-          if [ -z "$VERCEL_TOKEN" ]; then echo "No VERCEL_TOKEN yet — Vercel builds from git as before"; exit 0; fi
+          if [ -z "$VERCEL_TOKEN" ]; then echo "No VERCEL_TOKEN"; exit 1; fi
           vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           vercel build --prod --token="$VERCEL_TOKEN"
+          test -s .vercel/output/static/assets/version.txt
           vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
