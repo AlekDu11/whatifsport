@@ -1,0 +1,42 @@
+name: Deploy to Vercel (built here, free)
+# The site is built on GitHub (free for this public repo) and uploaded ready-made: Vercel spends no build minutes.
+# Runs after the bot's data runs and after code pushes; at most one deploy at a time, the newest wins.
+# Needs secrets VERCEL_TOKEN (owner's token); VERCEL_ORG_ID / VERCEL_PROJECT_ID are not secret.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['CLAUDE.md', 'data/telegram_posted.json', '.github/workflows/players.yml']
+  workflow_run:
+    workflows: ['Fresh matches', 'National team players']
+    types: [completed]
+  workflow_dispatch:
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+env:
+  VERCEL_ORG_ID: team_XJn2J0Y1j98jn3eGesbtzTR4
+  VERCEL_PROJECT_ID: prj_3qpqH7JGotme7tPltgNwe9FUMHKO
+jobs:
+  deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Vercel CLI
+        run: npm i -g vercel@latest >/dev/null
+      - name: Build and deploy (production)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then echo "No VERCEL_TOKEN yet — Vercel builds from git as before"; exit 0; fi
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
