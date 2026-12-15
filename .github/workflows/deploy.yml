@@ -35,6 +35,7 @@ jobs:
       - name: Build and deploy (production)
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          NODE_OPTIONS: --max-old-space-size=12288   # ~270 MB of static pages; the runner has 16 GB
         run: |
           if [ -z "$VERCEL_TOKEN" ]; then echo "No VERCEL_TOKEN yet — Vercel builds from git as before"; exit 0; fi
           vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
