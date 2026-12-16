@@ -424,6 +424,13 @@ def ask_index():
         if m[5] not in tours:
             tours[m[5]] = ntc0 + len(tours)
         rows.append([int(m[0].replace('-', '')), ix('NT:' + m[1]), ix('NT:' + m[2]), int(m[3]), int(m[4]), tours[m[5]]])
+    # upcoming fixtures for «коли наступний матч …»: UPL (Kyiv time already) and foreign leagues (local time → Kyiv)
+    fx = [[int(f[0].replace('-', '')), ix(f[2]), ix(f[3]), f[1] or '', comps.index('upl'), f[4]] for f in FIXTURES if f[5] == 'upl']
+    for code in LG:
+        ci, sh = len(comps) + list(LG).index(code), (2 if code == 'eng' else 1)
+        fx += [[int(d.replace('-', '')), ix(h), ix(a), f'{(int(tm[:2]) + sh) % 24:02d}{tm[2:]}' if re.match(r'^\d\d:\d\d$', tm or '') else '', ci, r]
+               for d, tm, h, a, r in LG[code]['fixtures'] if d >= TODAY]
+    fx.sort()
     teams = []
     for t in ids:
         if t.startswith('NT:'):
@@ -441,7 +448,7 @@ def ask_index():
     lgq = [[len(comps) + list(LG).index(c), LG_RE.get(c, c), f'{lgn(c)} ({LG_COUNTRY[c][0]})', c] for c in LG]
     # one word naming several clubs («Реал», «Боруссія», «Айнтрахт»): the one people usually mean
     pref = ['real-madrid', 'dortmund', 'frankfurt']
-    return json.dumps({'c': cn, 'nt0': ntc0, 'lg': lgq, 'pref': pref, 't': teams, 'm': rows}, ensure_ascii=False, separators=(',', ':'))
+    return json.dumps({'c': cn, 'nt0': ntc0, 'lg': lgq, 'pref': pref, 't': teams, 'm': rows, 'fx': fx}, ensure_ascii=False, separators=(',', ':'))
 
 
 
