@@ -86,7 +86,7 @@ import hashlib  # noqa: E402
 FLAG_CODES = sorted(f.stem for f in (ROOT / 'src/flags').glob('*.svg')) if (ROOT / 'src/flags').exists() else []
 # flags as CSS classes: <i class="fl fl-br"></i> is 25 bytes instead of an 85-byte <img> repeated thousands of times
 FLAG_CSS = '\n/* flags (generated) */\n.fl{display:inline-block;width:19px;height:14px;vertical-align:-2px;border-radius:2px;background:center/cover no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.12)}.fl.f30{width:40px;height:30px;border-radius:4px}.fl.f12{width:16px;height:12px}\n' + ''.join(f'.fl-{c}{{background-image:url(/flags/{c}.svg)}}' for c in FLAG_CODES)
-CSS_V = hashlib.md5(b''.join((ROOT / 'src' / f).read_bytes() for f in ('style.css', 'search.js', 'ask.js')) + FLAG_CSS.encode()).hexdigest()[:8]   # cache-busting: new styles reach every browser at once
+CSS_V = hashlib.md5(b''.join((ROOT / 'src' / f).read_bytes() for f in ('style.css', 'search.js', 'ask.js', 'chat.js')) + FLAG_CSS.encode()).hexdigest()[:8]   # cache-busting: new styles reach every browser at once
 
 
 def season_of(dt, comp):
@@ -376,7 +376,7 @@ def menu():
     cs = slug_season(CUR)
     items = [('УПЛ', f'/league/upl/{cs}/'), ('Ліги', '/liha/'), ('Клуби', '/teams/'), ('Гравці', '/players/'), ('Збірні', '/zbirni/'), ('Новини', '/blog/')]
     return ('<div class="menu">' + ''.join(f'<a class="dd-top" href="{u}">{e(t)}</a>' for t, u in items)
-            + '<a class="dd-top solo" href="/#ask-box">Спитай</a><a class="myclub-chip" id="myclub-chip" href="/teams/" hidden></a></div>')
+            + '<a class="dd-top solo" href="/spytai/">Спитай</a><a class="myclub-chip" id="myclub-chip" href="/teams/" hidden></a></div>')
 
 
 def head(title, desc, path, index=True, extra='', image=None):
@@ -508,6 +508,33 @@ def ask_pname(x, surname_first=False):
     if surname_first and len(w) == 2:
         return f'{w[1]} {w[0]}'
     return x
+
+
+def chat_page():
+    """/spytai/: «Спитай» as a chat. Gemini talks (api/chat.mjs), every number is counted in the browser from our data
+    (src/ask.js → wisEngine) and checked before it is shown (src/chat.js)."""
+    n = len(DATA['matches']) + sum(len(L['matches']) for L in LG.values()) + len(INTL)
+    ex = ['Хто частіше вигравав у дербі Києва і Донецька в 2010-ті?', 'Скільки разів Шахтар був чемпіоном?', 'Порівняй атаку Баварії і Дортмунда з 2015',
+          'Скільки голів у Мудрика?', 'Найбільші перемоги збірної України', 'Хто найнезручніший суперник для Зорі?']
+    chips = ''.join(f'<button type="button">{e(x)}</button>' for x in ex)
+    faq = [('Звідки беруться цифри?', f'З бази WhatIfSpot: {num(n)} матчів УПЛ, топ-ліг Європи і збірних. Штучний інтелект лише розуміє питання і пише відповідь словами; кожну цифру рахує наш код, і перед показом програма перевіряє, що всі числа в тексті є в даних.'),
+           ('Що можна спитати?', 'Очні матчі клубів і збірних за будь-які роки, вдома чи на виїзді, найбільші перемоги й поразки, серії, зручних і незручних суперників, найсильніші команди й найкращі атаки ліг, чемпіонів, бомбардирів УПЛ і голи гравців за збірну.'),
+           ('Чого в базі немає?', 'Трансферів, зарплат, травм, складів на матч, кубків України та нижчих ліг. Прогнозів і порад щодо ставок ми не даємо.')]
+    faq_html = ''.join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
+    return '\n'.join([
+        head('Спитай WhatIfSpot — чат про футбольну статистику українською', f'Питайте про футбол як у чаті: очні матчі, рекорди, серії, чемпіони, бомбардири. Відповіді пораховані з {num(n)} матчів нашої бази — без вигаданих цифр.', '/spytai/', True,
+             ld({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]})),
+        crumbs(('Спитай', None)),
+        f'<section class="chat" id="chat" data-v="{e(DATA["last_match"])}"><div class="chat-head"><div class="ask-k">Спитай WhatIfSpot</div>'
+        f'<h1 class="h">Питайте про футбол — відповідаю з {num(n)} матчів</h1>'
+        f'<p class="note">Пишіть як другові й уточнюйте: «а вдома?», «а з 2015-го?». Цифри рахує наш код, ШІ лише пояснює їх словами.</p></div>'
+        f'<div class="chat-log" aria-live="polite"></div><div class="chat-ex">{chips}</div>'
+        f'<form class="chat-in"><label class="sr" for="chat-q">Питання</label><textarea id="chat-q" rows="1" maxlength="300" placeholder="Наприклад: хто частіше вигравав у дербі Києва і Донецька?"></textarea><button type="submit">Спитати →</button></form>'
+        f'<p class="note chat-foot">Відповіді — підсумок зіграних матчів, не прогноз. <a href="/about/#yak-rakhuiemo">Як ми рахуємо</a>.</p></section>'
+        f'<section class="card post">{faq_html}</section>',
+        foot().replace('</body>', f'<script src="/assets/chat.js?v={CSS_V}" defer></script></body>'),
+    ])
+
 
 def ask_box(team=None):
     ex = (['Скільки разів Динамо обігрувало Шахтар після 2014?', 'Найбільші перемоги Карпат', 'Хто найнезручніший суперник для Зорі?', 'Динамо в єврокубках з 2010']
@@ -6354,7 +6381,7 @@ def home_page(stats):
            '<input id="q" name="q" autocomplete="off" placeholder="Хто частіше вигравав у дербі Києва і Донецька в 2010-ті?"><button type="submit">Спитати →</button></form>'
            '<div class="exs"><button type="button" class="ex">Хто частіше вигравав у дербі Києва і Донецька в 2010-ті?</button>'
            '<button type="button" class="ex">Найбільші перемоги Карпат</button><button type="button" class="ex">Арсенал проти Челсі вдома</button></div>'
-           '<div id="ans" class="ans" hidden></div>'
+           '<div id="ans" class="ans" hidden></div><p class="ah-chat"><a href="/spytai/">Хочете розмову з уточненнями? Відкрийте чат «Спитай» →</a></p>'
            f'<div class="ah-db"><span><b>{num(n_ua)}</b> матчів українських клубів з {y0}</span><span><b>{num(n_lg)}</b> матчів топ-5 ліг Європи</span>'
            f'<span><b>{num(n_nt)}</b> матчів збірних з 1992</span><span><b>0</b> вигаданих цифр</span></div></section>')
     main_ = f'<div class="fs-center">{ask}{main_}</div>'
@@ -6439,6 +6466,7 @@ def main():
     (DIST / 'assets/style.css').write_text((ROOT / 'src/style.css').read_text() + FLAG_CSS)
     shutil.copy(ROOT / 'src/search.js', DIST / 'assets/search.js')
     shutil.copy(ROOT / 'src/ask.js', DIST / 'assets/ask.js')
+    shutil.copy(ROOT / 'src/chat.js', DIST / 'assets/chat.js')
     shutil.copy(ROOT / 'src/favicon.svg', DIST / 'favicon.svg')
     if (ROOT / 'src/logos').exists():
         shutil.copytree(ROOT / 'src/logos', DIST / 'logos')
@@ -6474,7 +6502,7 @@ def main():
     # newest stories for scripts/telegram_post.py
     write('/assets/feed.json', json.dumps([{'slug': a['slug'], 'title': a['title'], 'lead': a.get('lead', ''), 'date': a.get('date', '')}
                                            for a in sorted(ARTICLES, key=lambda a: a.get('date', ''), reverse=True)[:80]], ensure_ascii=False))
-    urls = ['/', '/teams/', '/about/', '/league/upl/', '/league/ussr/', '/blog/']
+    urls = ['/', '/teams/', '/about/', '/spytai/', '/league/upl/', '/league/ussr/', '/blog/']
     for tid, S in stats.items():
         idx = tid in CURRENT or S['n'] >= 500
         write(f'/team/{tid}/', team_page(tid, S, idx))
@@ -6586,6 +6614,7 @@ def main():
     write('/', home_page(stats))
     write('/teams/', teams_page(stats))
     write('/about/', about_page())
+    write('/spytai/', chat_page())
     write('/league/upl/', league_page())
     write('/league/ussr/', ussr_page())
     write('/blog/', blog_page())

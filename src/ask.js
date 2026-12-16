@@ -3,9 +3,11 @@
 // tournaments (чемпіонат, єврокубки, СРСР) and a few question types (head-to-head, biggest wins/defeats,
 // best/worst opponents, home/away, streaks). Anything else falls back to the club's record for the filter.
 (function () {
+  // the engine works on any page that loads this file; the old one-box UI is wired only where #ask exists,
+  // and the chat page (/spytai/, src/chat.js) uses window.wisEngine
   var form = document.getElementById('ask');
-  if (!form) return;
-  var input = form.querySelector('input'), out = document.getElementById('ans');
+  var input = form ? form.querySelector('input') : null, out = document.getElementById('ans') || document.createElement('div');
+  var VER = (form && form.dataset.v) || ((document.getElementById('chat') || {}).dataset || {}).v || '';
   var DB = null;
   var MON = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'];
 
@@ -18,7 +20,7 @@
   function load(cb) {
     if (DB) return cb();
     out.hidden = false; out.innerHTML = '<div class="note">Завантажую базу матчів…</div>';
-    fetch('/assets/m.json?v=' + (form.dataset.v || '')).then(function (r) { return r.json(); }).then(function (d) {
+    fetch('/assets/m.json?v=' + (VER)).then(function (r) { return r.json(); }).then(function (d) {
       DB = d;
       DB.cnt = new Array(d.t.length).fill(0);
       d.m.forEach(function (m) { DB.cnt[m[1]]++; DB.cnt[m[2]]++; });
@@ -164,7 +166,7 @@
 
   function answer(q) {
     var P = parse(q), f = P.f, T = P.teams;
-    var home = form.dataset.team ? DB.t.findIndex(function (t) { return t[0] === form.dataset.team; }) : -1;
+    var home = form && form.dataset.team ? DB.t.findIndex(function (t) { return t[0] === form.dataset.team; }) : -1;
     if (home >= 0) {   // «Кривбас» on Kryvbas's page means this Kryvbas, not the old club of the same name
       var first = function (t) { return DB.t[t][1].split(' ')[0]; };
       T = T.map(function (t) { return first(t) === first(home) ? home : t; }).filter(function (t, i, arr) { return arr.indexOf(t) === i; });
@@ -313,7 +315,7 @@
   var XP = null;
   function loadX(cb) {
     if (XP) return cb();
-    fetch('/assets/askp.json?v=' + (form.dataset.v || '')).then(function (r) { return r.json(); }).then(function (d) {
+    fetch('/assets/askp.json?v=' + (VER)).then(function (r) { return r.json(); }).then(function (d) {
       XP = d;
       XP.words = d.p.map(function (p) { return norm(p[0]).split(/[\s\-]+/).filter(Boolean); });
       cb();
@@ -423,6 +425,29 @@
     out.innerHTML = answer(q) + FOOT;
     table = old;
   }
+  // ---- engine for the chat: one query in our words → the same HTML answer + its plain text (what the AI may quote) ----
+  function plain(html) {
+    var d = document.createElement('div');
+    d.innerHTML = html;
+    d.querySelectorAll('br').forEach(function (x) { x.replaceWith('\n'); });
+    d.querySelectorAll('td, th').forEach(function (x) { x.appendChild(document.createTextNode(' | ')); });
+    d.querySelectorAll('tr').forEach(function (tr, i) { if (i > 16) tr.remove(); });
+    d.querySelectorAll('p, li, tr, h2, h3').forEach(function (x) { x.appendChild(document.createTextNode('\n')); });
+    return d.textContent.replace(/[ \t]+/g, ' ').replace(/\n\s*/g, '\n').trim().slice(0, 3500);
+  }
+  window.wisEngine = {
+    query: function (q) {
+      return new Promise(function (resolve) {
+        load(function () {
+          var done = function (h) { resolve({ html: h, text: plain(h) }); };
+          var xi = extraIntent(q);
+          if (xi) return loadX(function () { var h = XP && answerExtra(q, xi); done(h || answer(q)); });
+          done(answer(q));
+        });
+      });
+    },
+  };
+  if (!form) return;
   form.addEventListener('submit', function (ev) { ev.preventDefault(); run(input.value); });
   document.querySelectorAll('.ask-card .ex, .ask-hero .ex').forEach(function (b) {
     b.addEventListener('click', function () { input.value = b.textContent; run(b.textContent); });

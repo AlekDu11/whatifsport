@@ -289,3 +289,13 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   - Articles carry `author: Редакція WhatIfSpot` and a publisher logo, plus a visible byline.
   - The home page has Organization and WebSite JSON-LD.
   - The sitemap `<lastmod>` holds only real dates (story dates), never «today» for every URL.
+
+## «Спитай» chat (/spytai/, since 2026-12-16)
+- **Who does what.** Gemini talks and decides what to look up; our code counts.
+  - `api/chat.mjs` (Vercel env GEMINI_API_KEY): system prompt + one tool `search_stats(query)`; stateless.
+  - The browser keeps the conversation and echoes the model turn back verbatim (Gemini 3 thought signatures).
+  - `src/chat.js` runs each tool call through `window.wisEngine.query()` (src/ask.js, the same engine as the old box) and sends the plain-text result back as a functionResponse.
+- **Honesty check.** The final text is shown only if every number in it appears in the tool results or in the user's own messages. Otherwise the data cards are shown without the AI text.
+- **Fallbacks.** Gemini quota or error → «швидкий режим»: the question goes straight to our engine. There is also a 40 AI answers per browser per day limit (localStorage), the future freemium hook.
+- **Where it's linked.** Menu «Спитай» → /spytai/ (indexable, FAQPage). The home hero box stays as an instant one-shot box and links to the chat.
+- **Monetisation ideas (owner, later).** Freemium limits, a chat widget for media and Telegram channels (B2B), partner keys.
