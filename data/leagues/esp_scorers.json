@@ -1,0 +1,150 @@
+{
+"source": "en.wikipedia.org/wiki/2026–27 La Liga",
+"asof": "",
+"updated": "2026-12-16",
+"scorers": [
+{
+"rank": 1,
+"name": "Raphinha",
+"title": "Raphinha",
+"club": "barcelona",
+"club_en": "Barcelona",
+"goals": 22,
+"nat": "Brazil",
+"uk": "Рафаель Діас Беллолі",
+"cc": "br"
+},
+{
+"rank": 2,
+"name": "Kylian Mbappé",
+"title": "Kylian Mbappé",
+"club": "real-madrid",
+"club_en": "Real Madrid",
+"goals": 15,
+"nat": "France",
+"uk": "Кіліан Мбаппе",
+"cc": "fr"
+},
+{
+"rank": 3,
+"name": "Yassir Zabiri",
+"title": "Yassir Zabiri",
+"club": "racing-santander",
+"club_en": "Racing Santander",
+"goals": 13,
+"nat": "Morocco",
+"uk": "Яссір Забірі",
+"cc": "ma"
+},
+{
+"rank": 4,
+"name": "Lamine Yamal",
+"title": "Lamine Yamal",
+"club": "barcelona",
+"club_en": "Barcelona",
+"goals": 12,
+"nat": "Spain",
+"uk": "Ламін Ямал",
+"cc": "es"
+},
+{
+"rank": 5,
+"name": "Ante Budimir",
+"title": "Ante Budimir",
+"club": "osasuna",
+"club_en": "Osasuna",
+"goals": 10,
+"nat": "Croatia",
+"uk": "Анте Будимир",
+"cc": "hr"
+},
+{
+"rank": 5,
+"name": "Fermín López",
+"title": "Fermín López",
+"club": "barcelona",
+"club_en": "Barcelona",
+"goals": 10,
+"nat": "Spain",
+"uk": "Фермін Лопес",
+"cc": "es"
+},
+{
+"rank": 7,
+"name": "Roberto Fernández",
+"title": "Roberto Fernández (footballer, born 2002)",
+"club": "espanyol",
+"club_en": "Espanyol",
+"goals": 8,
+"nat": "Spain",
+"uk": "Роберто Фернандес",
+"cc": "es"
+},
+{
+"rank": 7,
+"name": "Álex Grimaldo",
+"title": "Álex Grimaldo",
+"club": "atletico-madrid",
+"club_en": "Atlético Madrid",
+"goals": 8,
+"nat": "Spain",
+"uk": "Алекс Грімальдо",
+"cc": "es"
+},
+{
+"rank": 9,
+"name": "Pierre-Emerick Aubameyang",
+"title": "Pierre-Emerick Aubameyang",
+"club": null,
+"club_en": "Deportivo La Coruña",
+"goals": 7,
+"nat": "Gabon",
+"uk": "П'єр-Емерік Обамеянг",
+"cc": "ga"
+},
+{
+"rank": 9,
+"name": "Álex Baena",
+"title": "Álex Baena",
+"club": "atletico-madrid",
+"club_en": "Atlético Madrid",
+"goals": 7,
+"nat": "Spain",
+"uk": "Алекс Баена",
+"cc": "es"
+},
+{
+"rank": 9,
+"name": "Lucas Boyé",
+"title": "Lucas Boyé",
+"club": null,
+"club_en": "Alavés",
+"goals": 7,
+"nat": "Argentina",
+"uk": "Лукас Боє",
+"cc": "ar"
+},
+{
+"rank": 9,
+"name": "Sergio Camello",
+"title": "Sergio Camello",
+"club": "rayo-vallecano",
+"club_en": "Rayo Vallecano",
+"goals": 7,
+"nat": "Spain",
+"uk": "Серхіо Камельйо",
+"cc": "es"
+},
+{
+"rank": 9,
+"name": "Adrián Niño",
+"title": "Adrián Niño",
+"club": null,
+"club_en": "Málaga",
+"goals": 7,
+"nat": "Spain",
+"uk": "Адріан Ніньйо",
+"cc": "es"
+}
+]
+}

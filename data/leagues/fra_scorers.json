@@ -1,0 +1,139 @@
+{
+"source": "en.wikipedia.org/wiki/2026–27 Ligue 1",
+"asof": "",
+"updated": "2026-12-16",
+"scorers": [
+{
+"rank": 1,
+"name": "Esteban Lepaul",
+"title": "Esteban Lepaul",
+"club": "rennes",
+"club_en": "Rennes",
+"goals": 12,
+"nat": "France",
+"uk": "Естебан Леполь",
+"cc": "fr"
+},
+{
+"rank": 2,
+"name": "Amine Gouiri",
+"title": "Amine Gouiri",
+"club": "marseille",
+"club_en": "Marseille",
+"goals": 11,
+"nat": "Algeria",
+"uk": "Амін Гуїрі",
+"cc": "dz"
+},
+{
+"rank": 3,
+"name": "Elye Wahi",
+"title": "Elye Wahi",
+"club": "nice",
+"club_en": "Nice",
+"goals": 9,
+"nat": "Ivory Coast",
+"uk": "Елі Ваї",
+"cc": "ci"
+},
+{
+"rank": 3,
+"name": "Lassine Sinayoko",
+"title": "Lassine Sinayoko",
+"club": "paris-fc",
+"club_en": "Paris FC",
+"goals": 9,
+"nat": "Mali",
+"uk": "Лассін Сінайоко",
+"cc": "ml"
+},
+{
+"rank": 5,
+"name": "Cameron Archer",
+"title": "Cameron Archer",
+"club": "auxerre",
+"club_en": "Auxerre",
+"goals": 7,
+"nat": "England",
+"uk": "Кемерон Арчер",
+"cc": null
+},
+{
+"rank": 5,
+"name": "Boulaye Dia",
+"title": "Boulaye Dia",
+"club": "rennes",
+"club_en": "Rennes",
+"goals": 7,
+"nat": "Senegal",
+"uk": "Булай Діа",
+"cc": "sn"
+},
+{
+"rank": 7,
+"name": "Ludovic Ajorque",
+"title": "Ludovic Ajorque",
+"club": "brest",
+"club_en": "Brest",
+"goals": 6,
+"nat": "France",
+"uk": "Людовік Ажорк",
+"cc": "fr"
+},
+{
+"rank": 7,
+"name": "Louis Mafouta",
+"title": "Louis Mafouta",
+"club": "le-mans",
+"club_en": "Le Mans",
+"goals": 6,
+"nat": "Central African Republic",
+"uk": null,
+"cc": "cf"
+},
+{
+"rank": 7,
+"name": "Josh Maja",
+"title": "Josh Maja",
+"club": "le-havre",
+"club_en": "Le Havre",
+"goals": 6,
+"nat": "Nigeria",
+"uk": "Джош Маджа",
+"cc": "ng"
+},
+{
+"rank": 7,
+"name": "Abdallah Sima",
+"title": "Abdallah Sima",
+"club": "lens",
+"club_en": "Lens",
+"goals": 6,
+"nat": "Senegal",
+"uk": "Абдалла Сіма",
+"cc": "sn"
+},
+{
+"rank": 7,
+"name": "Casper Tengstedt",
+"title": "Casper Tengstedt",
+"club": "toulouse",
+"club_en": "Toulouse",
+"goals": 6,
+"nat": "Denmark",
+"uk": "Каспер Тенгстедт",
+"cc": "dk"
+},
+{
+"rank": 7,
+"name": "Ferran Torres",
+"title": "Ferran Torres",
+"club": "psg",
+"club_en": "Paris Saint-Germain",
+"goals": 6,
+"nat": "Spain",
+"uk": "Ферран Торрес",
+"cc": "es"
+}
+]
+}

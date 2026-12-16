@@ -1,0 +1,161 @@
+{
+"source": "en.wikipedia.org/wiki/2026–27 Serie A",
+"asof": "",
+"updated": "2026-12-16",
+"scorers": [
+{
+"rank": 1,
+"name": "Donyell Malen",
+"title": "Donyell Malen",
+"club": "roma",
+"club_en": "Roma",
+"goals": 14,
+"nat": "Netherlands",
+"uk": "Доніелл Мален",
+"cc": null
+},
+{
+"rank": 2,
+"name": "Gustavo Varela",
+"title": "Gustavo Varela (footballer, born 2005)",
+"club": "monza",
+"club_en": "Monza",
+"goals": 12,
+"nat": "Portugal",
+"uk": "Гуштаву Варела",
+"cc": "pt"
+},
+{
+"rank": 3,
+"name": "Nikola Krstović",
+"title": "Nikola Krstović",
+"club": "atalanta",
+"club_en": "Atalanta",
+"goals": 10,
+"nat": "Montenegro",
+"uk": "Нікола Крстович",
+"cc": "me"
+},
+{
+"rank": 4,
+"name": "Marcus Thuram",
+"title": "Marcus Thuram",
+"club": "inter",
+"club_en": "Inter Milan",
+"goals": 9,
+"nat": "France",
+"uk": "Маркус Тюрам",
+"cc": "fr"
+},
+{
+"rank": 4,
+"name": "5",
+"title": "5",
+"club": null,
+"club_en": "Pio Esposito",
+"goals": 8,
+"nat": null,
+"uk": null,
+"cc": null
+},
+{
+"rank": 4,
+"name": "Antonio Raimondo",
+"title": "Antonio Raimondo",
+"club": "frosinone",
+"club_en": "Frosinone",
+"goals": 8,
+"nat": "Italy",
+"uk": "Антоніо Раймондо",
+"cc": "it"
+},
+{
+"rank": 7,
+"name": "Anastasios Douvikas",
+"title": "Anastasios Douvikas",
+"club": "como",
+"club_en": "Como",
+"goals": 7,
+"nat": "Greece",
+"uk": "Анастасіос Дувікас",
+"cc": "gr"
+},
+{
+"rank": 7,
+"name": "Lautaro Martínez",
+"title": "Lautaro Martínez",
+"club": "inter",
+"club_en": "Inter Milan",
+"goals": 7,
+"nat": "Argentina",
+"uk": "Лаутаро Мартінес",
+"cc": "ar"
+},
+{
+"rank": 7,
+"name": "Tijjani Noslin",
+"title": "Tijjani Noslin",
+"club": "lazio",
+"club_en": "Lazio",
+"goals": 7,
+"nat": "Netherlands",
+"uk": "Тіджані Нослін",
+"cc": null
+},
+{
+"rank": 10,
+"name": "Ché Adams",
+"title": "Ché Adams",
+"club": "torino",
+"club_en": "Torino",
+"goals": 6,
+"nat": "Scotland",
+"uk": "Че Адамс",
+"cc": null
+},
+{
+"rank": 10,
+"name": "Alphadjo Cisse",
+"title": "Alphadjo Cisse",
+"club": "milan",
+"club_en": "AC Milan",
+"goals": 6,
+"nat": "Italy",
+"uk": "Альфаджо Сіссе",
+"cc": "it"
+},
+{
+"rank": 10,
+"name": "Milutin Osmajić",
+"title": "Milutin Osmajić",
+"club": "genoa",
+"club_en": "Genoa",
+"goals": 6,
+"nat": "Montenegro",
+"uk": "Мілутін Осмаїч",
+"cc": "me"
+},
+{
+"rank": 10,
+"name": "Mateo Pellegrino",
+"title": "Mateo Pellegrino",
+"club": "fiorentina",
+"club_en": "Fiorentina",
+"goals": 6,
+"nat": "Argentina",
+"uk": null,
+"cc": "ar"
+},
+{
+"rank": 10,
+"name": "Christian Pulisic",
+"title": "Christian Pulisic",
+"club": "milan",
+"club_en": "AC Milan",
+"goals": 6,
+"nat": "United States",
+"uk": "Крістіан Пулишич",
+"cc": "us"
+}
+]
+}

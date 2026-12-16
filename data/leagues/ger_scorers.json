@@ -1,0 +1,139 @@
+{
+"source": "en.wikipedia.org/wiki/2026–27 Bundesliga",
+"asof": "13 December 2026",
+"updated": "2026-12-16",
+"scorers": [
+{
+"rank": 1,
+"name": "Patrik Schick",
+"title": "Patrik Schick",
+"club": "leverkusen",
+"club_en": "Bayer Leverkusen",
+"goals": 13,
+"nat": "Czech Republic",
+"uk": "Патрік Шик",
+"cc": "cz"
+},
+{
+"rank": 2,
+"name": "Niclas Füllkrug",
+"title": "Niclas Füllkrug",
+"club": "werder",
+"club_en": "Werder Bremen",
+"goals": 11,
+"nat": "Germany",
+"uk": "Ніклас Фюллькруг",
+"cc": "de"
+},
+{
+"rank": 3,
+"name": "Younes Ebnoutalib",
+"title": "Younes Ebnoutalib",
+"club": "frankfurt",
+"club_en": "Eintracht Frankfurt",
+"goals": 8,
+"nat": "Germany",
+"uk": "Юнес Ебнуталіб",
+"cc": "de"
+},
+{
+"rank": 3,
+"name": "Phillip Tietz",
+"title": "Phillip Tietz",
+"club": "mainz",
+"club_en": "Mainz 05",
+"goals": 8,
+"nat": "Germany",
+"uk": null,
+"cc": "de"
+},
+{
+"rank": 5,
+"name": "Michael Gregoritsch",
+"title": "Michael Gregoritsch",
+"club": "augsburg",
+"club_en": "FC Augsburg",
+"goals": 7,
+"nat": "Austria",
+"uk": "Міхаель Грегорич",
+"cc": "at"
+},
+{
+"rank": 5,
+"name": "Felix Nmecha",
+"title": "Felix Nmecha",
+"club": "dortmund",
+"club_en": "Borussia Dortmund",
+"goals": 7,
+"nat": "Germany",
+"uk": "Фелікс Нмеча",
+"cc": "de"
+},
+{
+"rank": 5,
+"name": "Michael Olise",
+"title": "Michael Olise",
+"club": "bayern",
+"club_en": "Bayern Munich",
+"goals": 7,
+"nat": "France",
+"uk": "Майкл Олізе",
+"cc": "fr"
+},
+{
+"rank": 8,
+"name": "Jonathan Burkardt",
+"title": "Jonathan Burkardt",
+"club": "frankfurt",
+"club_en": "Eintracht Frankfurt",
+"goals": 6,
+"nat": "Germany",
+"uk": "Йонатан Буркардт",
+"cc": "de"
+},
+{
+"rank": 8,
+"name": "Said El Mala",
+"title": "Said El Mala",
+"club": "koln",
+"club_en": "1. FC Köln",
+"goals": 6,
+"nat": "Germany",
+"uk": "Саїд Ель Мала",
+"cc": "de"
+},
+{
+"rank": 8,
+"name": "Igor Matanović",
+"title": "Igor Matanović",
+"club": "freiburg",
+"club_en": "SC Freiburg",
+"goals": 6,
+"nat": "Croatia",
+"uk": "Ігор Матанович",
+"cc": "hr"
+},
+{
+"rank": 8,
+"name": "Christopher Nkunku",
+"title": "Christopher Nkunku",
+"club": "rb-leipzig",
+"club_en": "RB Leipzig",
+"goals": 6,
+"nat": "France",
+"uk": "Крістофер Нкунку",
+"cc": "fr"
+},
+{
+"rank": 8,
+"name": "Rômulo",
+"title": "Rômulo Cardoso",
+"club": "rb-leipzig",
+"club_en": "RB Leipzig",
+"goals": 6,
+"nat": "Brazil",
+"uk": "Ромуло Кардозу",
+"cc": "br"
+}
+]
+}
