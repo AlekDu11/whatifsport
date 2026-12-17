@@ -299,3 +299,20 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - **Fallbacks.** Gemini quota or error → «швидкий режим»: the question goes straight to our engine. There is also a 40 AI answers per browser per day limit (localStorage), the future freemium hook.
 - **Where it's linked.** Menu «Спитай» → /spytai/ (indexable, FAQPage). The home hero box stays as an instant one-shot box and links to the chat.
 - **Monetisation ideas (owner, later).** Freemium limits, a chat widget for media and Telegram channels (B2B), partner keys.
+
+## Filling closed pages (2026-12-17)
+- **«Історія протистояння»** (`series_story`, every UPL h2h and foreign /klub/a-vs-b/). It covers:
+  - the leader of each decade and the turning point;
+  - the longest winning and unbeaten runs (with dates);
+  - goals: average, both teams scoring, 3+ goals, 0:0, the highest-scoring game;
+  - the home-ground effect.
+- **«Як минув сезон»** (`season_story`, every finished UPL season). It covers:
+  - the title race: margin, when the champion went top for good;
+  - the champion's home/away points and unbeaten run;
+  - the season's longest winning and winless runs, home wins and draws;
+  - the bottom two.
+  The race is counted with 2 points a win until 1994/95.
+- **Fullness score** (`page_score`, recorded in `write()`). It counts words of own text, tables, charts and FAQ; menu and footer are excluded.
+  - The build log prints per section how many pages are open and how many closed pages reach QUALITY_MIN=14.
+  - `/assets/quality.json` lists the 80 best closed pages.
+  - Use it to choose the next index wave; waves are still opened by hand, after Search Console data.
