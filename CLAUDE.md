@@ -316,3 +316,4 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   - The build log prints per section how many pages are open and how many closed pages reach QUALITY_MIN=14.
   - `/assets/quality.json` lists the 80 best closed pages.
   - Use it to choose the next index wave; waves are still opened by hand, after Search Console data.
+- **Freshness fix (17.12).** The Vercel cron called `/api/kick` and got a 308 redirect to `/api/kick/` (trailing slash), so it never fired. Cron paths now end with `/`; this needs a deploy to take effect. The fresh.yml gate and `last_run.txt` now use the Kyiv date, so the late backup run no longer skips a new Kyiv day.

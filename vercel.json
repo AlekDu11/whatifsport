@@ -79,11 +79,11 @@
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)CLAUDE.md' ':(exclude)data/telegram_posted.json' ':(exclude).github'",
   "crons": [
     {
-      "path": "/api/kick",
+      "path": "/api/kick/",
       "schedule": "20 4 * * *"
     },
     {
-      "path": "/api/kick",
+      "path": "/api/kick/",
       "schedule": "40 21 * * *"
     }
   ],
