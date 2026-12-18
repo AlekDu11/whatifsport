@@ -59,8 +59,8 @@ def pick_models(key):
         return []
     ok = [m['name'] for m in ms if 'generateContent' in m.get('supportedGenerationMethods', [])
           and 'flash' in m['name'] and not re.search(r'image|tts|live|audio|thinking|exp|preview', m['name'])]
-    # newest full flash first, then the lite ones (they usually have a larger free quota)
-    ok.sort(key=lambda n: ('lite' in n, [-int(x) for x in re.findall(r'\d+', n)][:3]))
+    # lite models first: their free daily quota is the largest (full flash ran out after 2 stories on 18.12)
+    ok.sort(key=lambda n: ('lite' not in n, [-int(x) for x in re.findall(r'\d+', n)][:3]))
     return ok
 
 
@@ -172,26 +172,24 @@ def main():
         a, model = todo[i], models[mi]
         if done or i:
             time.sleep(PAUSE)
-        try:
-            out = ask(key, model, a['facts'])
-            why = check(out, a['facts'])
-        except urllib.error.HTTPError as ex:
-            if ex.code == 429:                      # free quota: wait once, then try the next model
-                print(f'  … 429 on {model.split("/")[-1]}, waiting')
-                time.sleep(65)
-                try:
-                    out = ask(key, model, a['facts'])
-                    why = check(out, a['facts'])
-                except urllib.error.HTTPError as ex2:
-                    if ex2.code == 429:
-                        mi += 1
-                        print(f'  → quota spent, next model {models[mi].split("/")[-1] if mi < len(models) else "none"}')
-                        continue
-                    out, why = None, f'error {ex2.code}'
-            else:
-                out, why = None, f'error {ex.code}'
-        except Exception as ex:
-            out, why = None, f'error {str(ex)[:80]}'
+        out, why = None, None
+        for attempt in (1, 2):                      # free quota: on 429 wait once, then move to the next model
+            try:
+                out = ask(key, model, a['facts'])
+                why = check(out, a['facts'])
+                break
+            except Exception as ex:                 # any failure — never lose the texts already written this run
+                code = getattr(ex, 'code', None)
+                if code == 429 and attempt == 1:
+                    print(f'  … 429 on {model.split("/")[-1]}, waiting')
+                    time.sleep(65)
+                    continue
+                out, why = None, ('quota' if code == 429 else f'error {code or str(ex)[:80]}')
+                break
+        if why == 'quota':
+            mi += 1
+            print(f'  → quota spent, next model {models[mi].split("/")[-1] if mi < len(models) else "none"}')
+            continue
         i += 1
         if why:
             rec = have.get(a['slug'], {})
@@ -202,6 +200,7 @@ def main():
                            'model': model.split('/')[-1], 'date': date.today().isoformat()}
         done += 1
         print(f'  ✓ {a["slug"]} ({model.split("/")[-1]})')
+        OUT.write_text(json.dumps(have, ensure_ascii=False, indent=0, sort_keys=True))     # saved after every text
     OUT.write_text(json.dumps(have, ensure_ascii=False, indent=0, sort_keys=True))
     print(f'ai_write: {done} new texts')
 
