@@ -1,7 +1,7 @@
 {
 "source": "en.wikipedia.org/wiki/2026–27 Ligue 1",
 "asof": "",
-"updated": "2026-12-17",
+"updated": "2026-12-18",
 "scorers": [
 {
 "rank": 1,
@@ -27,17 +27,6 @@
 },
 {
 "rank": 3,
-"name": "Elye Wahi",
-"title": "Elye Wahi",
-"club": "nice",
-"club_en": "Nice",
-"goals": 9,
-"nat": "Ivory Coast",
-"uk": "Елі Ваї",
-"cc": "ci"
-},
-{
-"rank": 3,
 "name": "Lassine Sinayoko",
 "title": "Lassine Sinayoko",
 "club": "paris-fc",
@@ -46,6 +35,17 @@
 "nat": "Mali",
 "uk": "Лассін Сінайоко",
 "cc": "ml"
+},
+{
+"rank": 3,
+"name": "Elye Wahi",
+"title": "Elye Wahi",
+"club": "nice",
+"club_en": "Nice",
+"goals": 9,
+"nat": "Ivory Coast",
+"uk": "Елі Ваї",
+"cc": "ci"
 },
 {
 "rank": 5,
