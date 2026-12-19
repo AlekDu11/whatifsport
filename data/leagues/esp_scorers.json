@@ -1,7 +1,7 @@
 {
 "source": "en.wikipedia.org/wiki/2026–27 La Liga",
 "asof": "",
-"updated": "2026-12-18",
+"updated": "2026-12-19",
 "scorers": [
 {
 "rank": 1,
@@ -10,9 +10,7 @@
 "club": "barcelona",
 "club_en": "Barcelona",
 "goals": 22,
-"nat": "Brazil",
-"uk": "Рафаель Діас Беллолі",
-"cc": "br"
+"nat": "Brazil"
 },
 {
 "rank": 2,
@@ -21,9 +19,7 @@
 "club": "real-madrid",
 "club_en": "Real Madrid",
 "goals": 15,
-"nat": "France",
-"uk": "Кіліан Мбаппе",
-"cc": "fr"
+"nat": "France"
 },
 {
 "rank": 3,
@@ -32,9 +28,7 @@
 "club": "racing-santander",
 "club_en": "Racing Santander",
 "goals": 13,
-"nat": "Morocco",
-"uk": "Яссір Забірі",
-"cc": "ma"
+"nat": "Morocco"
 },
 {
 "rank": 4,
@@ -43,9 +37,7 @@
 "club": "barcelona",
 "club_en": "Barcelona",
 "goals": 12,
-"nat": "Spain",
-"uk": "Ламін Ямал",
-"cc": "es"
+"nat": "Spain"
 },
 {
 "rank": 5,
@@ -54,9 +46,7 @@
 "club": "osasuna",
 "club_en": "Osasuna",
 "goals": 10,
-"nat": "Croatia",
-"uk": "Анте Будимир",
-"cc": "hr"
+"nat": "Croatia"
 },
 {
 "rank": 5,
@@ -65,9 +55,7 @@
 "club": "barcelona",
 "club_en": "Barcelona",
 "goals": 10,
-"nat": "Spain",
-"uk": "Фермін Лопес",
-"cc": "es"
+"nat": "Spain"
 },
 {
 "rank": 7,
@@ -76,9 +64,7 @@
 "club": "espanyol",
 "club_en": "Espanyol",
 "goals": 8,
-"nat": "Spain",
-"uk": "Роберто Фернандес",
-"cc": "es"
+"nat": "Spain"
 },
 {
 "rank": 7,
@@ -87,9 +73,7 @@
 "club": "atletico-madrid",
 "club_en": "Atlético Madrid",
 "goals": 8,
-"nat": "Spain",
-"uk": "Алекс Грімальдо",
-"cc": "es"
+"nat": "Spain"
 },
 {
 "rank": 9,
@@ -98,9 +82,7 @@
 "club": null,
 "club_en": "Deportivo La Coruña",
 "goals": 7,
-"nat": "Gabon",
-"uk": "П'єр-Емерік Обамеянг",
-"cc": "ga"
+"nat": "Gabon"
 },
 {
 "rank": 9,
@@ -109,9 +91,7 @@
 "club": "atletico-madrid",
 "club_en": "Atlético Madrid",
 "goals": 7,
-"nat": "Spain",
-"uk": "Алекс Баена",
-"cc": "es"
+"nat": "Spain"
 },
 {
 "rank": 9,
@@ -120,9 +100,7 @@
 "club": null,
 "club_en": "Alavés",
 "goals": 7,
-"nat": "Argentina",
-"uk": "Лукас Боє",
-"cc": "ar"
+"nat": "Argentina"
 },
 {
 "rank": 9,
@@ -131,9 +109,7 @@
 "club": "rayo-vallecano",
 "club_en": "Rayo Vallecano",
 "goals": 7,
-"nat": "Spain",
-"uk": "Серхіо Камельйо",
-"cc": "es"
+"nat": "Spain"
 },
 {
 "rank": 9,
@@ -142,9 +118,7 @@
 "club": null,
 "club_en": "Málaga",
 "goals": 7,
-"nat": "Spain",
-"uk": "Адріан Ніньйо",
-"cc": "es"
+"nat": "Spain"
 }
 ]
 }

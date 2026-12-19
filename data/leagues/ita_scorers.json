@@ -1,7 +1,7 @@
 {
 "source": "en.wikipedia.org/wiki/2026–27 Serie A",
 "asof": "",
-"updated": "2026-12-18",
+"updated": "2026-12-19",
 "scorers": [
 {
 "rank": 1,
@@ -37,34 +37,34 @@
 "cc": "me"
 },
 {
-"rank": 4,
+"rank": 3,
 "name": "Marcus Thuram",
 "title": "Marcus Thuram",
 "club": "inter",
 "club_en": "Inter Milan",
-"goals": 9,
+"goals": 10,
 "nat": "France",
 "uk": "Маркус Тюрам",
 "cc": "fr"
 },
 {
-"rank": 4,
+"rank": 3,
 "name": "5",
 "title": "5",
 "club": null,
 "club_en": "Pio Esposito",
-"goals": 8,
+"goals": 9,
 "nat": null,
 "uk": null,
 "cc": null
 },
 {
-"rank": 4,
+"rank": 3,
 "name": "Antonio Raimondo",
 "title": "Antonio Raimondo",
 "club": "frosinone",
 "club_en": "Frosinone",
-"goals": 8,
+"goals": 9,
 "nat": "Italy",
 "uk": "Антоніо Раймондо",
 "cc": "it"
@@ -122,6 +122,17 @@
 "goals": 6,
 "nat": "Italy",
 "uk": "Альфаджо Сіссе",
+"cc": "it"
+},
+{
+"rank": 10,
+"name": "Davide Frattesi",
+"title": "Davide Frattesi",
+"club": "lazio",
+"club_en": "Lazio",
+"goals": 6,
+"nat": "Italy",
+"uk": "Давіде Фраттезі",
 "cc": "it"
 },
 {
