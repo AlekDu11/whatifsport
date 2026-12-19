@@ -46,7 +46,8 @@ function clean(contents) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
-  const key = process.env.GEMINI_API_KEY;
+  // its own key (another Google project = its own free quota) keeps the chat from eating the stories' quota
+  const key = process.env.GEMINI_CHAT_KEY || process.env.GEMINI_API_KEY;
   if (!key) return res.status(200).json({ quota: true });
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
