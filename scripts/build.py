@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
 # Until the own domain is connected the site lives on *.vercel.app and must stay out of Google:
 # set Vercel env SITE_URL=https://<domain> and SITE_INDEX=1 only after the domain is live.
-SITE = os.environ.get('SITE_URL') or ('https://' + os.environ['VERCEL_PROJECT_PRODUCTION_URL'] if os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') else 'https://whatifsport.vercel.app')
+SITE = os.environ.get('SITE_URL') or ('https://' + os.environ['VERCEL_PROJECT_PRODUCTION_URL'] if os.environ.get('VERCEL_PROJECT_PRODUCTION_URL') else 'https://whatif-sport.com')       # the bot's and local builds use the domain too (covers print it)
 OPEN = os.environ.get('SITE_INDEX') == '1'
 # Google «Додати у вибране» (Preferred Sources) — only on our own indexed domain: a noindex vercel.app address is useless as a source.
 GA_ID = 'G-NLNX6VX4LW'                 # Google Analytics 4, property «WhatIfSpot (whatif-sport.com)»
