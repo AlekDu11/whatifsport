@@ -113,5 +113,19 @@
   ],
   "git": {
     "deploymentEnabled": false
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/blog/:slug/",
+      "destination": "/api/post?s=:slug"
+    },
+    {
+      "source": "/sitemap-new.xml",
+      "destination": "/api/post?sm=1"
+    },
+    {
+      "source": "/covers/:f",
+      "destination": "https://raw.githubusercontent.com/AlekDu11/whatifsport/main/src/covers/:f"
+    }
+  ]
 }

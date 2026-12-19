@@ -39,6 +39,9 @@ jobs:
     needs: gate
     if: ${{ needs.gate.outputs.run == 'true' }}
     runs-on: ubuntu-latest
+    env:                         # build pages as the live site has them: the new stories are published from this build
+      SITE_URL: https://whatif-sport.com
+      SITE_INDEX: '1'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -66,6 +69,9 @@ jobs:
           python3 scripts/build.py   # rebuild so covers and Telegram get the new titles
       - name: Cover images for new stories
         run: python3 scripts/covers.py
+      - name: New stories live without a deploy (pages to live/, served by api/post.mjs)
+        if: ${{ steps.build.outcome == 'success' }}
+        run: python3 scripts/live_publish.py || echo "live publish failed — stories wait for the deploy"
       - name: Post new stories to Telegram (only when the channel secrets exist)
         if: ${{ steps.build.outcome == 'success' }}
         env:
@@ -75,7 +81,7 @@ jobs:
       - name: Commit if anything changed
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}   # keep freshly fetched data even if the build check failed
         run: |
-          git add data/fresh.json data/unmatched.json data/fixtures.json data/standings.json data/clubs.json data/news.json data/colors.json data/last_run.txt data/players.json data/reports.json data/intl.json data/leagues data/telegram_posted.json data/ai_texts.json data/recent.json data/tables.json src/logos src/covers
+          git add data/fresh.json data/unmatched.json data/fixtures.json data/standings.json data/clubs.json data/news.json data/colors.json data/last_run.txt data/players.json data/reports.json data/intl.json data/leagues data/telegram_posted.json data/ai_texts.json data/recent.json data/tables.json src/logos src/covers live
           if git diff --cached --quiet; then echo "No new matches"; exit 0; fi
           git config user.name "whatifsport-bot"
           git config user.email "whatifsport-bot@users.noreply.github.com"

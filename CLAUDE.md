@@ -317,3 +317,27 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   - `/assets/quality.json` lists the 80 best closed pages.
   - Use it to choose the next index wave; waves are still opened by hand, after Search Console data.
 - **Freshness fix (17.12).** The Vercel cron called `/api/kick` and got a 308 redirect to `/api/kick/` (trailing slash), so it never fired. Cron paths now end with `/`; this needs a deploy to take effect. The fresh.yml gate and `last_run.txt` now use the Kyiv date, so the late backup run no longer skips a new Kyiv day.
+
+## Quality rules for fact stories (owner 19.12: no «scaled content»)
+- **Daily limit.** From `FACTS_V2` (2026-12-16), `facts_v2()` publishes `FACTS_PER_DAY`=2 «Цифри клубу» a day in total: one UPL club and one club abroad, leagues in turn.
+- **A hook is required** (`fact_hook`), otherwise no story:
+  - home/away: the home win-rate gap is ≥25 points, or the club is better away;
+  - rivals: an opponent with ≥10 meetings beaten in ≥65% of them, or lost to in ≥60%;
+  - records: a winning run of ≥7, or a win by ≥6;
+  - decades: ≥3 decades with a ppm spread of ≥0.6.
+- **Variety.** A story never repeats the theme of the last 2 stories or a club of the last 6, and each (club, theme) pair is used once ever. Running out of hooks is fine; add new themes rather than lowering the bar.
+- **«Цей день» abroad** runs for one league a day, in turn (UPL's runs daily).
+- **Old stories.** The first flow (until 15.12) is kept as published. Its stories without a hook are `noindex` (`all_facts`).
+
+## Stories without a deploy (since 19.12, like WhatIfStack)
+- **Bot side.** The bot builds with SITE_URL + SITE_INDEX=1 (fresh.yml env). Then `scripts/live_publish.py` compares the stories with the deployed `/assets/articles.json` and writes:
+  - the finished pages of stories that are not deployed yet → `live/blog/<slug>.html`;
+  - `live/sitemap-new.xml` (indexable ones only);
+  - `live/index.json`.
+  Live copies of stories that have since been deployed are removed.
+- **Site side.**
+  - vercel.json rewrites `/blog/:slug/` to `api/post.mjs` only when no static file exists (filesystem first); the function serves the page from GitHub raw with a 10-min CDN cache and the header `X-Rendered: live`.
+  - `/sitemap-new.xml` goes to the same function; robots.txt lists it.
+  - `/covers/:f` falls back to GitHub `src/covers`.
+  - /blog/ pages show «Нові матеріали» from `live/index.json` (search.js).
+- **Code and design still need a deploy.** Live pages are built with the bot's current code, so code sitting on main reaches live stories before it reaches the rest of the site.

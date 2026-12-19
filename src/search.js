@@ -481,3 +481,22 @@ document.addEventListener('click', function (ev) {
   box.querySelectorAll('[data-st]').forEach((x) => { if (own(x)) x.classList.toggle('on', x === b); });
   box.querySelectorAll('[data-sp]').forEach((p) => { if (own(p)) p.hidden = p.dataset.sp !== b.dataset.st; });
 });
+
+
+/* «Нові матеріали» on /blog/ pages: stories written after the last deploy (the bot keeps them in live/ on GitHub,
+   scripts/live_publish.py; their pages are served by api/post.mjs). One small request, only on the news pages. */
+(function () {
+  const box = document.getElementById('live-new');
+  if (!box) return;
+  const SEC = { novyny: 'Новини матчів', analityka: 'Аналітика', fakty: 'Цікаві факти' };
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  fetch('https://raw.githubusercontent.com/AlekDu11/whatifsport/main/live/index.json?v=' + Math.floor(Date.now() / 6e5)).then((r) => r.json()).then((j) => {
+    const have = new Set(Array.from(document.querySelectorAll('a.post-card')).map((a) => a.getAttribute('href')));
+    const rows = (j.stories || []).filter((x) => (!box.dataset.sec || x.section === box.dataset.sec) && !have.has('/blog/' + x.slug + '/')).slice(0, 12);
+    if (!rows.length) return;
+    box.innerHTML = '<section class="blog-sec"><div class="sec-head"><h2 class="h">Нові матеріали</h2></div><div class="posts">' + rows.map((x) =>
+      '<a class="card post-card" href="/blog/' + esc(x.slug) + '/"><img src="/covers/' + esc(x.slug) + '.jpg" alt="" loading="lazy" width="1200" height="630">' +
+      '<div class="pc-b"><div class="note"><span class="sec sec-' + esc(x.section) + '">' + esc(SEC[x.section] || '') + '</span> · ' + esc(x.date_uk) + '</div><b>' + esc(x.title) + '</b></div></a>').join('') + '</div></section>';
+    box.hidden = false;
+  }).catch(() => { /* nothing new */ });
+})();

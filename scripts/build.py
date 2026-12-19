@@ -368,7 +368,9 @@ def h2h_line(a, b):
 
 # ---------- page shell ----------
 def cover_url(slug):
-    return f'/covers/{slug}.jpg' if (ROOT / f'src/covers/{slug}.jpg').exists() else '/covers/whatifspot.jpg'
+    # every story gets its cover (covers.py draws the missing ones right after the build; between deploys /covers/ is served
+    # from GitHub, vercel.json) — so the page built by the bot already points at its own cover
+    return f'/covers/{slug}.jpg' if (ROOT / f'src/covers/{slug}.jpg').exists() or any(a['slug'] == slug for a in ARTICLES) else '/covers/whatifspot.jpg'
 
 
 def menu():
@@ -2184,15 +2186,42 @@ FACT_THEMES = [('rekordy', fact_records), ('supernyky', fact_rivals), ('vdoma-i-
                ('desiatylittia', fact_decades), ('yevrokubky', fact_europe)]
 
 
+FACTS_V2 = '2026-12-16'       # from this day: few fact stories, only with a hook, themes spaced (owner 19.12 — no «scaled content»)
+FACTS_PER_DAY = 2            # all leagues together: one UPL club + one club abroad
+
+
+def upl_fact_story(t, slug, fn, dd):
+    got = fn(t, _cut(t, dd))
+    if not got:
+        return None
+    title, paras, table = got
+    cm = _cut(t, dd)
+    cw, cdr, cl = rec(cm, t)
+    pl_ = place(t, CUR) if t in CURRENT else None
+    ctx = (f'«{name(t)}» ({T[t]["city"]}) — у нашій базі {num(len(cm))} {plural(len(cm), "офіційний матч", "офіційні матчі", "офіційних матчів")} з {cm[0][0][:4]} року: '
+           f'{wdl(cw, cdr, cl)}.' + (f' Зараз команда {pl_[0]}-а в УПЛ {CUR}.' if pl_ else ''))
+    tiles = (f'<div class="grid tiles"><div class="card tile"><div class="k">Матчі</div><div class="v">{num(len(cm))}</div><div class="s">з {cm[0][0][:4]} року</div></div>'
+             f'<div class="card tile"><div class="k">Перемоги</div><div class="v w">{num(cw)}</div><div class="s">{pct(cw, len(cm))}</div></div>'
+             f'<div class="card tile"><div class="k">Нічиї</div><div class="v">{num(cdr)}</div><div class="s">{pct(cdr, len(cm))}</div></div>'
+             f'<div class="card tile"><div class="k">Поразки</div><div class="v l">{num(cl)}</div><div class="s">{pct(cl, len(cm))}</div></div></div>')
+    rivals = sorted((k_ for k_ in H2H_PAIRS if t in k_), key=lambda k_: -len(H2H_PAIRS[k_]))[:4]
+    more = ''.join(f'<li><a href="/h2h/{k_[0]}-vs-{k_[1]}/">{e(name(k_[0]))} — {e(name(k_[1]))}: {len(H2H_PAIRS[k_])} {plural(len(H2H_PAIRS[k_]), "матч", "матчі", "матчів")}</a></li>' for k_ in rivals)
+    body = (f'<p class="lead-p">{e(paras[0])}</p><p>{e(ctx)}</p>{tiles}<h2 class="h">Головне в цифрах</h2>'
+            + ''.join(f'<p>{e(x)}</p>' for x in paras[1:]) + (f'<h2 class="h">Докладно</h2>{table}' if table else ''))
+    body += (f'<h2 class="h">Що ще почитати</h2><ul class="list"><li><a href="/team/{t}/">Усе про клуб «{e(name(t))}»: розклад, форма, сезони, рекорди</a></li>{more}</ul>')
+    return {'slug': f'tsyfry-{t}-{slug}', 'title': title, 'date': dd, 'lead': ' '.join(paras[:2]), 'body': body, 'kind': 'Цифри клубу', 'clubs': [t]}
+
+
 def fact_articles():
-    """«Цифри клубу» stories: 8 on launch day, then 2 a day, rotating clubs and themes.
-    Each story is fixed by its date (numbers only up to that day), so a published story never changes."""
+    """«Цифри клубу» stories, first flow (until FACTS_V2): 8 on launch day, then 2 a day, rotating clubs and themes.
+    Each story is fixed by its date (numbers only up to that day), so a published story never changes. From FACTS_V2 the
+    stories come from facts_v2()."""
     out = []
     clubs = sorted(CURRENT)
     pairs = [(clubs[i % len(clubs)], FACT_THEMES[(i // len(clubs) + i) % len(FACT_THEMES)]) for i in range(len(clubs) * len(FACT_THEMES))]
     seen, c = set(), 0
     k = 0
-    while shift(STORIES_FROM, k) <= TODAY:
+    while shift(STORIES_FROM, k) <= TODAY and shift(STORIES_FROM, k) < FACTS_V2:
         dd = shift(STORIES_FROM, k)
         for _i in range(8 if k == 0 else 2):
             while c < len(pairs):
@@ -2201,25 +2230,9 @@ def fact_articles():
                 if (t, slug) in seen:
                     continue
                 seen.add((t, slug))
-                got = fn(t, _cut(t, dd))
-                if got:
-                    title, paras, table = got
-                    cm = _cut(t, dd)
-                    cw, cdr, cl = rec(cm, t)
-                    pl_ = place(t, CUR) if t in CURRENT else None
-                    ctx = (f'«{name(t)}» ({T[t]["city"]}) — у нашій базі {num(len(cm))} {plural(len(cm), "офіційний матч", "офіційні матчі", "офіційних матчів")} з {cm[0][0][:4]} року: '
-                           f'{wdl(cw, cdr, cl)}.' + (f' Зараз команда {pl_[0]}-а в УПЛ {CUR}.' if pl_ else ''))
-                    tiles = (f'<div class="grid tiles"><div class="card tile"><div class="k">Матчі</div><div class="v">{num(len(cm))}</div><div class="s">з {cm[0][0][:4]} року</div></div>'
-                             f'<div class="card tile"><div class="k">Перемоги</div><div class="v w">{num(cw)}</div><div class="s">{pct(cw, len(cm))}</div></div>'
-                             f'<div class="card tile"><div class="k">Нічиї</div><div class="v">{num(cdr)}</div><div class="s">{pct(cdr, len(cm))}</div></div>'
-                             f'<div class="card tile"><div class="k">Поразки</div><div class="v l">{num(cl)}</div><div class="s">{pct(cl, len(cm))}</div></div></div>')
-                    rivals = sorted((k_ for k_ in H2H_PAIRS if t in k_), key=lambda k_: -len(H2H_PAIRS[k_]))[:4]
-                    more = ''.join(f'<li><a href="/h2h/{k_[0]}-vs-{k_[1]}/">{e(name(k_[0]))} — {e(name(k_[1]))}: {len(H2H_PAIRS[k_])} {plural(len(H2H_PAIRS[k_]), "матч", "матчі", "матчів")}</a></li>' for k_ in rivals)
-                    body = (f'<p class="lead-p">{e(paras[0])}</p><p>{e(ctx)}</p>{tiles}<h2 class="h">Головне в цифрах</h2>'
-                            + ''.join(f'<p>{e(x)}</p>' for x in paras[1:]) + (f'<h2 class="h">Докладно</h2>{table}' if table else ''))
-                    body += (f'<h2 class="h">Що ще почитати</h2><ul class="list"><li><a href="/team/{t}/">Усе про клуб «{e(name(t))}»: розклад, форма, сезони, рекорди</a></li>{more}</ul>')
-                    out.append({'slug': f'tsyfry-{t}-{slug}', 'title': title, 'date': dd, 'lead': ' '.join(paras[:2]),
-                                'body': body, 'kind': 'Цифри клубу', 'clubs': [t]})
+                a = upl_fact_story(t, slug, fn, dd)
+                if a:
+                    out.append(a)
                     break
         k += 1
     return out
@@ -5218,29 +5231,121 @@ def lg_fact_home_away(t, ms):
 LG_FACT_THEMES = [('rekordy', lg_fact_records), ('supernyky', lg_fact_rivals), ('vdoma-i-na-vyizdi', lg_fact_home_away)]
 
 
+def lg_fact_story(code, t, slug, fn, dd):
+    ms = [m for m in lg_team_ms(t) if m[0] < dd]
+    got = fn(t, ms) if len(ms) >= 38 else None
+    if not got:
+        return None
+    title, paras, table = got
+    body = (f'<p class="lead-p">{e(paras[0])}</p>' + ''.join(f'<p>{e(x)}</p>' for x in paras[1:]) + (f'<h2 class="h">Докладно</h2>{table}' if table else '')
+            + f'<p class="note">Лише матчі {lgn(code, "gen")} з {lgs(code, True)}, до {day(dd)}.</p><p><a href="{lg_url(t)}">Усе про клуб «{e(lg_name(t))}» →</a></p>')
+    return {'slug': f'tsyfry-{t}-{slug}', 'title': title, 'date': dd, 'lead': ' '.join(paras[:2]), 'body': body, 'kind': 'Цифри клубу', 'clubs': [t], 'lg': code}
+
+
 def lg_fact_articles():
-    """«Цифри клубу» for foreign clubs: one a day per league from LG_FACTS_FROM, rotating the current clubs × themes."""
+    """«Цифри клубу» for foreign clubs, first flow (until FACTS_V2): one a day per league, rotating current clubs × themes."""
     out = []
     for code in LG:
         clubs = sorted(r[0] for r in lg_table(code, lg_cur(code)))
         pairs = [(clubs[i % len(clubs)], LG_FACT_THEMES[(i // len(clubs) + i) % len(LG_FACT_THEMES)]) for i in range(len(clubs) * len(LG_FACT_THEMES))]
         c, k = 0, 0
-        while shift(lg_from(code, LG_FACTS_FROM), k) <= TODAY and c < len(pairs):
+        while shift(lg_from(code, LG_FACTS_FROM), k) <= TODAY and shift(lg_from(code, LG_FACTS_FROM), k) < FACTS_V2 and c < len(pairs):
             dd = shift(lg_from(code, LG_FACTS_FROM), k)
             k += 1
             while c < len(pairs):
                 t, (slug, fn) = pairs[c]
                 c += 1
-                ms = [m for m in lg_team_ms(t) if m[0] < dd]
-                got = fn(t, ms) if len(ms) >= 38 else None
-                if got:
-                    title, paras, table = got
-                    body = (f'<p class="lead-p">{e(paras[0])}</p>' + ''.join(f'<p>{e(x)}</p>' for x in paras[1:]) + (f'<h2 class="h">Докладно</h2>{table}' if table else '')
-                            + f'<p class="note">Лише матчі {lgn(code, "gen")} з {lgs(code, True)}, до {day(dd)}.</p><p><a href="{lg_url(t)}">Усе про клуб «{e(lg_name(t))}» →</a></p>')
-                    out.append({'slug': f'tsyfry-{t}-{slug}', 'title': title, 'date': dd, 'lead': ' '.join(paras[:2]), 'body': body,
-                                'kind': 'Цифри клубу', 'clubs': [t], 'lg': code})
+                a = lg_fact_story(code, t, slug, fn, dd)
+                if a:
+                    out.append(a)
                     break
     return out
+
+
+def fact_hook(theme, t, ms):
+    """Is there something worth a story? Only then a «Цифри клубу» story is published (rules from FACTS_V2).
+    ms = the club's matches before the story date, rows [date, home, away, gh, ga, …]."""
+    if len(ms) < 38:
+        return False
+    res = lambda m: 'W' if (m[3] > m[4]) == (m[1] == t) and m[3] != m[4] else 'D' if m[3] == m[4] else 'L'
+    if theme == 'vdoma-i-na-vyizdi':
+        hm = [m for m in ms if m[1] == t]
+        am = [m for m in ms if m[2] == t]
+        if len(hm) < 15 or len(am) < 15:
+            return False
+        hw = sum(res(m) == 'W' for m in hm) / len(hm)
+        aw = sum(res(m) == 'W' for m in am) / len(am)
+        return hw - aw >= 0.25 or aw >= hw                       # a big home fortress, or a club better away than at home
+    if theme == 'supernyky':
+        opp = defaultdict(list)
+        for m in ms:
+            opp[m[2] if m[1] == t else m[1]].append(res(m))
+        return any(len(v) >= 10 and (v.count('W') / len(v) >= 0.65 or v.count('L') / len(v) >= 0.6) for v in opp.values())
+    if theme == 'rekordy':
+        best = cur = 0
+        for m in sorted(ms):
+            cur = cur + 1 if res(m) == 'W' else 0
+            best = max(best, cur)
+        big = max(abs(m[3] - m[4]) for m in ms if res(m) == 'W') if any(res(m) == 'W' for m in ms) else 0
+        return best >= 7 or big >= 6
+    if theme == 'desiatylittia':
+        dec_ = defaultdict(list)
+        for m in ms:
+            dec_[int(m[0][:4]) // 10].append({'W': 3, 'D': 1, 'L': 0}[res(m)])
+        ppm = [sum(v) / len(v) for v in dec_.values() if len(v) >= 20]
+        return len(ppm) >= 3 and max(ppm) - min(ppm) >= 0.6
+    return True                                                  # eurocups: the story itself needs enough matches
+
+
+def facts_v2(seen):
+    """From FACTS_V2: FACTS_PER_DAY stories a day — a UPL club and a club abroad (leagues in turn) — each only with a hook
+    (fact_hook) and never the theme of one of the last two stories, nor a club of the last six. A (club, theme) pair is used once ever.
+    Deterministic: the same data give the same stories, and a story is fixed by its date."""
+    out, recent, rclubs, k = [], [], [], 0
+    upl = [(t, th) for th in FACT_THEMES for t in sorted(CURRENT)]
+    abroad = {code: [(t, th) for th in LG_FACT_THEMES for t in sorted(r[0] for r in lg_table(code, lg_cur(code)))] for code in LG}
+    codes = list(LG)
+    while shift(FACTS_V2, k) <= TODAY:
+        dd = shift(FACTS_V2, k)
+        for slot in range(FACTS_PER_DAY):
+            if slot % 2 == 0:
+                cands = [(t, th, None) for t, th in upl]
+            else:
+                code = codes[k % len(codes)]
+                cands = [(t, th, code) for t, th in abroad[code]]
+            # spread the clubs: start the scan at a different place every day
+            off = (k * 7 + slot * 3) % max(1, len(cands))
+            for t, th, code in cands[off:] + cands[:off]:
+                if (t, th[0]) in seen or th[0] in recent[-2:] or t in rclubs[-6:]:
+                    continue
+                ms = _cut(t, shift(dd, -1)) if code is None else [m for m in lg_team_ms(t) if m[0] < dd]
+                if not fact_hook(th[0], t, ms):
+                    continue
+                a = upl_fact_story(t, th[0], th[1], dd) if code is None else lg_fact_story(code, t, th[0], th[1], dd)
+                if a:
+                    seen.add((t, th[0]))
+                    recent.append(th[0])
+                    rclubs.append(t)
+                    out.append(a)
+                    break
+        k += 1
+    return out
+
+
+def all_facts():
+    """«Цифри клубу»: the first flow (until FACTS_V2) stays as published; weak stories of it (no hook) stay on the site but
+    are closed to Google; from FACTS_V2 — facts_v2()."""
+    old = fact_articles() + lg_fact_articles()
+    themes = [x[0] for x in FACT_THEMES]
+    seen = set()
+    for a in old:
+        th = next(x for x in themes if a['slug'].endswith('-' + x))
+        t = a['slug'][len('tsyfry-'):-len(th) - 1]
+        seen.add((t, th))
+        ms = _cut(t, shift(a['date'], -1)) if not a.get('lg') else [m for m in lg_team_ms(t) if m[0] < a['date']]
+        if not fact_hook(th, t, ms):
+            a['noindex'] = True
+    return old + facts_v2(seen)
 
 
 def lg_this_day_articles():
@@ -5251,6 +5356,8 @@ def lg_this_day_articles():
         while shift(lg_from(code, '2026-12-16' if code != 'eng' else LG_FACTS_FROM), k) <= TODAY:
             dd = shift(lg_from(code, '2026-12-16' if code != 'eng' else LG_FACTS_FROM), k)
             k += 1
+            if dd >= FACTS_V2 and list(LG).index(code) != (date.fromisoformat(dd) - date.fromisoformat(FACTS_V2)).days % len(LG):
+                continue                     # from FACTS_V2 one league a day, in turn
             md = dd[5:]
             ms = [m for m in LG[code]['matches'] if m[0][5:] == md and m[0] < dd]
             if len(ms) < 3:
@@ -6242,7 +6349,7 @@ def blog_tabs(active):
 
 def article_page(a):
     sec = section_of(a)
-    p = [head(f'{a["title"]} | WhatIfSpot', a['lead'][:155], f'/blog/{a["slug"]}/', True,
+    p = [head(f'{a["title"]} | WhatIfSpot', a['lead'][:155], f'/blog/{a["slug"]}/', not a.get('noindex'),
               ld({'@context': 'https://schema.org', '@type': 'NewsArticle' if sec[0] == 'novyny' else 'Article', 'headline': a['title'], 'datePublished': a['date'],
                   'dateModified': a['date'], 'image': SITE + cover_url(a['slug']), 'inLanguage': 'uk', 'mainEntityOfPage': f'{SITE}/blog/{a["slug"]}/',
                   'author': {'@type': 'Organization', 'name': 'Редакція WhatIfSpot', 'url': SITE + '/about/#redaktsiia'}, 'publisher': ORG_LD}),
@@ -6268,7 +6375,7 @@ def blog_page(section=None):
         top = ''
         cards = ''.join(post_card(a, i == 0) for i, a in enumerate(items))
         hero = f'<section class="hero-league"><h1 class="h">{e(title)}</h1><div class="sub">{e(desc)}</div>{blog_tabs(key)}</section>'
-        p = [head_, crumbs(('Новини', '/blog/'), (title, None)), hero, f'<section class="posts" data-page="12">{cards}</section>', foot()]
+        p = [head_, crumbs(('Новини', '/blog/'), (title, None)), hero, f'<div id="live-new" data-sec="{key}" hidden></div><section class="posts" data-page="12">{cards}</section>', foot()]
         return '\n'.join(p)
     blocks = ''
     for key, title, desc, _k, _m in SECTIONS:
@@ -6281,7 +6388,7 @@ def blog_page(section=None):
               'Наші новини про кожен матч УПЛ, прев’ю, огляди турів, таблиця форми, рекорди клубів і «цей день в історії» — усе з цифрами.', '/blog/'),
          crumbs(('Новини', None)),
          f'<section class="hero-league"><h1 class="h">Новини</h1><div class="sub">Новини матчів, аналітика і цікаві факти — усе з цифрами з нашої бази.</div>{blog_tabs("")}</section>',
-         f'<section class="posts lead1">{lead}</section>{blocks}', foot()]
+         f'<div id="live-new" data-sec="" hidden></div><section class="posts lead1">{lead}</section>{blocks}', foot()]
     return '\n'.join(p)
 
 
@@ -6650,7 +6757,7 @@ def main():
     MATCHES_ = match_list()
     MATCH_SET.update(MATCHES_)
     lg_match_list()
-    ARTICLES = sorted(round_articles() + derby_article() + preview_articles() + fact_articles() + news_articles() + form_table_articles() + this_day_articles() + lg_news_articles() + lg_preview_articles() + lg_form_articles() + lg_round_reviews() + lg_fact_articles() + lg_this_day_articles(),
+    ARTICLES = sorted(round_articles() + derby_article() + preview_articles() + news_articles() + form_table_articles() + this_day_articles() + lg_news_articles() + lg_preview_articles() + lg_form_articles() + lg_round_reviews() + all_facts() + lg_this_day_articles(),
                       key=lambda a: (a['date'], a['slug']), reverse=True)
     ai_texts(ARTICLES)
     stats = {t['id']: s for t in TEAMS if (s := team_stats(t['id']))}
@@ -6825,7 +6932,7 @@ def main():
     urls = [u for u in dict.fromkeys(urls) if _open(u)]
     (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                       ''.join(f'<url><loc>{SITE}{u}</loc>' + (f'<lastmod>{LASTMOD[u]}</lastmod>' if u in LASTMOD else '') + '</url>\n' for u in urls) + '</urlset>\n')
-    (DIST / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+    (DIST / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-new.xml\n')   # new: stories after the deploy (api/post.mjs)
     # fullness report: which closed pages are filled enough for the next index wave (read it before opening a wave)
     secs = defaultdict(lambda: {'pages': 0, 'indexed': 0, 'ready': 0, 'scores': []})
     for pth, (sc, ix_) in QUALITY.items():
