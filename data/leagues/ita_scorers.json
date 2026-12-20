@@ -1,7 +1,7 @@
 {
 "source": "en.wikipedia.org/wiki/2026–27 Serie A",
 "asof": "",
-"updated": "2026-12-19",
+"updated": "2026-12-20",
 "scorers": [
 {
 "rank": 1,
@@ -48,18 +48,18 @@
 "cc": "fr"
 },
 {
-"rank": 3,
-"name": "5",
-"title": "5",
-"club": null,
-"club_en": "Pio Esposito",
+"rank": 5,
+"name": "Pio Esposito",
+"title": "Pio Esposito",
+"club": "inter",
+"club_en": "Inter Milan",
 "goals": 9,
-"nat": null,
-"uk": null,
-"cc": null
+"nat": "Italy",
+"uk": "Франческо Піо Еспозіто",
+"cc": "it"
 },
 {
-"rank": 3,
+"rank": 5,
 "name": "Antonio Raimondo",
 "title": "Antonio Raimondo",
 "club": "frosinone",
@@ -103,67 +103,12 @@
 "cc": null
 },
 {
-"rank": 10,
-"name": "Ché Adams",
-"title": "Ché Adams",
-"club": "torino",
-"club_en": "Torino",
-"goals": 6,
-"nat": "Scotland",
-"uk": "Че Адамс",
-"cc": null
-},
-{
-"rank": 10,
-"name": "Alphadjo Cisse",
-"title": "Alphadjo Cisse",
-"club": "milan",
-"club_en": "AC Milan",
-"goals": 6,
-"nat": "Italy",
-"uk": "Альфаджо Сіссе",
-"cc": "it"
-},
-{
-"rank": 10,
-"name": "Davide Frattesi",
-"title": "Davide Frattesi",
-"club": "lazio",
-"club_en": "Lazio",
-"goals": 6,
-"nat": "Italy",
-"uk": "Давіде Фраттезі",
-"cc": "it"
-},
-{
-"rank": 10,
-"name": "Milutin Osmajić",
-"title": "Milutin Osmajić",
-"club": "genoa",
-"club_en": "Genoa",
-"goals": 6,
-"nat": "Montenegro",
-"uk": "Мілутін Осмаїч",
-"cc": "me"
-},
-{
-"rank": 10,
-"name": "Mateo Pellegrino",
-"title": "Mateo Pellegrino",
-"club": "fiorentina",
-"club_en": "Fiorentina",
-"goals": 6,
-"nat": "Argentina",
-"uk": null,
-"cc": "ar"
-},
-{
-"rank": 10,
+"rank": 7,
 "name": "Christian Pulisic",
 "title": "Christian Pulisic",
 "club": "milan",
 "club_en": "AC Milan",
-"goals": 6,
+"goals": 7,
 "nat": "United States",
 "uk": "Крістіан Пулишич",
 "cc": "us"

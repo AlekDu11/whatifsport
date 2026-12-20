@@ -1,7 +1,7 @@
 {
 "source": "en.wikipedia.org/wiki/2026–27 Premier League",
 "asof": "",
-"updated": "2026-12-19",
+"updated": "2026-12-20",
 "scorers": [
 {
 "rank": 1,
@@ -9,120 +9,98 @@
 "title": "Erling Haaland",
 "club": "manchester-city",
 "club_en": "Manchester City",
-"goals": 13,
-"nat": "Norway",
-"uk": "Ерлінг Браут Голанн",
-"cc": "no"
+"goals": 15,
+"nat": "Norway"
 },
 {
 "rank": 2,
+"name": "Dominic Calvert-Lewin",
+"title": "Dominic Calvert-Lewin",
+"club": "leeds-united",
+"club_en": "Leeds United",
+"goals": 10,
+"nat": "England"
+},
+{
+"rank": 3,
 "name": "Nicolas Jackson",
 "title": "Nicolas Jackson",
 "club": "aston-villa",
 "club_en": "Aston Villa",
 "goals": 9,
-"nat": "Senegal",
-"uk": "Ніколя Джексон",
-"cc": "sn"
-},
-{
-"rank": 3,
-"name": "Dominic Calvert-Lewin",
-"title": "Dominic Calvert-Lewin",
-"club": "leeds-united",
-"club_en": "Leeds United",
-"goals": 8,
-"nat": "England",
-"uk": "Домінік Калверт-Льюїн",
-"cc": null
+"nat": "Senegal"
 },
 {
 "rank": 4,
+"name": "Harvey Barnes",
+"title": "Harvey Barnes",
+"club": "newcastle-united",
+"club_en": "Newcastle United",
+"goals": 8,
+"nat": "England"
+},
+{
+"rank": 5,
 "name": "Thierno Barry",
 "title": "Thierno Barry (footballer, born 2002)",
 "club": "everton",
 "club_en": "Everton",
 "goals": 7,
-"nat": "France",
-"uk": "Тьєрно Баррі",
-"cc": "fr"
+"nat": "France"
 },
 {
-"rank": 4,
+"rank": 5,
 "name": "Alexander Isak",
 "title": "Alexander Isak",
 "club": "liverpool",
 "club_en": "Liverpool",
 "goals": 7,
-"nat": "Sweden",
-"uk": "Александр Ісак",
-"cc": "se"
+"nat": "Sweden"
 },
 {
-"rank": 4,
+"rank": 5,
 "name": "Oli McBurnie",
 "title": "Oli McBurnie",
 "club": "hull-city",
 "club_en": "Hull City",
 "goals": 7,
-"nat": "Scotland",
-"uk": "Олівер Макберні",
-"cc": null
+"nat": "Scotland"
 },
 {
-"rank": 7,
+"rank": 8,
 "name": "Alysson",
 "title": "Alysson (footballer, born 2006)",
 "club": "aston-villa",
 "club_en": "Aston Villa",
 "goals": 6,
-"nat": "Brazil",
-"uk": null,
-"cc": "br"
+"nat": "Brazil"
 },
 {
-"rank": 7,
-"name": "Harvey Barnes",
-"title": "Harvey Barnes",
-"club": "newcastle-united",
-"club_en": "Newcastle United",
-"goals": 6,
-"nat": "England",
-"uk": "Гарві Барнс",
-"cc": null
-},
-{
-"rank": 7,
+"rank": 8,
 "name": "Evanilson",
 "title": "Evanilson (footballer, born 1999)",
 "club": "bournemouth",
 "club_en": "Bournemouth",
 "goals": 6,
-"nat": "Brazil",
-"uk": "Еванілсон (футболіст, 1999)",
-"cc": "br"
+"nat": "Brazil"
 },
 {
-"rank": 7,
+"rank": 8,
 "name": "Morgan Rogers",
 "title": "Morgan Rogers",
 "club": "chelsea",
 "club_en": "Chelsea",
 "goals": 6,
-"nat": "England",
-"uk": "Морган Роджерс",
-"cc": null
+"nat": "England"
 },
 {
-"rank": 7,
+"rank": 8,
 "name": "Marcus Tavernier",
 "title": "Marcus Tavernier",
 "club": "bournemouth",
 "club_en": "Bournemouth",
 "goals": 6,
-"nat": "England",
-"uk": "Маркус Таверньєр",
-"cc": null
+"nat": "England"
 }
 ]
 }
