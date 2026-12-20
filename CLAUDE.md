@@ -341,3 +341,10 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   - `/covers/:f` falls back to GitHub `src/covers`.
   - /blog/ pages show «Нові матеріали» from `live/index.json` (search.js).
 - **Code and design still need a deploy.** Live pages are built with the bot's current code, so code sitting on main reaches live stories before it reaches the rest of the site.
+
+## «Живий текст» (owner's skill zhyvyi-tekst, 20.12)
+- `scripts/live_text.py` is the skill's checker. It flags clichés (uk/ru/en), «не просто X, а Y», chat leftovers, and long dashes above 1 per 100 words. A match name like «А» — «Б» or А — Б is not counted.
+- **Gemini.** ai_write.py has the skill's rules in PROMPT. A Gemini text with any live_text error is dropped, and the page keeps our template text; it is retried next run, 2 tries max.
+- **Templates.** Write new template sentences without needless dashes: use a colon, a comma or a verb («має», «лідирує»).
+- **Check after changing templates:** strip each `dist/blog/*/index.html` article to text and run `check()`. 0 flagged on 20.12.
+- **FAQ split.** `lg_h2h_page` splits «Остання зустріч — …» on « — », so keep that dash.
