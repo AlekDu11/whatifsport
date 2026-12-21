@@ -6147,6 +6147,10 @@ for _t, (_lab, _cc) in load('eurocups.json', {'clubs': {}})['clubs'].items():
 
 for _n in ('Internazionale', 'FC Internazionale Milano', 'Inter', 'Inter Milan'):
     EU_ALIAS[_nrm(_n)] = ('lg', 'inter')
+for _n, _t in (('Frankfurter SG Eintracht', 'frankfurt'), ('Stade Reims', 'reims'), ('AS Saint-Etienne', 'saint-etienne'),
+               ('Borussia Monchengladbach', 'gladbach'), ('Koln', 'koln'), ('Hamburger SV', 'hamburg')):
+    if any(_t in LG[_c]['cfg']['teams'] for _c in LG):
+        EU_ALIAS[_nrm(_n)] = ('lg', _t)
 # Ukrainian names for history clubs that have no Wikipedia title in our data (the cup's best-known names; others stay Latin)
 EU_HIST_UK = {
     'AFC Ajax': 'Аякс', 'Ajax': 'Аякс', 'SL Benfica': 'Бенфіка', 'Benfica': 'Бенфіка', 'FC Porto': 'Порту', 'Celtic': 'Селтік', 'Celtic FC': 'Селтік',
@@ -6478,6 +6482,7 @@ def eu_archive(code):
     return (f'{tops}<section class="card"><h2 class="h">Усі сезони й фінали</h2><div class="scroll"><table class="tbl lgt eu-arch"><thead><tr><th>Сезон</th><th>Переможець</th>'
             f'<th class="hide-s">Фінал з</th><th class="n">Рахунок</th></tr></thead><tbody>{rows}</tbody></table></div>'
             '<p class="note">До 1992/93 турнір називався Кубком європейських чемпіонів. Ліга Європи в архіві з 2020/21, Ліга конференцій з 2021/22. '
+            'Джерела архіву: engsoccerdata (до 2010/11), openfootball (2011/12–2024/25, CC0), англійська Вікіпедія (з 2025/26). '
             'Матчі українських клубів у єврокубках з 1967 року є на сторінках клубів.</p></section>')
 
 
