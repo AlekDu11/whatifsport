@@ -348,3 +348,13 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - **Templates.** Write new template sentences without needless dashes: use a colon, a comma or a verb («має», «лідирує»).
 - **Check after changing templates:** strip each `dist/blog/*/index.html` article to text and run `check()`. 0 flagged on 20.12.
 - **FAQ split.** `lg_h2h_page` splits «Остання зустріч — …» on « — », so keep that dash.
+
+## Foreign fixture/result lists between deploys (21.12)
+- `data/tables.json` → `lg[code]` also carries:
+  - `fx`: fixtures from TODAY-3, up to 150, as `[d, tm, h, a]`;
+  - `nm`: slug → Ukrainian club name.
+- **Lists.** `table[data-lgl="code|fx|res|team|n"]` on league and club pages are rebuilt by `wisLists` (search.js):
+  - played fixtures drop out; a pairing counts as played if it has a result on or after the fixture date;
+  - new scores join «Останні результати»;
+  - built rows (`tr[data-k="d|h|a"]`) are kept as they are, because they link to match pages.
+- **«Наступний матч» card** (`[data-lgnext]`) on a foreign club page: once that match is played, it is replaced with a short card showing the next fixture and the last score.

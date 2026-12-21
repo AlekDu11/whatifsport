@@ -471,6 +471,70 @@ window.wisTables = function () {
 window.wisTables();
 
 
+/* Fixture and result lists of foreign leagues between the weekly deploys: table[data-lgl="code|fx|res|team|n"] and the club's
+   «Наступний матч» card [data-lgnext]. data/tables.json (bot, twice a day) carries each league's current-season results (ms),
+   its coming fixtures (fx) and club names (nm). Played matches leave «Найближчі матчі», new scores join «Останні результати».
+   Rows the page was built with are kept (they link to match pages); new rows link to the clubs. */
+window.wisLists = function () {
+  const lists = Array.from(document.querySelectorAll('table[data-lgl]'));
+  const cards = Array.from(document.querySelectorAll('[data-lgnext]'));
+  if (!lists.length && !cards.length) return;
+  const bust = Math.floor(Date.now() / 6e5);
+  fetch('https://raw.githubusercontent.com/AlekDu11/whatifsport/main/data/tables.json?v=' + bust).then((r) => r.json()).then((j) => {
+    const MON = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+    const day = (d) => +d.slice(8) + ' ' + MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4);
+    const today = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Kyiv' }).slice(0, 10);
+    const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const link = (L, t) => '<a class="lgl" href="/klub/' + t + '/"><img class="kitb" src="/kits/' + t + '.svg" width="18" height="20" alt="" loading="lazy">' + esc((L.nm || {})[t] || t) + '</a>';
+    const played = (L) => { const p = {}; L.ms.forEach((m) => { p[m[0] + '|' + m[1] + '|' + m[2]] = m; p[m[1] + '|' + m[2]] = (p[m[1] + '|' + m[2]] || 0) + 1; }); return p; };
+    // a fixture is gone once that pairing has a result on or after its date (dates of postponed games move)
+    const open = (L, P) => (L.fx || []).filter((f) => f[0] >= today && !P[f[0] + '|' + f[2] + '|' + f[3]] && !L.ms.some((m) => m[1] === f[2] && m[2] === f[3] && m[0] >= f[0]));
+    lists.forEach((tb) => {
+      const [code, kind, team, n] = tb.dataset.lgl.split('|');
+      const L = j.lg && j.lg[code];
+      if (!L || !L.ms) return;
+      const P = played(L);
+      const old = {};
+      tb.querySelectorAll('tr[data-k]').forEach((tr) => { old[tr.dataset.k] = tr; });
+      let rows;
+      if (kind === 'res') {
+        rows = L.ms.filter((m) => !team || m[1] === team || m[2] === team).slice(-(+n || 10)).reverse().map((m) => {
+          const k = m[0] + '|' + m[1] + '|' + m[2];
+          if (old[k]) return old[k].outerHTML;
+          let cls = '';
+          if (team) { const f = m[1] === team ? m[3] : m[4], g = m[1] === team ? m[4] : m[3]; cls = ' class="' + (f > g ? 'rW' : f < g ? 'rL' : 'rD') + '"'; }
+          return '<tr' + cls + ' data-k="' + k + '"><td class="note nowrap">' + day(m[0]) + '</td><td class="r">' + link(L, m[1]) + '</td><td class="n score">' + m[3] + ':' + m[4] + '</td><td>' + link(L, m[2]) + '</td></tr>';
+        });
+      } else {
+        let fx = open(L, P).filter((f) => !team || f[2] === team || f[3] === team);
+        if (team) fx = fx.slice(1);           // the first one is in the «Наступний матч» card
+        rows = fx.slice(0, +n || 10).map((f) => {
+          const k = f[0] + '|' + f[2] + '|' + f[3];
+          if (old[k]) return old[k].outerHTML;
+          return '<tr data-k="' + k + '"><td class="note nowrap">' + day(f[0]) + (f[1] ? ' · ' + esc(f[1]) : '') + '</td><td class="r">' + link(L, f[2]) + '</td><td class="n note">—</td><td>' + link(L, f[3]) + '</td></tr>';
+        });
+      }
+      const html = rows.join('');
+      if (html && html !== Array.from(tb.querySelectorAll('tr[data-k]')).map((tr) => tr.outerHTML).join('')) { tb.innerHTML = html; tb.dataset.fresh = j.updated || ''; }
+      if (!html && kind === 'fx') { const c = tb.closest('.card'); if (c) c.hidden = true; }
+    });
+    cards.forEach((el) => {
+      const [code, t, d, h, a] = el.dataset.lgnext.split('|');
+      const L = j.lg && j.lg[code];
+      if (!L || !L.ms) return;
+      if (!L.ms.some((m) => m[1] === h && m[2] === a && m[0] >= d)) return;     // still to be played: the built card stays
+      const last = L.ms.filter((m) => m[1] === t || m[2] === t).slice(-1)[0];
+      const nx = open(L, played(L)).filter((f) => f[2] === t || f[3] === t)[0];
+      const b = (x) => '<div><img class="kitb" src="/kits/' + x + '.svg" width="26" height="29" alt=""><b>' + esc((L.nm || {})[x] || x) + '</b></div>';
+      el.innerHTML = (nx ? '<div class="k-acc">Наступний матч</div><div class="nm2">' + b(nx[2]) + b(nx[3]) + '</div><div class="note">' + day(nx[0]) + (nx[1] ? ' · ' + esc(nx[1]) : '') + ' · ' + (nx[2] === t ? 'вдома' : 'у гостях') + '</div>' : '<div class="k-acc">Наступний матч</div><p class="note">Дата наступного матчу ще не відома.</p>')
+        + (last ? '<p class="note">Останній матч: ' + day(last[0]) + ', ' + link(L, last[1]) + ' <b>' + last[3] + ':' + last[4] + '</b> ' + link(L, last[2]) + '</p>' : '');
+      el.dataset.fresh = j.updated || '';
+    });
+  }).catch(() => { /* no file — the built lists stay */ });
+};
+window.wisLists();
+
+
 /* Scoped sub-tabs: inside a [data-sg] box, buttons [data-st] show the pane [data-sp] with the same key (nested boxes allowed). */
 document.addEventListener('click', function (ev) {
   const b = ev.target.closest('[data-st]');

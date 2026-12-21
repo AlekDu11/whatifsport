@@ -4516,14 +4516,14 @@ def lg_row(m, t=None):
         cls = ' class="rW"' if f > g else ' class="rL"' if f < g else ' class="rD"'
     u = lg_match_url(d, h, a) or lg_h2h_url(h, a)
     sc = f'<a href="{u}">{gh}:{ga}</a>' if u else f'{gh}:{ga}'
-    return f'<tr{cls}><td class="note nowrap">{e(day(d))}</td><td class="r">{lg_link(h)}</td><td class="n score">{sc}</td><td>{lg_link(a)}</td></tr>'
+    return f'<tr{cls} data-k="{d}|{h}|{a}"><td class="note nowrap">{e(day(d))}</td><td class="r">{lg_link(h)}</td><td class="n score">{sc}</td><td>{lg_link(a)}</td></tr>'
 
 
 def lg_fix_row(f):
     d, tm, h, a, rnd = f
     u = lg_match_url(d, h, a)
     mid = f'<a href="{u}">—</a>' if u else '—'
-    return f'<tr><td class="note nowrap">{e(day(d))}{" · " + e(tm) if tm else ""}</td><td class="r">{lg_link(h)}</td><td class="n note">{mid}</td><td>{lg_link(a)}</td></tr>'
+    return f'<tr data-k="{d}|{h}|{a}"><td class="note nowrap">{e(day(d))}{" · " + e(tm) if tm else ""}</td><td class="r">{lg_link(h)}</td><td class="n note">{mid}</td><td>{lg_link(a)}</td></tr>'
 
 
 def lg_team_ms(t):
@@ -4871,7 +4871,7 @@ def lg_next_card(t):
     u = lg_h2h_url(h, a)
     mu = lg_matchup(t, o, h == t)
     fp = lg_fixture_pattern(h, a)
-    return (f'<div class="card now"><div class="k-acc">Наступний матч</div><div class="nm2"><div>{lg_badge(h, 26)}<b>{e(lg_name(h))}</b></div>'
+    return (f'<div class="card now" data-lgnext="{code}|{t}|{d}|{h}|{a}"><div class="k-acc">Наступний матч</div><div class="nm2"><div>{lg_badge(h, 26)}<b>{e(lg_name(h))}</b></div>'
             f'<div>{lg_badge(a, 26)}<b>{e(lg_name(a))}</b></div></div>'
             f'<div class="note">{e(when(d, tm))} · {"вдома" if h == t else "у гостях"}' + (f' · {rnd}-й тур' if rnd else '') + '</div>'
             + (f'<p>{e(ins)}</p>' if ins else '')
@@ -5512,7 +5512,7 @@ def lg_club_page(t):
     short = ('<div class="card sm"><div class="k-acc">Коротко про клуб</div><div class="chips sm">' + ''.join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in chips)
              + f'</div><p class="story-p mt8">{e(" ".join(lines))}</p>{about_html}</div>')
     left = (o(1, lg_next_card(t)) + o(5, lg_patterns_card(t)) + o(7, short)
-            + o(9, ('<div class="card sm"><div class="k-acc">Найближчі матчі</div><div class="scroll"><table class="tbl res">' + ''.join(lg_fix_row(f) for f in nxt[1:]) + '</table></div></div>') if nxt[1:] else ''))
+            + o(9, (f'<div class="card sm"><div class="k-acc">Найближчі матчі</div><div class="scroll"><table class="tbl res" data-lgl="{LG_TEAM[t]}|fx|{t}|4">' + ''.join(lg_fix_row(f) for f in nxt[1:]) + '</table></div></div>') if nxt[1:] else ''))
     mine = [x for x in ARTICLES if t in x.get('clubs', [])][:4]
     stories = ('<div class="card sm"><div class="k-acc">Матеріали про клуб</div><ul class="sw">'
                + ''.join(f'<li><a href="/blog/{x["slug"]}/">{e(x["title"])}</a> <span class="note">{e(day(x["date"]))}</span></li>' for x in mine) + '</ul></div>') if mine else ''
@@ -6102,8 +6102,8 @@ def lg_league_page(code):
     left = (o(1, f'<div class="card sm"><div class="k-acc">Таблиця {cur}</div>{lg_table_html(code, cur, rows, True)}<a href="{lg_league_url(code, cur)}">Сезон повністю →</a></div>')
             + o(5, '<div class="card sm"><div class="k-acc">Чемпіони з ' + lgs(code) + ' року</div><ul class="rank">' + ''.join(f'<li>{lg_badge(t, 18)} <a href="{lg_url(t)}">{e(lg_name(t))}</a><b>{n}</b></li>' for t, n in sorted(cnt.items(), key=lambda kv: -kv[1]))
                  + '</ul><div class="pairs mt8">' + ''.join(f'<a href="{lg_league_url(code, lab)}">{lab}<small>{e(lg_name(t))} · {pts} очок</small></a>' for lab, t, pts in reversed(champs)) + '</div></div>'))
-    right = (o(2, ('<div class="card sm"><div class="k-acc">Найближчі матчі</div><div class="scroll"><table class="tbl res">' + ''.join(lg_fix_row(f) for f in fx) + '</table></div></div>') if fx else '')
-             + o(3, '<div class="card sm"><div class="k-acc">Останні результати</div><div class="scroll"><table class="tbl res">' + ''.join(lg_row(m) for m in reversed(recent)) + '</table></div></div>')
+    right = (o(2, (f'<div class="card sm"><div class="k-acc">Найближчі матчі</div><div class="scroll"><table class="tbl res" data-lgl="{code}|fx||10">' + ''.join(lg_fix_row(f) for f in fx) + '</table></div></div>') if fx else '')
+             + o(3, f'<div class="card sm"><div class="k-acc">Останні результати</div><div class="scroll"><table class="tbl res" data-lgl="{code}|res||10">' + ''.join(lg_row(m) for m in reversed(recent)) + '</table></div></div>')
              + o(4, '<div class="card sm"><div class="k-acc">Усі сезони</div><div class="spills">' + ''.join(f'<a href="{lg_league_url(code, lab)}">{lab}</a>' for lab in reversed(lg_seasons(code))) + '</div></div>'))
     hero = (f'<div class="ch-top"><div class="nt-flag">{cflag(LG_COUNTRY[code][1], 60)}</div><div class="ch-t"><h1 class="h">{lgn(code)} ({country})</h1>'
             f'<div class="sub">{len(lg_seasons(code))} {plural(len(lg_seasons(code)), "сезон", "сезони", "сезонів")} з {lgs(code, True)} · {num(len(ms))} матчів · {len(LG[code]["cfg"]["teams"])} клубів</div></div></div>')
@@ -6774,7 +6774,10 @@ def main():
         tj['lg']['upl'] = {'ms': live_ms('upl'),
                            'official': [r[:8] for r in TABLES[CUR][0]] if TABLES[CUR][1] else None}
     for code in LG:
-        tj['lg'][code] = {'ms': live_ms(code), 'official': None}
+        fx_ = [f[:4] for f in LG[code]['fixtures'] if f[0] >= shift(TODAY, -3)][:150]
+        ms_ = live_ms(code)
+        tj['lg'][code] = {'ms': ms_, 'official': None, 'fx': fx_,
+                          'nm': {x: lg_name(x) for x in sorted({y for m in ms_ for y in m[1:3]} | {y for f in fx_ for y in f[2:4]})}}
     (ROOT / 'data/tables.json').write_text(json.dumps(tj, ensure_ascii=False, separators=(',', ':')))
     # final scores of the last days for the browser (src/search.js wisRecent): the bot commits this file twice a day and
     # pages read it from raw.githubusercontent.com, so results show up between the weekly deploys at no cost
