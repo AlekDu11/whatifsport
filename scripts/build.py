@@ -125,6 +125,17 @@ EU = load('eurocups.json', {'seasons': {}, 'clubs': {}})
 EUN = load('euro_names.json', {'clubs': {}, 'players': {}})
 EU_OPEN = False                       # cup pages are noindex until the owner opens them (Search Console first)
 UA_BY_EN = {t['en'].lower(): t['id'] for t in TEAMS if t.get('en')}
+_uk_n = defaultdict(int)
+for _t in EU['clubs']:
+    _u = (EUN['clubs'].get(_t) or ['', ''])[0]
+    if _u:
+        _uk_n[_u] += 1
+
+
+def eu_uk(title):
+    """Ukrainian club name from Wikidata, unless two cup clubs share it (АЕК Афіни / АЕК Ларнака are both «АЕК» there)."""
+    u = (EUN['clubs'].get(title) or ['', ''])[0]
+    return u if u and _uk_n[u] == 1 else ''
 
 
 def eu_ua(title):
@@ -156,7 +167,7 @@ def _eu_merge():
                         k = 'w' + club_id(title, lab)[3:]
                         F[k] = [lab, '']
                         fn[lab.lower()] = k
-                    uk = (EUN['clubs'].get(title) or ['', ''])[0]
+                    uk = eu_uk(title)
                     if uk and lab not in NAMES['clubs']:
                         NAMES['clubs'][lab] = uk
                     return k
@@ -6107,7 +6118,7 @@ def eu_club(title):
         return u, name(u), f'/team/{u}/', lambda s, u=u: crest(u, s)
     lab, _cc = EU['clubs'].get(title, [title, ''])
     i = club_id(title, lab)
-    uk = (EUN['clubs'].get(title) or ['', ''])[0] or lab
+    uk = eu_uk(title) or lab
     EUNAME[i] = uk
     return i, uk, None, lambda s, i=i, uk=uk: eu_badge(i, uk, s)
 
