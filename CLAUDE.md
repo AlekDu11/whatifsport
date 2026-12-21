@@ -410,3 +410,24 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   - Widen this only after Search Console shows the news getting impressions.
 - **IndexNow.** The key file `/<INDEXNOW_KEY>.txt` is written by build.py and is live after a deploy. `live_publish.py indexnow()` pings api.indexnow.org with new indexable stories once each (`data/indexnow_sent.json`); this reaches Bing, Yandex, Seznam and others. A failed ping (e.g. before the key file is deployed) is retried next run.
 - **Bing Webmaster Tools.** The owner adds the site himself (import from Google Search Console).
+
+## European cups (branch `euro`, 21–22.12, not deployed; all pages noindex, EU_OPEN=False)
+- **Live seasons** (2025/26 →): `scripts/fetch_eurocups.py` (daily in fresh.yml) reads the English Wikipedia season
+  articles (Football box: date, CET time, clubs as article titles, score, pens, scorers) → data/eurocups.json. UECL
+  qualifying is split into two articles «… qualifying (first and second round matches)» / «(third and play-off …)».
+- **Past seasons**: `scripts/fetch_euro_wiki_hist.py` (manual workflow «Euro history», resumable, ~100 min a run) →
+  data/eurocups_wiki.json: European Cup/UCL 1955–, UEFA Cup/UEL 1971–, UECL 2021–, Cup Winners' Cup 1960–99, Fairs Cup
+  1955–71. Results-only backups from GitHub: `scripts/fetch_euro_history.py` (run by hand) → data/eurocups_hist.json
+  (engsoccerdata champs.csv for the European Cup/UCL up to 2010/11, openfootball/champions-league CC0 from 2011/12).
+  build.py takes Wikipedia when it has ≥90 % of the backup's matches and a final; checked 472 Ukrainian-club matches
+  against our archive: all equal (the archive had Milan 3:0 Shakhtar 2004, fixed to 4:0 in build.py).
+- **Names/crests**: data/euro_names.json ← Wikidata labels of the club and scorer articles (`fetch_euro_names.py`, daily;
+  labels shared by two clubs fall back to Latin, EU_UK_FIX); history names without a Wikipedia title: EU_ALIAS (to our
+  league clubs) and EU_HIST_UK. Crests: the «Crests» workflow also covers cup clubs (eu-<slug>, infobox crest only).
+- **Pages** (`eu_*` in build.py): /yevrokubky/, /yevrokubky/<liha-chempioniv|liha-yevropy|liha-konferentsii|kubok-kubkiv|
+  kubok-yarmarkiv>/[<yyyy-yy>/]. Tabs: Таблиця (league phase, Flashscore-like, zones 1–8 / 9–24) · Групи · Матчі ·
+  Плей-оф (ties: legs, aggregate, pens, away goals before 2021, replays) · Кваліфікація · Бомбардири (only matches whose
+  goal list adds up) · Архів (winners and finals). Era names: Кубок чемпіонів < 1992/93, Кубок УЄФА < 2009/10.
+- **Clubs**: «Єврокубки» tab on UPL and foreign club pages (live seasons). Ukrainian clubs' live cup matches are merged
+  into DATA (the archive ends 28.08.2025), opponents get new F ids.
+- **Next**: cup tables between deploys (tables.json), opening waves after Search Console data.
