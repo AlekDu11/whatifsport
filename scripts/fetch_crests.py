@@ -22,6 +22,8 @@ OUT = ROOT / 'src/crests'
 UA = {'User-Agent': 'WhatIfSpot/1.0 (https://whatif-sport.com; crest fetcher)'}
 # where the article's lead image is not the crest, name the Commons/enwiki file here
 FILE_OVR = {}
+# navy crests with no light rim, checked by eye on the dark site background (21.12)
+OUTLINE = {'luton-town', 'tottenham', 'modena'}
 
 
 def get(url, tries=4):
@@ -124,7 +126,7 @@ def render(raw, ext, dst, size):
     im.thumbnail((inner, inner), Image.LANCZOS)
     out = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     pos = ((size - im.width) // 2, (size - im.height) // 2)
-    if lum < .28:
+    if lum < .28 or Path(dst).stem in OUTLINE:     # black or navy crests: white outline
         k = max(3, size // 40) | 1
         a = Image.new('L', (size, size), 0)
         a.paste(im.getchannel('A'), pos)
