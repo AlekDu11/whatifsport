@@ -6,6 +6,7 @@ on:
     inputs:
       branch: {description: 'Branch to commit to', default: 'next'}
       force: {description: 'Redraw every crest', type: boolean, default: false}
+      only: {description: 'Only these club ids (space-separated), redrawn', default: ''}
 permissions:
   contents: write
 jobs:
@@ -16,7 +17,7 @@ jobs:
       - uses: actions/checkout@v5
         with: {ref: '${{ inputs.branch }}'}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin >/dev/null && pip install -q pillow
-      - run: python3 scripts/fetch_crests.py ${{ inputs.force && '--force' || '' }}
+      - run: python3 scripts/fetch_crests.py ${{ (inputs.force || inputs.only != '') && '--force' || '' }} ${{ inputs.only }}
       - run: |
           git config user.name "whatifspot-bot"; git config user.email "bot@whatif-sport.com"
           git add src/crests data/leagues/crests.json
