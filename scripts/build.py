@@ -4510,7 +4510,7 @@ def lg_table_html(code, lab, rows, compact=False, hl=()):
         zone = ' z-top' if i <= 4 else ' z-bot' if i > n - 3 and n >= 18 else ''
         body += (f'<tr class="{"hl" if r[0] in hl else ""}{zone}" data-t="{r[0]}"><td class="n pos">{i}</td><td>{lg_link(r[0])}</td><td class="n">{r[1]}</td>'
                  + ('' if compact else f'<td class="n hide-s">{r[2]}</td><td class="n hide-s">{r[3]}</td><td class="n hide-s">{r[4]}</td>')
-                 + f'<td class="n hide-s">{r[5]}:{r[6]}</td><td class="n">{r[5] - r[6]:+d}</td><td class="n b">{r[7]}</td></tr>')
+                 + f'<td class="n hide-s">{r[5]}:{r[6]}</td><td class="n">{f"{r[5] - r[6]:+d}" if r[5] != r[6] else "0"}</td><td class="n b">{r[7]}</td></tr>')
     head_ = ('<tr><th class="n">#</th><th>Клуб</th><th class="n">І</th>' + ('' if compact else '<th class="n hide-s">В</th><th class="n hide-s">Н</th><th class="n hide-s">П</th>')
              + '<th class="n hide-s">М’ячі</th><th class="n">РМ</th><th class="n">О</th></tr>')
     tag = live_tag(code, 'all', 'pos,team,p' + ('' if compact else ',w,d,l') + ',gfga,gd,pts') if lab == lg_cur(code) else ''
@@ -5900,7 +5900,7 @@ def table_centre(ms, nm, ht, scorers='', hl=(), note='', ht_src='', main_html=No
         n = len(order)
         trs = ''.join(f'<tr class="{"hl " if t in hl else ""}{"z-top" if i <= 4 and side == "all" else "z-bot" if side == "all" and i > n - 3 and n >= 18 else ""}" data-t="{t}"><td class="n pos">{i}</td><td>{nm(t)}</td>'
                       f'<td class="n">{r[0]}</td><td class="n hide-s">{r[1]}</td><td class="n hide-s">{r[2]}</td><td class="n hide-s">{r[3]}</td>'
-                      f'<td class="n">{r[4]}:{r[5]}</td><td class="n hide-s">{r[4] - r[5]:+d}</td><td class="n b">{r[6]}</td><td class="hide-s">{fsq(r[7][-5:])}</td></tr>'
+                      f'<td class="n">{r[4]}:{r[5]}</td><td class="n hide-s">{f"{r[4] - r[5]:+d}" if r[4] != r[5] else "0"}</td><td class="n b">{r[6]}</td><td class="hide-s">{fsq(r[7][-5:])}</td></tr>'
                       for i, (t, r) in enumerate(order, 1))
         tag = live_tag(live, side, 'pos,team,p,w,d,l,gfga,gd,pts,form5q') if live else ''
         return (f'<div class="scroll"><table class="tbl lgt"{tag}><thead><tr><th class="n">#</th><th>Клуб</th><th class="n">І</th><th class="n hide-s">В</th><th class="n hide-s">Н</th>'

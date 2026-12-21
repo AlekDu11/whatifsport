@@ -145,7 +145,7 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - build.py league module (`LG`, `lg_*`): /liha/ (index), /liha/anhliia/ (table, fixtures, results, champions),
   /liha/anhliia/<yyyy-yy>/ (computed table: 3 pts, GD, GF; deductions ignored — said on the page), /klub/<id>/ (Огляд ·
   Сезони · Суперники · Матчі · Гравці = national team players whose Wikidata career has the club qid), /klub/<a>-vs-<b>/
-  (≥10 meetings, alphabetical). No crests (trademarks): coloured initials badge. Player career rows link to /klub/ by qid.
+  (≥10 meetings, alphabetical). Real club crests since 21.12 (see «Crests» below). Player career rows link to /klub/ by qid.
 - To add a league: <code>_teams.json (+ qids via enwiki titles), import_league.py, LEAGUES in fetch_openfootball.py,
   LG_CODES + LG_COUNTRY in build.py.
 
@@ -377,3 +377,17 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - **UX.**
   - On phones «Спитай» is a lime pill first in the menu row, and a fade marks that the row scrolls.
   - The search placeholders are shortened to «Ваше питання про футбол» / «Ваше питання».
+
+## Crests (owner 21.12: «це пряма основа», real crests, sharp and good-looking)
+- **Source.** `scripts/fetch_crests.py` takes the infobox crest of each club's English Wikipedia article. Most famous crests are non-free files, which `prop=pageimages` doesn't return, so the script reads the wikitext and falls back to pageimages. It downloads a 500 px PNG thumbnail (Wikimedia refuses originals to bots) and writes:
+  - `src/crests/<id>.png` at 192 px;
+  - `src/crests/s/<id>.png` at 48 px;
+  - the source file and URL into `data/leagues/crests.json`.
+  Crests are the clubs' trademarks: shown only to identify a club next to its name, never altered.
+- **Dark crests.** A black crest (mean luminance < .28, e.g. Juventus) gets a thin white outline. `OUTLINE` holds navy crests picked by eye (Luton, Tottenham, Modena). Check a contact sheet on the dark background after a refetch.
+- **Where to run it.** Wikimedia rate-limits the sandbox IP, so run the manual «Crests» workflow on GitHub (inputs: branch, force, only=«id id»). The weekly players.yml fetches only missing crests, for newly promoted clubs.
+- **Display.**
+  - `lg_badge()` uses /crests/ (48 px file up to 24 px on screen); a club without a crest file falls back to the kit shield.
+  - search.js draws rows with /crests/s/, and a global img error listener swaps a missing crest for /kits/s/.
+  - covers.py puts the crest on a white disc, like UPL logos.
+  - now.json and the season-path chart use crests too. vercel.json caches /crests/ for 7 days.
