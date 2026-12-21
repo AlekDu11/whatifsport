@@ -49,7 +49,7 @@ def esd(path, clubs):
         if aet and r['aethgoal'] not in ('', 'NA'):
             gh, ga = num(r['aethgoal']), num(r['aetvgoal'])
         ph = pa = None
-        m = re.match(r'(\d+)-(\d+)$', r['pens'])
+        m = re.match(r'(\d+)\s*-\s*(\d+)', r['pens'].strip())
         if m:
             ph, pa = int(m.group(1)), int(m.group(2))
         win = r['tiewinner'] if r['tiewinner'] not in ('', 'NA') else ''
