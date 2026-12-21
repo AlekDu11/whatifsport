@@ -194,7 +194,9 @@ def main():
                     seen.add(k)
                     ms.append(x['m'])
                     for t, v in x['c'].items():
-                        data['clubs'].setdefault(t, v)
+                        old = data['clubs'].get(t)
+                        if not old or (not old[1] and v[1]):      # keep the first label, fill the country when it shows up
+                            data['clubs'][t] = [old[0] if old else v[0], v[1] or (old[1] if old else '')]
                 time.sleep(1)
             if ms:
                 got[code] = sorted(ms)
