@@ -24,6 +24,11 @@
 "url": "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "FC Barcelona"
 },
+"bari": {
+"file": "Bari_through_the_ages_2025.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Bari_through_the_ages_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "SSC Bari"
+},
 "bayern": {
 "file": "FC_Bayern_München_logo_(2024).svg",
 "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
@@ -43,6 +48,16 @@
 "file": "FC_Girondins_de_Bordeaux_logo.svg",
 "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/FC_Girondins_de_Bordeaux_logo.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "FC Girondins de Bordeaux"
+},
+"brescia": {
+"file": "Brescia_through_the_ages_2025.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Brescia_through_the_ages_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "Brescia Calcio"
+},
+"chievo": {
+"file": "Chievo_through_the_ages_2023.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Chievo_through_the_ages_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "AC ChievoVerona"
 },
 "como": {
 "file": "Calcio_Como_-_logo_(Italy,_2019-).svg",
@@ -84,6 +99,16 @@
 "url": "https://upload.wikimedia.org/wikipedia/en/e/eb/Fulham_FC_%28shield%29.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "Fulham F.C."
 },
+"genoa": {
+"file": "Genoa_through_the_ages_2025.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Genoa_through_the_ages_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "Genoa CFC"
+},
+"getafe": {
+"file": "The_Coliseum_Alfonso_Pérez_in_2018.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/The_Coliseum_Alfonso_P%C3%A9rez_in_2018.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "Getafe CF"
+},
 "gladbach": {
 "file": "Borussia_Mönchengladbach_logo.svg",
 "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Borussia_M%C3%B6nchengladbach_logo.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
@@ -108,6 +133,11 @@
 "file": "1._FC_Heidenheim_1846.svg",
 "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/1._FC_Heidenheim_1846.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "1. FC Heidenheim"
+},
+"hellas-verona": {
+"file": "Verona_through_the_ages_2025.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Verona_through_the_ages_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "Hellas Verona FC"
 },
 "hertha": {
 "file": "Hertha_BSC_Logo_2012.svg",
@@ -149,10 +179,25 @@
 "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/1._FC_Koeln_Logo_2014%E2%80%93.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "1. FC Köln"
 },
+"lazio": {
+"file": "Lazio_through_the_ages_2025.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Lazio_through_the_ages_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "SS Lazio"
+},
 "le-havre": {
 "file": "Stade_oceane_15-8-2012.jpg",
 "url": "https://upload.wikimedia.org/wikipedia/en/9/9a/Stade_oceane_15-8-2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "Le Havre AC"
+},
+"lecce": {
+"file": "The_Via_Del_Mare_stadium_in_Lecce_during_a_Serie_A_match_between_Lecce_and_SPAL_Ferrara_in_February_2020.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/The_Via_Del_Mare_stadium_in_Lecce_during_a_Serie_A_match_between_Lecce_and_SPAL_Ferrara_in_February_2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "US Lecce"
+},
+"lens": {
+"file": "Stade_Bollaert_Delelis.JPG",
+"url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Stade_Bollaert_Delelis.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "RC Lens"
 },
 "livorno": {
 "file": "Livorno-Stemma_semplificato.svg",
@@ -169,6 +214,11 @@
 "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Olympique_de_Marseille_2026_logo.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "Olympique de Marseille"
 },
+"messina": {
+"file": "Logo_of_ACR_Messina.svg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Logo_of_ACR_Messina.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "ACR Messina"
+},
 "metz": {
 "file": "FC_Metz_2021_Logo.svg",
 "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/FC_Metz_2021_Logo.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
@@ -183,6 +233,16 @@
 "file": "Montpellier_HSC_logo.svg",
 "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Montpellier_HSC_logo.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "Montpellier HSC"
+},
+"munich-1860": {
+"file": "TSV_1860_München.svg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/4/48/TSV_1860_M%C3%BCnchen.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "TSV 1860 Munich"
+},
+"nancy": {
+"file": "Michel_Platinis_visit_(3760717339).jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Michel_Platinis_visit_%283760717339%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "AS Nancy Lorraine"
 },
 "nantes": {
 "file": "Logo_FC_Nantes_(avec_fond)_-_2019.svg",
@@ -209,6 +269,11 @@
 "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/SC_Paderborn_07_Logo_new.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "SC Paderborn 07"
 },
+"padova": {
+"file": "Calcio_Padova_logo.svg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Calcio_Padova_logo.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "Calcio Padova"
+},
 "paris-fc": {
 "file": "Paris_Football_Club_logo_(2024).svg",
 "url": "https://upload.wikimedia.org/wikipedia/en/7/7c/Paris_Football_Club_logo_%282024%29.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
@@ -218,6 +283,11 @@
 "file": "Logo_Parma_Calcio_1913_(adozione_2016).svg",
 "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Logo_Parma_Calcio_1913_%28adozione_2016%29.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "Parma Calcio 1913"
+},
+"perugia": {
+"file": "Perugia_through_the_ages_2025.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Perugia_through_the_ages_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "AC Perugia Calcio"
 },
 "portsmouth": {
 "file": "Portsmouth_FC_logo.svg",
@@ -239,6 +309,31 @@
 "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Carlos_Tartiere.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "Real Oviedo"
 },
+"reims": {
+"file": "Stade_de_Reims_logo.svg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Stade_de_Reims_logo.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "Stade de Reims"
+},
+"rennes": {
+"file": "Roazhon_Park_20190814.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Roazhon_Park_20190814.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "Stade Rennais FC"
+},
+"saint-etienne": {
+"file": "St_Etienne_Stade_Geoffroy_Guichard.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/9/99/St_Etienne_Stade_Geoffroy_Guichard.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "AS Saint-Étienne"
+},
+"salernitana": {
+"file": "Salernitana_through_the_ages_2025.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Salernitana_through_the_ages_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "US Salernitana 1919"
+},
+"sassuolo": {
+"file": "Das_Mapei_Stadium_von_Reggio_nell`Emilia_(2026).jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Das_Mapei_Stadium_von_Reggio_nell%60Emilia_%282026%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "US Sassuolo Calcio"
+},
 "schalke": {
 "file": "FC_Schalke_04_Logo.svg",
 "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/FC_Schalke_04_Logo.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
@@ -253,6 +348,21 @@
 "file": "VfB_Stuttgart_1893_Logo.svg",
 "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/VfB_Stuttgart_1893_Logo.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
 "wiki": "VfB Stuttgart"
+},
+"torino": {
+"file": "Stadio_Olimpico_in_Turin,_2007,_Torino_v_Peñarol.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Stadio_Olimpico_in_Turin%2C_2007%2C_Torino_v_Pe%C3%B1arol.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "Torino FC"
+},
+"udinese": {
+"file": "Udinese_through_the_ages_2025.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Udinese_through_the_ages_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "Udinese Calcio"
+},
+"uerdingen": {
+"file": "Logo_KFC_Uerdingen_05.svg",
+"url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Logo_KFC_Uerdingen_05.svg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
+"wiki": "KFC Uerdingen 05"
 },
 "ulm": {
 "file": "SSV_Ulm_1846_Fussball.svg",
