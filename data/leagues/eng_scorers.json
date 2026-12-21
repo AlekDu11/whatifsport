@@ -1,7 +1,7 @@
 {
 "source": "en.wikipedia.org/wiki/2026–27 Premier League",
 "asof": "",
-"updated": "2026-12-20",
+"updated": "2026-12-21",
 "scorers": [
 {
 "rank": 1,
@@ -10,7 +10,9 @@
 "club": "manchester-city",
 "club_en": "Manchester City",
 "goals": 15,
-"nat": "Norway"
+"nat": "Norway",
+"uk": "Ерлінг Браут Голанн",
+"cc": "no"
 },
 {
 "rank": 2,
@@ -19,7 +21,9 @@
 "club": "leeds-united",
 "club_en": "Leeds United",
 "goals": 10,
-"nat": "England"
+"nat": "England",
+"uk": "Домінік Калверт-Льюїн",
+"cc": null
 },
 {
 "rank": 3,
@@ -28,7 +32,9 @@
 "club": "aston-villa",
 "club_en": "Aston Villa",
 "goals": 9,
-"nat": "Senegal"
+"nat": "Senegal",
+"uk": "Ніколя Джексон",
+"cc": "sn"
 },
 {
 "rank": 4,
@@ -37,7 +43,9 @@
 "club": "newcastle-united",
 "club_en": "Newcastle United",
 "goals": 8,
-"nat": "England"
+"nat": "England",
+"uk": "Гарві Барнс",
+"cc": null
 },
 {
 "rank": 5,
@@ -46,7 +54,20 @@
 "club": "everton",
 "club_en": "Everton",
 "goals": 7,
-"nat": "France"
+"nat": "France",
+"uk": "Тьєрно Баррі",
+"cc": "fr"
+},
+{
+"rank": 5,
+"name": "Bruno Fernandes",
+"title": "Bruno Fernandes",
+"club": "manchester-united",
+"club_en": "Manchester United",
+"goals": 7,
+"nat": "Portugal",
+"uk": "Бруну Фернандіш",
+"cc": "pt"
 },
 {
 "rank": 5,
@@ -55,7 +76,9 @@
 "club": "liverpool",
 "club_en": "Liverpool",
 "goals": 7,
-"nat": "Sweden"
+"nat": "Sweden",
+"uk": "Александр Ісак",
+"cc": "se"
 },
 {
 "rank": 5,
@@ -64,43 +87,75 @@
 "club": "hull-city",
 "club_en": "Hull City",
 "goals": 7,
-"nat": "Scotland"
+"nat": "Scotland",
+"uk": "Олівер Макберні",
+"cc": null
 },
 {
-"rank": 8,
+"rank": 9,
 "name": "Alysson",
 "title": "Alysson (footballer, born 2006)",
 "club": "aston-villa",
 "club_en": "Aston Villa",
 "goals": 6,
-"nat": "Brazil"
+"nat": "Brazil",
+"uk": null,
+"cc": "br"
 },
 {
-"rank": 8,
+"rank": 9,
 "name": "Evanilson",
 "title": "Evanilson (footballer, born 1999)",
 "club": "bournemouth",
 "club_en": "Bournemouth",
 "goals": 6,
-"nat": "Brazil"
+"nat": "Brazil",
+"uk": "Еванілсон (футболіст, 1999)",
+"cc": "br"
 },
 {
-"rank": 8,
+"rank": 9,
+"name": "Pascal Groß",
+"title": "Pascal Groß",
+"club": "brighton",
+"club_en": "Brighton & Hove Albion",
+"goals": 6,
+"nat": "Germany",
+"uk": "Паскаль Грос",
+"cc": "de"
+},
+{
+"rank": 9,
+"name": "Kai Havertz",
+"title": "Kai Havertz",
+"club": "arsenal",
+"club_en": "Arsenal",
+"goals": 6,
+"nat": "Germany",
+"uk": "Кай Гаверц",
+"cc": "de"
+},
+{
+"rank": 9,
 "name": "Morgan Rogers",
 "title": "Morgan Rogers",
 "club": "chelsea",
 "club_en": "Chelsea",
 "goals": 6,
-"nat": "England"
+"nat": "England",
+"uk": "Морган Роджерс",
+"cc": null
 },
 {
-"rank": 8,
+"rank": 9,
 "name": "Marcus Tavernier",
 "title": "Marcus Tavernier",
 "club": "bournemouth",
 "club_en": "Bournemouth",
 "goals": 6,
-"nat": "England"
+"nat": "England",
+"uk": "Маркус Таверньєр",
+"cc": null
 }
 ]
 }
