@@ -6072,14 +6072,28 @@ for _c in LG:
 CRESTS = {p.stem for p in (ROOT / 'src/crests').glob('*.png')} if (ROOT / 'src/crests').exists() else set()
 
 
-def eu_stage(st):
-    return f'{st[2:]}-й тур' if st.startswith('md') else EU_STAGE.get(st, st)
+def eu_range(a, b):
+    if a == b:
+        return day(a, False)
+    if a[:7] == b[:7]:
+        return f'{int(a[8:])}–{day(b, False)}'
+    return f'{day(a, False)} – {day(b, False)}'
+
+
+EU_SHORT = {'q1': '1-й кв. раунд', 'q2': '2-й кв. раунд', 'q3': '3-й кв. раунд', 'po': 'Плей-оф кв.', 'kpo': 'Плей-оф', 'r16': '1/8 фіналу',
+            'qf': '1/4 фіналу', 'sf': '1/2 фіналу', 'f': 'Фінал'}
+
+
+def eu_stage(st, short=False):
+    if st.startswith('md'):
+        return f'{st[2:]}-й тур'
+    return (EU_SHORT if short else EU_STAGE).get(st, st)
 
 
 def eu_badge(i, nm, size=18):
     if i in CRESTS:
         return f'<img class="kitb" src="/crests/{"s/" if size <= 24 else ""}{i}.png" width="{size}" height="{size}" alt="" loading="lazy">'
-    ini = ''.join(w[0] for w in re.findall(r'[\\wʼ’]+', nm)[:2]).upper()
+    ini = ''.join(w[0] for w in re.findall(r'[\wʼ’]+', nm)[:2]).upper()
     return f'<span class="eu-ini" style="width:{size}px;height:{size}px;font-size:{max(7, size // 2.6):.0f}px">{e(ini)}</span>'
 
 
@@ -6200,11 +6214,11 @@ def eu_table_html(code, ms, hl):
         gd = r[4] - r[5]
         trs += (f'<tr id="r-{t}" class="{"hl" if t in hl else ""}" data-t="{t}"><td class="n"><span class="zq {z}">{i}</span></td><td class="eu-c">{eu_link(titles[t], 18, t in hl)}</td>'
                 f'<td class="n">{r[0]}</td><td class="n hide-s">{r[1]}</td><td class="n hide-s">{r[2]}</td><td class="n hide-s">{r[3]}</td><td class="n">{r[4]}:{r[5]}</td>'
-                f'<td class="n">{f"{gd:+d}" if gd else "0"}</td><td class="n b">{r[6]}</td></tr>')
+                f'<td class="n hide-s">{f"{gd:+d}" if gd else "0"}</td><td class="n b">{r[6]}</td></tr>')
     leg = ('<p class="note eu-leg"><span class="zq z1">1</span> 1–8: одразу в 1/8 фіналу<br><span class="zq z2">9</span> 9–24: плей-оф за вихід у 1/8<br>'
            '25–36: вибувають. При рівних очках вище той, у кого краща різниця м’ячів, потім більше забитих, забитих на виїзді та перемог.</p>')
     return (f'<div class="scroll"><table class="tbl lgt eu-t"><thead><tr><th class="n">#</th><th>Клуб</th><th class="n">І</th><th class="n hide-s">В</th>'
-            f'<th class="n hide-s">Н</th><th class="n hide-s">П</th><th class="n">М’ячі</th><th class="n">РМ</th><th class="n">О</th></tr></thead><tbody>{trs}</tbody></table></div>{leg}')
+            f'<th class="n hide-s">Н</th><th class="n hide-s">П</th><th class="n">М’ячі</th><th class="n hide-s">РМ</th><th class="n">О</th></tr></thead><tbody>{trs}</tbody></table></div>{leg}')
 
 
 def eu_ties(ms):
@@ -6232,17 +6246,43 @@ def eu_ties(ms):
 
 
 def eu_tie_html(a, b, win, hl):
-    t1, t2 = a[12], a[13]
-    agg = ''
-    if b is not None and a[5] is not None and b[5] is not None:
-        agg = f'сумарно {a[5] + b[6]}:{a[6] + b[5]}'
-    legs = ''.join(eu_row(m) for m in (a, b) if m)
-    w = ''
-    if win:
-        w = f'<div class="note eu-win">Далі: <b>{e(eu_club(t1 if win == a[3] else t2)[1])}</b>{" · " + agg if agg else ""}</div>'
-    elif agg:
-        w = f'<div class="note eu-win">{agg}</div>'
-    return f'<div class="eu-tie{" eu-me" if a[3] in hl or a[4] in hl else ""}">{legs}{w}</div>'
+    """One tie, Flashscore-like: two club lines with each leg's goals and the aggregate; scorers fold away under «Голи»."""
+    legs = [m for m in (a, b) if m]
+    t1, t2 = a[3], a[4]
+
+    def g(m, t):
+        if m[5] is None:
+            return None
+        return m[5] if m[3] == t else m[6]
+    cells = {}
+    for t in (t1, t2):
+        xs = [g(m, t) for m in legs]
+        cells[t] = xs
+    both = all(x is not None for x in cells[t1])
+    agg = {t: sum(cells[t]) for t in (t1, t2)} if both and len(legs) == 2 else None
+    pens = next(((m[7], m[8], m[3]) for m in legs if m[7] is not None), None)
+
+    def line(t, title):
+        xs = ''.join(f'<span class="eu-l">{"–" if x is None else x}</span>' for x in cells[t])
+        ag = f'<span class="eu-a">{agg[t]}</span>' if agg else ''
+        pn = ''
+        if pens:
+            pn = f'<span class="eu-p">({pens[0] if pens[2] == t else pens[1]})</span>'
+        return f'<div class="eu-tl{" eu-w" if win == t else ""}"><span class="eu-n">{eu_link(title, 16, win == t)}</span>{pn}{xs}{ag}</div>'
+    when = ' і '.join(day(m[0], False) for m in legs) if len(legs) == 2 and legs[0][0][:7] != legs[1][0][:7] else eu_range(legs[0][0], legs[-1][0])
+    note = [when]
+    if any(m[11] for m in legs):
+        note.append('після додаткового часу')
+    if pens:
+        note.append('по пенальті')
+    gl = []
+    for m in legs:
+        x = [y for y in (eu_goal_line(m[9], m[5]) if m[5] is not None else '', eu_goal_line(m[10], m[6]) if m[5] is not None else '') if y]
+        if x:
+            gl.append(f'<div>{day(m[0], False)}: {e(" · ".join(x))}</div>')
+    goals = f'<details class="eu-gd"><summary>Голи</summary>{"".join(gl)}</details>' if gl else ''
+    return (f'<div class="eu-tie{" eu-me" if t1 in hl or t2 in hl else ""}">{line(t1, a[12])}{line(t2, a[13])}'
+            f'<div class="note eu-g">{e(" · ".join(note))}</div>{goals}</div>')
 
 
 def eu_scorers(ms, limit=20):
@@ -6293,7 +6333,7 @@ def eu_status(code, ms):
         s_ = f'Основний етап: {len([x for x in done if all(m[5] is not None for m in lp if m[2] == x)])} {plural(tot, "тур", "тури", "турів")} з {tot} зіграно · {len({m[3] for m in lp} | {m[4] for m in lp})} клубів'
         if nxt:
             ds = sorted({m[0] for m in lp if m[2] == nxt[0]})
-            s_ += f' · далі {nxt[0][2:]}-й тур {day(ds[0], False)}' + (f'–{day(ds[-1], False)}' if ds[-1] != ds[0] else '')
+            s_ += f' · далі {nxt[0][2:]}-й тур {eu_range(ds[0], ds[-1])}'
         return s_
     return 'Кваліфікація'
 
@@ -6317,7 +6357,7 @@ def eu_season_page(code, sk):
         for r in sorted(rounds, key=lambda r: (r != open_, -int(r[2:]))):
             rm = sorted(m for m in lp if m[2] == r)
             ds = sorted({m[0] for m in rm})
-            head_ = f'{r[2:]}-й тур · {day(ds[0], False)}' + (f'–{day(ds[-1], False)}' if ds[-1] != ds[0] else '')
+            head_ = f'{r[2:]}-й тур · {eu_range(ds[0], ds[-1])}'
             body = ''.join(eu_row(m, None) for m in rm)
             cards += (f'<section class="card"><div class="k-acc">{head_}</div>{body}</section>' if r == open_
                       else f'<details class="card eu-r"><summary class="k-acc">{head_}</summary>{body}</details>')
@@ -6418,12 +6458,14 @@ def eu_club_block(t):
                     if m[7] is not None:
                         res = res.replace('</b>', f'</b><br><small>пен. {pf}:{pg}</small>') if f == g else res
                 gl = eu_goal_line(m[9] if home else m[10], (m[5] if home else m[6]) if m[5] is not None else -1)
-                lab_ = f'{day(m[0], False)}<br>{eu_stage(m[2])}'
+                lab_ = f'{day(m[0], False)}<br><small>{eu_stage(m[2], True)}</small>'
                 rows += (f'<div class="hm-row eu-cr"><span class="hm-l">{lab_}</span><span class="hm-m">{eu_link(opp, 16)}'
                          f'<span class="note"> {"вдома" if home else "на виїзді"}{" · " + e(m[1]) if m[5] is None and m[1] else ""}</span>'
                          + (f'<div class="note eu-g">⚽ {e(gl)}</div>' if gl else '') + f'</span>{res}</div>')
-            out.append((max(m[0] for m in ms), f'<section class="card"><h2 class="h"><a href="{eu_url(code, sk)}">{EU_META[code][1]} {eu_lab(sk)}</a></h2>{line}{rows}</section>'))
-    return ''.join(h_ for _d, h_ in sorted(out, reverse=True))
+            out.append((sk, min(m[0] for m in ms), f'<section class="card"><h2 class="h"><a href="{eu_url(code, sk)}">{EU_META[code][1]} {eu_lab(sk)}</a></h2>{line}{rows}</section>'))
+    out.sort(key=lambda x: x[1])                       # one season reads as a path: qualifying in one cup, then the next
+    out.sort(key=lambda x: x[0], reverse=True)
+    return ''.join(h_ for _s, _d, h_ in out)
 
 
 def lg_results_tab(code, lab):

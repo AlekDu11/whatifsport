@@ -584,3 +584,8 @@ details.eu-r>summary{cursor:pointer;list-style:none}details.eu-r>summary::after{
 .eu-cup{font-size:44px;line-height:1}.eu-sum{margin:0 0 8px}
 .eu-r-w{color:#3fb950}.eu-r-l{color:#f85149}.eu-r-d{color:inherit}
 .eu-cr .hm-m{display:block}
+.eu-cr .hm-l{min-width:78px;max-width:92px;line-height:1.25}.eu-cr .hm-l small{opacity:.7}
+.eu-tl{display:flex;align-items:center;gap:6px;padding:3px 0}.eu-tl .eu-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eu-l{width:22px;text-align:center;opacity:.65;font-variant-numeric:tabular-nums}.eu-a{width:26px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.eu-p{font-size:12px;opacity:.75}.eu-w .eu-a{color:#c8ff00}
+.eu-gd summary{cursor:pointer;font-size:12px;opacity:.7}.eu-gd div{font-size:12px;opacity:.8;margin:2px 0}
