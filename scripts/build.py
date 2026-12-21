@@ -4994,6 +4994,9 @@ def lg_form_at(t, upto, n=5):
     return form_html([(lg_res(m, t), f'{day(m[0])}: {lg_name(m[2] if m[1] == t else m[1])} {m[3]}:{m[4]}', f'{m[3]}:{m[4]}') for m in ms])
 
 
+NEWS_BIG = WAVE2_CLUBS | {'arsenal', 'chelsea', 'liverpool', 'manchester-city', 'manchester-united', 'tottenham', 'newcastle-united', 'aston-villa'}   # wave-2 clubs + England's best-known
+
+
 def lg_news_articles():
     out = []
     for code, L in LG.items():
@@ -5056,7 +5059,11 @@ def lg_news_articles():
                     + f'<h2 class="h">Форма команд</h2><div class="pv-form"><div>{lg_link_b(h)} {lg_form_at(h, d)}</div><div>{lg_link_b(a)} {lg_form_at(a, d)}</div></div>'
                     + '<p class="note">Останні 5 матчів чемпіонату, включно з цим; найсвіжіший праворуч.</p>'
                     + f'<p><a href="{lg_league_url(code, lab)}">Повна таблиця {e(sh)} {e(lab)} →</a></p>')
-            out.append({'slug': f'novyna-{h}-{a}-{d}', 'title': title, 'date': d, 'lead': p1 + (' ' + p2 if p2 else ''), 'body': body,
+            # owner 21.12 (young domain, grow slowly): every match keeps its news for readers, but Google gets only the strong ones:
+            # a big hook (first win, new leader, …) or a well-known club with a real hook. The rest is noindex,follow.
+            top = hooks[0][0] if hooks else 0
+            idx_ = top >= 7 or (top >= 5.5 and bool({h, a} & NEWS_BIG))
+            out.append({'slug': f'novyna-{h}-{a}-{d}', 'noindex': not idx_, 'title': title, 'date': d, 'lead': p1 + (' ' + p2 if p2 else ''), 'body': body,
                         'kind': 'Новина', 'clubs': [h, a], 'score': f'{gh}:{ga}', 'lg': code})
     return out
 
@@ -7072,6 +7079,7 @@ def main():
     NOBOT = ['GPTBot', 'meta-externalagent', 'Meta-ExternalAgent', 'FacebookBot', 'ExaBot', 'CCBot', 'Bytespider', 'ClaudeBot', 'anthropic-ai',
              'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'cohere-ai', 'Diffbot', 'ImagesiftBot', 'Omgilibot', 'PetalBot',
              'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataForSeoBot', 'BLEXBot', 'SERankingBacklinksBot']
+    (DIST / '9448179de0453e22e329fd9268220234.txt').write_text('9448179de0453e22e329fd9268220234')           # IndexNow key (Bing, Yandex, Seznam…): scripts/live_publish.py pings new stories
     (DIST / 'robots.txt').write_text(''.join(f'User-agent: {b}\n' for b in NOBOT) + 'Disallow: /\n\n'
                                      f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-new.xml\nSitemap: {SITE}/sitemap-news.xml\n')
     # llms.txt (llmstxt.org): a short map of the site for AI assistants and agents

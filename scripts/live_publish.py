@@ -12,6 +12,7 @@ Nothing changes when the deployed list can't be read (we never guess what is liv
 import json
 import re
 import sys
+import urllib.error
 import urllib.request
 from datetime import date, timedelta
 from xml.sax.saxutils import escape
@@ -21,6 +22,31 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
 LIVE = ROOT / 'live'
 SITE = 'https://whatif-sport.com'
+INDEXNOW_KEY = '9448179de0453e22e329fd9268220234'                 # its file /<key>.txt is written by build.py
+
+
+def indexnow(urls, sent_p):
+    """Tell Bing and the other IndexNow engines about new indexable stories, each URL once (data/indexnow_sent.json)."""
+    try:
+        sent = set(json.loads(sent_p.read_text())) if sent_p.exists() else set()
+    except Exception:
+        sent = set()
+    new = [u for u in urls if u not in sent]
+    if not new:
+        return
+    body = json.dumps({'host': 'whatif-sport.com', 'key': INDEXNOW_KEY, 'keyLocation': f'{SITE}/{INDEXNOW_KEY}.txt', 'urlList': new[:500]}).encode()
+    try:
+        req = urllib.request.Request('https://api.indexnow.org/indexnow', data=body, headers={'Content-Type': 'application/json; charset=utf-8'})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            code = r.status
+    except urllib.error.HTTPError as ex:
+        code = ex.code
+    except Exception as ex:
+        print(f'indexnow: {ex}')
+        return
+    print(f'indexnow: {len(new)} URLs → HTTP {code}')
+    if code in (200, 202):
+        sent_p.write_text(json.dumps(sorted(sent | set(new))[-3000:], indent=0))
 
 
 def main():
@@ -72,6 +98,7 @@ def main():
                   f'<news:language>uk</news:language></news:publication><news:publication_date>{a["date"]}</news:publication_date>'
                   f'<news:title>{escape(a["title"])}</news:title></news:news></url>\n' for a in news) + '</urlset>\n')
     print(f'live: {len(news)} stories in the news sitemap')
+    indexnow([f'{SITE}/blog/{s}/' for s in urls], ROOT / 'data/indexnow_sent.json')
     print(f'live: {len(rows)} stories not in the deployed site ({len(urls)} indexable), {len(deployed)} deployed')
 
 

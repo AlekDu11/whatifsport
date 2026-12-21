@@ -402,3 +402,11 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   - The tab bar is cloned into a fixed `.ctabs-fix` once the hero has scrolled away.
 - **Term tips.** A «?» (`.qtip`) appears next to table headers and sub-tabs listed in TIPS (search.js). Single-letter columns get one tip on «О».
 - **«УПЛ на зимовій паузі».** `pause_box()` appears when the next UPL round is more than 14 days away, on the current season page, /league/upl/ and current club pages. `[data-pause]` counts the days and removes itself on the day of the round.
+
+## Google: only strong match news; Bing via IndexNow (owner 21.12, young domain)
+- **Match news abroad** (`lg_news_articles`): every match keeps its story for readers. It is indexable only when the best hook weighs ≥7 (first win, new leader…) or ≥5.5 with a `NEWS_BIG` club (wave-2 clubs + England's eight best-known). Otherwise it is `noindex`.
+  - UPL news stays indexable.
+  - Result: 5–7 stories a day to Google on weekdays, 7–12 at weekends (was 20–25); the sitemap went 661 → 601.
+  - Widen this only after Search Console shows the news getting impressions.
+- **IndexNow.** The key file `/<INDEXNOW_KEY>.txt` is written by build.py and is live after a deploy. `live_publish.py indexnow()` pings api.indexnow.org with new indexable stories once each (`data/indexnow_sent.json`); this reaches Bing, Yandex, Seznam and others. A failed ping (e.g. before the key file is deployed) is retried next run.
+- **Bing Webmaster Tools.** The owner adds the site himself (import from Google Search Console).
