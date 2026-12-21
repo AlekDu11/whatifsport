@@ -48,7 +48,7 @@
 "stadium": "Камп Ноу"
 },
 "cadiz": {
-"cap": 26000,
+"cap": 21061,
 "city": "Кадіс",
 "coach": "Альберт Селадес",
 "coach_from": "2026-08-12",
@@ -56,7 +56,7 @@
 "stadium": "Нуево Міранділла"
 },
 "celta": {
-"cap": 24870,
+"cap": 31000,
 "city": "Віго",
 "coach": "Клаудіо Хіральдес",
 "coach_from": "2024-03-12",
@@ -69,7 +69,7 @@
 "stadium": "Estadio Multiusos de San Lázaro"
 },
 "cordoba": {
-"cap": 21822,
+"cap": 21650,
 "city": "Кордова",
 "coach": "Іван Аніа",
 "coach_from": "2023-07-01",
@@ -138,7 +138,7 @@
 "stadium": "Естаді Монтіліві"
 },
 "granada": {
-"cap": 19436,
+"cap": 21600,
 "city": "Гранада",
 "coach": "Pacheta",
 "coach_from": "2025-05-14",
@@ -228,7 +228,7 @@
 "stadium": "Естадіо Ель Садар"
 },
 "racing-santander": {
-"cap": 22,
+"cap": 23051,
 "city": "Сантандер",
 "coach": "José Alberto López Menéndez",
 "coach_from": "2022-12-13",
@@ -294,10 +294,10 @@
 "real-zaragoza": {
 "cap": 43110,
 "city": "Сарагоса",
-"coach": "Emilio Larraz",
-"coach_from": "2025-10-12",
-"coach_q": "Q21711792",
-"stadium": "New Stadium La Romareda"
+"coach": "Ібаї Гомес",
+"coach_from": "2026-06-04",
+"coach_q": "Q194700",
+"stadium": "Nueva Romareda"
 },
 "recreativo": {
 "cap": 21670,
@@ -323,13 +323,13 @@
 "sporting-gijon": {
 "cap": 29371,
 "city": "Хіхон",
-"coach": "Borja Jiménez Sáez",
-"coach_from": "2025-10-08",
-"coach_q": "Q66752039",
+"coach": "Nicolás Larcamón",
+"coach_from": "2026-07-01",
+"coach_q": "Q32981622",
 "stadium": "Ель-Молінон"
 },
 "tenerife": {
-"cap": 21732,
+"cap": 22824,
 "city": "Санта-Крус-де-Тенерифе",
 "coach": "Альваро Сервера",
 "coach_from": "2024-12-23",
@@ -338,14 +338,14 @@
 },
 "valencia": {
 "cap": 49430,
-"city": "Q12231035",
+"city": "Валенсія",
 "coach": "Хав'єр Агірре",
 "coach_from": "2026-09-23",
 "coach_q": "Q194311",
 "stadium": "Месталья"
 },
 "villarreal": {
-"cap": 24891,
+"cap": 23173,
 "city": "Вілярреаль",
 "coach": "Іньїго Перес",
 "coach_from": "2026-06-01",
