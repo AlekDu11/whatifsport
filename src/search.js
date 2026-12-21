@@ -601,3 +601,12 @@ document.addEventListener('click', function (ev) {
   if (!el || !navigator.clipboard) return;
   navigator.clipboard.writeText(el.textContent.trim()).then(function () { const t = b.textContent; b.textContent = 'Скопійовано'; setTimeout(function () { b.textContent = t; }, 1500); });
 });
+
+
+/* A club with no crest file yet (rows drawn by the browser from tables.json): fall back to our kit-colour shield. */
+document.addEventListener('error', function (ev) {
+  const im = ev.target;
+  if (!im || im.tagName !== 'IMG' || !/\/crests\/(s\/)?([a-z0-9-]+)\.png/.test(im.src) || im.dataset.fb) return;
+  im.dataset.fb = '1';
+  im.src = '/kits/s/' + RegExp.$2 + '.svg';
+}, true);

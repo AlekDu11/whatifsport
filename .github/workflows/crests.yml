@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {ref: '${{ inputs.branch }}'}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick librsvg2-bin >/dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin >/dev/null && pip install -q pillow
       - run: python3 scripts/fetch_crests.py ${{ inputs.force && '--force' || '' }}
       - run: |
           git config user.name "whatifspot-bot"; git config user.email "bot@whatif-sport.com"

@@ -4450,7 +4450,9 @@ def lg_kit_svg(t, small=False):
 def lg_badge(t, size=20):
     """Club crest (owner 21.12: real crests): src/crests/<id>.png 192 px, src/crests/s/<id>.png 48 px for small badges
     (scripts/fetch_crests.py; clubs without a crest get our kit-colour shield in the same files)."""
-    return f'<img class="kitb" src="/crests/{"s/" if size <= 24 else ""}{t}.png" width="{size}" height="{size}" alt="" loading="lazy">'
+    if (ROOT / f'src/crests/{t}.png').exists():
+        return f'<img class="kitb" src="/crests/{"s/" if size <= 24 else ""}{t}.png" width="{size}" height="{size}" alt="" loading="lazy">'
+    return f'<img class="kitb" src="/kits/{"s/" if size <= 20 else ""}{t}.svg" width="{size}" height="{round(size * 1.12)}" alt="" loading="lazy">'
 
 
 def lg_link(t, badge=True):

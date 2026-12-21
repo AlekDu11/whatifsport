@@ -57,6 +57,43 @@ def lead_images(titles):
     return out
 
 
+def infobox_files(titles):
+    """enwiki title → the infobox «image» / «logo» file name (non-free crests are not served by prop=pageimages)."""
+    import re
+    out = {}
+    for i in range(0, len(titles), 40):
+        part = titles[i:i + 40]
+        q = urllib.parse.urlencode({'action': 'query', 'titles': '|'.join(part), 'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main',
+                                    'redirects': 1, 'format': 'json', 'formatversion': 2})
+        j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
+        back = {}
+        for r in j['query'].get('normalized', []) + j['query'].get('redirects', []):
+            back[r['to']] = back.get(r['from'], r['from'])
+        for p in j['query']['pages']:
+            try:
+                txt = p['revisions'][0]['slots']['main']['content']
+            except (KeyError, IndexError):
+                continue
+            m = re.search(r'\|\s*(?:image|logo|crest|badge)\s*=\s*(?:\[\[)?(?:File:|Image:)?([^|\]\n<{]+\.(?:svg|png|gif|jpg|jpeg))', txt, re.I)
+            if m:
+                t = p['title']
+                while t in back and back[t] != t:
+                    t = back[t]
+                out[t] = m.group(1).strip()
+        time.sleep(1)
+    return out
+
+
+def thumb_url(name, width=500):
+    q = urllib.parse.urlencode({'action': 'query', 'titles': 'File:' + name, 'prop': 'imageinfo', 'iiprop': 'url', 'iiurlwidth': width, 'format': 'json'})
+    j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
+    for p in j['query']['pages'].values():
+        ii = p.get('imageinfo')
+        if ii:
+            return ii[0].get('thumburl') or ii[0]['url']
+    return None
+
+
 def file_url(name):
     q = urllib.parse.urlencode({'action': 'query', 'titles': 'File:' + name, 'prop': 'imageinfo', 'iiprop': 'url', 'format': 'json'})
     j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
@@ -68,19 +105,35 @@ def file_url(name):
 
 
 def render(raw, ext, dst, size):
-    """Any SVG/PNG → transparent size×size PNG, crest centred with a 4 % margin."""
-    with tempfile.TemporaryDirectory() as td:
-        src = Path(td) / ('in.' + ext)
-        src.write_bytes(raw)
-        big = Path(td) / 'big.png'
-        if ext == 'svg':
-            subprocess.run(['rsvg-convert', '-h', str(size * 2), '-a', '-o', str(big), str(src)], check=True, capture_output=True)
-        else:
-            big = src
-        inner = round(size * .92)
-        subprocess.run(['convert', str(big), '-background', 'none', '-trim', '+repage', '-resize', f'{inner}x{inner}',
-                        '-gravity', 'center', '-extent', f'{size}x{size}', '-strip', '-define', 'png:compression-level=9',
-                        f'PNG32:{dst}'], check=True, capture_output=True)
+    """Any SVG/PNG → transparent size×size PNG, crest centred with a 4 % margin. A dark crest (Juventus' black logo)
+    gets a thin white outline, otherwise it disappears on our dark pages."""
+    from io import BytesIO
+    from PIL import Image, ImageFilter
+    if ext == 'svg':
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / 'in.svg'
+            src.write_bytes(raw)
+            raw = subprocess.run(['rsvg-convert', '-h', '600', '-a', str(src)], check=True, capture_output=True).stdout
+    im = Image.open(BytesIO(raw)).convert('RGBA')
+    bb = im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()
+    if bb:
+        im = im.crop(bb)
+    px = [p for p in im.resize((64, 64)).getdata() if p[3] > 128]
+    lum = sum(.299 * r + .587 * g + .114 * b for r, g, b, a in px) / max(len(px), 1) / 255
+    inner = round(size * .92)
+    im.thumbnail((inner, inner), Image.LANCZOS)
+    out = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    pos = ((size - im.width) // 2, (size - im.height) // 2)
+    if lum < .28:
+        k = max(3, size // 40) | 1
+        a = Image.new('L', (size, size), 0)
+        a.paste(im.getchannel('A'), pos)
+        halo = a.filter(ImageFilter.MaxFilter(k))
+        white = Image.new('RGBA', (size, size), (255, 255, 255, 0))
+        white.putalpha(halo.point(lambda v: int(v * .92)))
+        out.alpha_composite(white)
+    out.alpha_composite(im, pos)
+    out.save(dst, optimize=True)
 
 
 def main():
@@ -95,13 +148,16 @@ def main():
             if c.get('wiki') and (not only or t in only) and (force or not (OUT / f'{t}.png').exists()):
                 clubs[t] = c['wiki']
     imgs = lead_images(sorted(set(clubs.values())))
+    boxes = infobox_files(sorted(set(clubs.values())))
     done, miss = 0, []
     for t, title in sorted(clubs.items()):
         try:
-            if t in FILE_OVR:
-                src, name = file_url(FILE_OVR[t]), FILE_OVR[t]
+            key = title.replace('_', ' ')
+            name = FILE_OVR.get(t) or boxes.get(key) or boxes.get(title)
+            if name:                                          # the infobox crest (usually a non-free SVG), as a 500 px thumbnail
+                src = thumb_url(name)
             else:
-                src, name = imgs.get(title.replace('_', ' '), imgs.get(title, (None, None)))
+                src, name = imgs.get(key, imgs.get(title, (None, None)))
             if not src:
                 miss.append(t)
                 continue
