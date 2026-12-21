@@ -6351,7 +6351,9 @@ def eu_status(code, ms):
         done = sorted({m[2] for m in lp if m[5] is not None}, key=lambda s: int(s[2:]))
         nxt = sorted({m[2] for m in lp if m[5] is None}, key=lambda s: int(s[2:]))
         tot = len({m[2] for m in lp})
-        s_ = f'Основний етап: {len([x for x in done if all(m[5] is not None for m in lp if m[2] == x)])} {plural(tot, "тур", "тури", "турів")} з {tot} зіграно · {len({m[3] for m in lp} | {m[4] for m in lp})} клубів'
+        full = len([x for x in done if all(m[5] is not None for m in lp if m[2] == x)])
+        s_ = (f'Основний етап зіграно, попереду плей-оф' if full == tot else
+              f'Основний етап: {full} з {tot} {plural(tot, "туру", "турів", "турів")} зіграно · {len({m[3] for m in lp} | {m[4] for m in lp})} клубів')
         if nxt:
             ds = sorted({m[0] for m in lp if m[2] == nxt[0]})
             s_ += f' · далі {nxt[0][2:]}-й тур {eu_range(ds[0], ds[-1])}'
@@ -6438,7 +6440,7 @@ def eu_index_page():
             top = '<ol class="eu-top">' + ''.join(f'<li>{eu_link(titles[t], 16)} <span class="note">{r[6]} {plural(r[6], "очко", "очки", "очок")}</span></li>' for t, r in order) + '</ol>'
         ua = sorted({x for m in ms for x in (m[3], m[4]) if x in T})
         uline = (f'<p class="note">Українські клуби: ' + ', '.join(e(name(u)) for u in ua) + '</p>') if ua else ''
-        cards += (f'<a class="card eu-card" href="{eu_url(code)}"><div class="k-acc">{nm_} {eu_lab(sk)}</div><div class="sub">{e(eu_status(code, ms))}</div>{top}{uline}</a>')
+        cards += (f'<section class="card eu-card"><a class="k-acc" href="{eu_url(code)}">{nm_} {eu_lab(sk)} →</a><div class="sub">{e(eu_status(code, ms))}</div>{top}{uline}</section>')
     p_ = [head('Єврокубки: Ліга чемпіонів, Ліга Європи, Ліга конференцій', 'Таблиці, результати, плей-оф і бомбардири єврокубків українською, з окремою увагою до українських клубів.', '/yevrokubky/', EU_OPEN and OPEN),
           crumbs(('Єврокубки', None)),
           '<section class="hero-league"><h1 class="h">Єврокубки</h1><div class="sub">Ліга чемпіонів, Ліга Європи й Ліга конференцій: таблиці, усі матчі, плей-оф і бомбардири.</div></section>',
