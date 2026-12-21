@@ -79,9 +79,18 @@ def main():
         if f.name not in keep:                                  # deployed since (now static) or no longer a story
             f.unlink()
     (LIVE / 'index.json').write_text(json.dumps({'stories': rows}, ensure_ascii=False, separators=(',', ':')))
+    # never an empty file (Search Console reports an empty sitemap as an error right after a deploy): add the newest
+    # indexable stories of the site too, 20 at most in all; Google counts a URL listed twice once
+    sm_urls = list(urls)
+    for a in cur:
+        if len(sm_urls) >= max(20, len(urls)):
+            break
+        src = DIST / 'blog' / a['slug'] / 'index.html'
+        if a['slug'] not in sm_urls and src.exists() and not re.search(r'<meta name="robots" content="noindex', src.read_text()[:4000]):
+            sm_urls.append(a['slug'])
     (LIVE / 'sitemap-new.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + ''.join(f'<url><loc>{SITE}/blog/{s}/</loc></url>\n' for s in urls) + '</urlset>\n')
+        + ''.join(f'<url><loc>{SITE}/blog/{s}/</loc></url>\n' for s in sm_urls) + '</urlset>\n')
     # Google News sitemap: every indexable story of the last 2 days, deployed or not (Google reads only those)
     lo = (date.today() - timedelta(days=2)).isoformat()
     news = []
