@@ -1,0 +1,129 @@
+"""Club crests for foreign leagues (owner 21.12: real crests, sharp and good-looking).
+
+For every club in data/leagues/<code>_teams.json we take the lead image of its English Wikipedia article (the infobox
+crest, nearly always an SVG), rasterise it once with rsvg-convert and keep two transparent square PNGs:
+  src/crests/<id>.png    192 px — page heroes, cards, covers
+  src/crests/s/<id>.png   48 px — tables and lists (18–24 px on screen, sharp on 2× screens)
+data/leagues/crests.json records the source file of each crest (credit and re-checks). Crests are the clubs' trademarks:
+used only to identify the club next to its name, never changed or recoloured.
+Run: python3 scripts/fetch_crests.py [--force] [id ...]
+"""
+import json
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / 'src/crests'
+UA = {'User-Agent': 'WhatIfSpot/1.0 (https://whatif-sport.com; crest fetcher)'}
+# where the article's lead image is not the crest, name the Commons/enwiki file here
+FILE_OVR = {}
+
+
+def get(url, tries=4):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+                return r.read()
+        except Exception as ex:
+            if i == tries - 1:
+                raise
+            time.sleep((30 if '429' in str(ex) else 3) * (i + 1))
+
+
+def lead_images(titles):
+    """enwiki title → (original image URL, file name) via prop=pageimages, 40 titles a call."""
+    out = {}
+    for i in range(0, len(titles), 40):
+        part = titles[i:i + 40]
+        q = urllib.parse.urlencode({'action': 'query', 'titles': '|'.join(part), 'prop': 'pageimages', 'piprop': 'original|name',
+                                    'redirects': 1, 'format': 'json'})
+        j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
+        back = {}
+        for r in j['query'].get('normalized', []) + j['query'].get('redirects', []):
+            back[r['to']] = back.get(r['from'], r['from'])
+        for p in j['query']['pages'].values():
+            src = (p.get('original') or {}).get('source')
+            if src:
+                t = p['title']
+                while t in back and back[t] != t:
+                    t = back[t]
+                out[t] = (src, p.get('pageimage', ''))
+        time.sleep(1)
+    return out
+
+
+def file_url(name):
+    q = urllib.parse.urlencode({'action': 'query', 'titles': 'File:' + name, 'prop': 'imageinfo', 'iiprop': 'url', 'format': 'json'})
+    j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
+    for p in j['query']['pages'].values():
+        ii = p.get('imageinfo')
+        if ii:
+            return ii[0]['url']
+    return None
+
+
+def render(raw, ext, dst, size):
+    """Any SVG/PNG → transparent size×size PNG, crest centred with a 4 % margin."""
+    with tempfile.TemporaryDirectory() as td:
+        src = Path(td) / ('in.' + ext)
+        src.write_bytes(raw)
+        big = Path(td) / 'big.png'
+        if ext == 'svg':
+            subprocess.run(['rsvg-convert', '-h', str(size * 2), '-a', '-o', str(big), str(src)], check=True, capture_output=True)
+        else:
+            big = src
+        inner = round(size * .92)
+        subprocess.run(['convert', str(big), '-background', 'none', '-trim', '+repage', '-resize', f'{inner}x{inner}',
+                        '-gravity', 'center', '-extent', f'{size}x{size}', '-strip', '-define', 'png:compression-level=9',
+                        f'PNG32:{dst}'], check=True, capture_output=True)
+
+
+def main():
+    force = '--force' in sys.argv
+    only = {a for a in sys.argv[1:] if not a.startswith('--')}
+    (OUT / 's').mkdir(parents=True, exist_ok=True)
+    meta_p = ROOT / 'data/leagues/crests.json'
+    meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
+    clubs = {}
+    for f in sorted((ROOT / 'data/leagues').glob('*_teams.json')):
+        for t, c in json.loads(f.read_text())['teams'].items():
+            if c.get('wiki') and (not only or t in only) and (force or not (OUT / f'{t}.png').exists()):
+                clubs[t] = c['wiki']
+    imgs = lead_images(sorted(set(clubs.values())))
+    done, miss = 0, []
+    for t, title in sorted(clubs.items()):
+        try:
+            if t in FILE_OVR:
+                src, name = file_url(FILE_OVR[t]), FILE_OVR[t]
+            else:
+                src, name = imgs.get(title.replace('_', ' '), imgs.get(title, (None, None)))
+            if not src:
+                miss.append(t)
+                continue
+            # Wikimedia asks bots for thumbnails in its standard widths (originals get 429): a 500 px PNG is plenty for 192 px
+            if '/thumb/' not in src and src.lower().endswith(('.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp')):
+                base, fn = src.rsplit('/', 1)
+                src_t = base.replace('/wikipedia/en/', '/wikipedia/en/thumb/').replace('/wikipedia/commons/', '/wikipedia/commons/thumb/') + f'/{fn}/500px-{fn}' + ('.png' if fn.lower().endswith('.svg') else '')
+            else:
+                src_t = src
+            raw = get(src_t)
+            ext = 'png'
+            render(raw, ext, OUT / f'{t}.png', 192)
+            render(raw, ext, OUT / 's' / f'{t}.png', 48)
+            meta[t] = {'file': name, 'url': src, 'wiki': title}
+            done += 1
+            time.sleep(1)
+        except Exception as ex:
+            print(f'{t}: {ex}')
+            miss.append(t)
+    meta_p.write_text(json.dumps(meta, ensure_ascii=False, indent=0, sort_keys=True))
+    print(f'crests: {done} saved, missing {len(miss)}: {" ".join(miss)}')
+
+
+if __name__ == '__main__':
+    main()

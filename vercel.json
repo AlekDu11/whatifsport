@@ -49,7 +49,7 @@
       ]
     },
     {
-      "source": "/(kits|flags|logos|fonts)/(.*)",
+      "source": "/(kits|crests|flags|logos|fonts)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

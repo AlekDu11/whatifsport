@@ -4448,8 +4448,9 @@ def lg_kit_svg(t, small=False):
 
 
 def lg_badge(t, size=20):
-    """Club badge: our kit-colour shield (dist/kits/<id>.svg) — club crests are trademarks, so we don't copy them."""
-    return f'<img class="kitb" src="/kits/{"s/" if size <= 20 else ""}{t}.svg" width="{size}" height="{round(size * 1.12)}" alt="" loading="lazy">'
+    """Club crest (owner 21.12: real crests): src/crests/<id>.png 192 px, src/crests/s/<id>.png 48 px for small badges
+    (scripts/fetch_crests.py; clubs without a crest get our kit-colour shield in the same files)."""
+    return f'<img class="kitb" src="/crests/{"s/" if size <= 24 else ""}{t}.png" width="{size}" height="{size}" alt="" loading="lazy">'
 
 
 def lg_link(t, badge=True):
@@ -5754,7 +5755,7 @@ def lg_path_chart(code, lab, focus=None):
         last_i, last_p = pts[-1]
         lx, ly = W - R + 14, Y(last_p)
         big = 24 if on else 20
-        lab_ = f'<image href="/kits/{t}.svg" x="{lx:.0f}" y="{ly - big / 2:.0f}" width="{big}" height="{big}"><title>{e(lg_name(t))}</title></image>'
+        lab_ = f'<image href="/crests/s/{t}.png" x="{lx:.0f}" y="{ly - big / 2:.0f}" width="{big}" height="{big}"><title>{e(lg_name(t))}</title></image>'
         if not focus:
             lab_ += f'<text x="{lx + big + 8:.0f}" y="{ly + 5:.0f}" font-size="14" fill="#E8ECF1">{e(lg_name(t))}</text>'
         else:
@@ -6544,7 +6545,7 @@ def now_json():
             t = r[0]
             nx = [f for f in LG[code]['fixtures'] if t in (f[2], f[3]) and f[0] >= TODAY]
             nxt = f'{when(nx[0][0], nx[0][1])}, {"вдома" if nx[0][2] == t else "у гостях"} проти «{lg_name(nx[0][3] if nx[0][2] == t else nx[0][2])}»' if nx else ''
-            out[t] = {'name': lg_name(t), 'place': i, 'pts': r[7], 'gap': rows_[0][7] - r[7], 'next': nxt, 'crest': f'/kits/{t}.svg', 'color': lg_kit_col(t),
+            out[t] = {'name': lg_name(t), 'place': i, 'pts': r[7], 'gap': rows_[0][7] - r[7], 'next': nxt, 'crest': f'/crests/{t}.png', 'color': lg_kit_col(t),
                       'url': lg_url(t), 'lg': LGM[code]['short']}
     return json.dumps(out, ensure_ascii=False, separators=(',', ':'))
 
@@ -6814,6 +6815,8 @@ def main():
         shutil.copytree(ROOT / 'src/logos', DIST / 'logos')
     if (ROOT / 'src/flags').exists():
         shutil.copytree(ROOT / 'src/flags', DIST / 'flags')
+    if (ROOT / 'src/crests').exists():
+        shutil.copytree(ROOT / 'src/crests', DIST / 'crests')
     H2H_PAIRS.update(h2h_pairs())
     MATCHES_ = match_list()
     MATCH_SET.update(MATCHES_)
