@@ -6337,6 +6337,7 @@ def eu_table_html(code, ms, hl):
 
 
 EU_EXTRA = {}
+AWAY_WIN = set()
 
 
 def eu_ties(ms):
@@ -6359,6 +6360,9 @@ def eu_ties(ms):
                 win = a[3] if x > y else a[4]
             elif b[7] is not None:
                 win = b[3] if b[7] > b[8] else b[4]
+            elif b[0] < '2021-07-01' and b[6] != a[6]:   # away goals (abolished by UEFA in 2021)
+                win = a[3] if b[6] > a[6] else a[4]
+                AWAY_WIN.add((a[0], a[3], a[4]))
         if len(legs) > 2:
             EU_EXTRA[(a[0], a[3], a[4])] = legs[2:]          # replays (1950s–70s)
         wt = next((m[14] for m in legs if len(m) > 14 and m[14]), '')
@@ -6403,6 +6407,8 @@ def eu_tie_html(a, b, win, hl):
         note.append('після додаткового часу')
     if pens:
         note.append('по пенальті')
+    elif (a[0], a[3], a[4]) in AWAY_WIN:
+        note.append('за голами на виїзді')
     gl = []
     for m in legs:
         x = [y for y in (eu_goal_line(m[9], m[5]) if m[5] is not None else '', eu_goal_line(m[10], m[6]) if m[5] is not None else '') if y]
