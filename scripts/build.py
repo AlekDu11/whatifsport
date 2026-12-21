@@ -6174,14 +6174,14 @@ def eu_pname(g):
 
 
 def eu_goal_line(gl, n):
-    """Scorers of one side, only when the list adds up to the score (Wikipedia sometimes lags)."""
+    """Scorers of one side, only when the list adds up to the score (Wikipedia sometimes lags); «Ямал 7′, 45+1′» for repeats."""
     if not gl or len(gl) != n:
         return ''
-    out = []
+    by = {}
     for g in gl:
-        nm_ = eu_pname(g)
-        out.append(f'{nm_} {g[1]}′' + (' (пен.)' if g[2] == 'pen' else ' (автогол)' if g[2] == 'og' else ''))
-    return ', '.join(out)
+        k = (eu_pname(g), g[2] == 'og')
+        by.setdefault(k, []).append(f'{g[1]}′' + (' пен.' if g[2] == 'pen' else ''))
+    return ', '.join(f'{nm_} {", ".join(ms)}' + (' (автогол)' if og else '') for (nm_, og), ms in by.items())
 
 
 def eu_row(m, focus=None):
