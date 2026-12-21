@@ -132,8 +132,13 @@ for _t in EU['clubs']:
         _uk_n[_u] += 1
 
 
+EU_UK_FIX = {'AEK Athens F.C.': 'АЕК Афіни', 'AEK Larnaca FC': 'АЕК Ларнака', 'Aris Thessaloniki F.C.': 'Аріс Салоніки', 'Aris Limassol FC': 'Аріс Лімасол'}
+
+
 def eu_uk(title):
     """Ukrainian club name from Wikidata, unless two cup clubs share it (АЕК Афіни / АЕК Ларнака are both «АЕК» there)."""
+    if title in EU_UK_FIX:
+        return EU_UK_FIX[title]
     u = (EUN['clubs'].get(title) or ['', ''])[0]
     return u if u and _uk_n[u] == 1 else ''
 
