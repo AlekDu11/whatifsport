@@ -1446,7 +1446,7 @@ def team_page(tid, S, index):
     star = f'<button type="button" class="mystar" data-club="{tid}">☆ Мій клуб</button>' if current else ''
     style = f' style="--club:{col}"' if col else ''
     p.append(f'<section class="club-hero{" tinted" if col else ""}"{style}><div class="ch-top">{crest(tid, 84)}<div class="ch-t"><h1 class="h">{e(t["uk"])}</h1>'
-             f'<div class="sub">{e(sub)}</div>{note}</div>{star}</div>{tabnav}</section>')
+             f'<div class="sub">{e(sub)}</div>{note}</div>{star}</div>{tabnav}</section>' + (pause_box() if current else ''))
     # --- Огляд
     ov = []
     S_ = play_style(tid) if current else None
@@ -1687,13 +1687,29 @@ def league_intro(titles):
     return '<section class="card story">' + ''.join(f'<p>{e(x)}</p>' for x in ps) + '</section>'
 
 
-def tabbed(hero_inner, tabs, tint=None):
+def pause_box():
+    """«УПЛ на зимовій паузі» (owner 21.12): when the next UPL round is more than 14 days away. src/search.js counts the days
+    and removes it on the day of the round."""
+    if not FIXTURES or (date.fromisoformat(FIXTURES[0][0]) - date.fromisoformat(TODAY)).days <= 14:
+        return ''
+    d, _tm, _h, _a, rnd, _c = FIXTURES[0]
+    tours = int(rnd) - 1 if rnd else None
+    winter = date.fromisoformat(d).month in (1, 2, 3)
+    title = 'УПЛ на зимовій паузі' if winter else 'В УПЛ перерва'
+    left = (date.fromisoformat(d) - date.fromisoformat(TODAY)).days
+    return (f'<div class="pz" data-pause="{d}"><span class="pz-i">{"❄️" if winter else "⏸️"}</span><div><b>{title}</b>'
+            f'<p>Наступний тур, {rnd}-й, стартує {e(when(d))}, <span class="pz-days">через {left} {plural(left, "день", "дні", "днів")}</span>.'
+            + (f' Таблиця показує стан після {tours} {plural(tours, "туру", "турів", "турів")}.' if tours else '') + '</p>'
+            f'<div class="pz-l"><a href="/liha/anhliia/">АПЛ зараз</a><a href="/liha/ispaniia/">Ла Ліга</a><a href="/blog/fakty/">Цей день в історії</a><a href="/spytai/">Спитай</a></div></div></div>')
+
+
+def tabbed(hero_inner, tabs, tint=None, after_hero=''):
     """Hero with tab navigation + one pane per tab (all content stays in the HTML)."""
     tabs = [t for t in tabs if t[2]]
     nav = ('<nav class="ctabs" aria-label="Розділи">' + ''.join(f'<a href="#tab-{k}" data-tab-link="{k}"' + (' class="on"' if i == 0 else '') + f'>{e(lab)}</a>'
                                                             for i, (k, lab, _h) in enumerate(tabs)) + '</nav>') if len(tabs) > 1 else ''
     style = f' style="--club:{tint}"' if tint else ''
-    out = f'<section class="club-hero{" tinted" if tint else ""}"{style}>{hero_inner}{nav}</section>'
+    out = f'<section class="club-hero{" tinted" if tint else ""}"{style}>{hero_inner}{nav}</section>{after_hero}'
     for i, (k, _lab, html_) in enumerate(tabs):
         out += f'<div class="tabpane" id="tab-{k}" data-tab="{k}"' + ('' if i == 0 else ' hidden') + f'>{html_}</div>'
     return out
@@ -1765,7 +1781,7 @@ def season_page(label):
     reviews = ('<section class="posts" data-page="12">' + ''.join(post_card(a) for a in posts) + '</section>') if posts else ''
     tabs = [('tablytsia', 'Таблиця', main), ('matchi', 'Матчі', matches), ('hravtsi', 'Гравці', season_players_block() if cur else season_scorers_block(label)),
             ('shliakh', 'Шлях сезону', path_html), ('ohliady', 'Огляди турів', reviews)]
-    p.append(tabbed(hero, tabs))
+    p.append(tabbed(hero, tabs, after_hero=pause_box() if cur else ''))
     p.append(foot())
     return '\n'.join(p)
 
@@ -1807,7 +1823,7 @@ def league_page():
          crumbs(('Прем’єр-ліга', None))]
     p.append(f'''<section class="hero-league"><h1 class="h">Прем’єр-ліга України</h1><div class="sub">{len(SEASONS)} {plural(len(SEASONS), "сезон", "сезони", "сезонів")} з 1992 року ·
 <a href="/league/upl/{slug_season(CUR)}/">поточний сезон {e(CUR)} →</a></div></section>
-{league_intro(titles)}
+{pause_box()}{league_intro(titles)}
 <section><h2 class="h">Чемпіонські титули</h2><div class="grid">{cards}</div></section>
 <section class="card"><h2 class="h">Чемпіони і призери по сезонах</h2><div class="scroll"><table class="tbl"><thead><tr><th>Сезон</th><th>🥇 Чемпіон</th><th class="hide-s">🥈 Срібло</th><th class="hide-s">🥉 Бронза</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
 <div class="note mt8">З 2015/16 таблиці офіційні, з upl.ua. Раніше чемпіони за офіційними підсумками, призери розраховані з результатів.</div></section>
@@ -6539,7 +6555,7 @@ def now_json():
             d, tm, h, a, rnd, _c = nx[0]
             nxt = f'{when(d, tm)}, {"вдома" if h == t else "у гостях"} проти «{name(a if h == t else h)}»'
         gap = rows[0][7] - r[7]
-        out[t] = {'name': name(t), 'place': i, 'pts': r[7], 'gap': gap, 'next': nxt, 'crest': f'/logos/{t}.png' if (ROOT / f'src/logos/{t}.png').exists() else '',
+        out[t] = {'code': 'upl', 'name': name(t), 'place': i, 'pts': r[7], 'gap': gap, 'next': nxt, 'crest': f'/logos/{t}.png' if (ROOT / f'src/logos/{t}.png').exists() else '',
                   'color': COLORS.get(t, '#C6F432'), 'url': f'/team/{t}/', 'lg': 'УПЛ'}
     for code in LG:                     # foreign clubs: same card, our kit badge, link to /klub/
         rows_ = lg_table(code, lg_cur(code))
@@ -6547,7 +6563,7 @@ def now_json():
             t = r[0]
             nx = [f for f in LG[code]['fixtures'] if t in (f[2], f[3]) and f[0] >= TODAY]
             nxt = f'{when(nx[0][0], nx[0][1])}, {"вдома" if nx[0][2] == t else "у гостях"} проти «{lg_name(nx[0][3] if nx[0][2] == t else nx[0][2])}»' if nx else ''
-            out[t] = {'name': lg_name(t), 'place': i, 'pts': r[7], 'gap': rows_[0][7] - r[7], 'next': nxt, 'crest': f'/crests/{t}.png', 'color': lg_kit_col(t),
+            out[t] = {'code': code, 'lgloc': LGM[code]['short'] if code == 'eng' else lgn(code, 'loc'), 'name': lg_name(t), 'place': i, 'pts': r[7], 'gap': rows_[0][7] - r[7], 'next': nxt, 'crest': f'/crests/{t}.png', 'color': lg_kit_col(t),
                       'url': lg_url(t), 'lg': LGM[code]['short']}
     return json.dumps(out, ensure_ascii=False, separators=(',', ':'))
 
@@ -6633,6 +6649,52 @@ def days_json():
     return json.dumps({d: day_groups(d) for d in (shift(TODAY, k) for k in range(-HOME_DAYS, HOME_DAYS + 1))}, ensure_ascii=False, separators=(',', ':'))
 
 
+HM_LEAGUES = [('upl', 'ua', 'Україна · УПЛ')] + [(c, LG_COUNTRY[c][2], f'{LG_COUNTRY[c][0]} · {lgn(c)}') for c in LG_CODES]
+
+
+def home_matches():
+    """Home «Матчі»: Сьогодні · Результати · Завтра over UPL and the top-5 leagues. Built here for the first view and
+    search engines; src/search.js (wisHome) redraws it from data/tables.json, so it stays fresh between deploys."""
+    tom = shift(TODAY, 1)
+    def rows_of(code):
+        if code == 'upl':
+            ms = [m[:5] for m in DATA['matches'] if m[5] == 'upl' and m[3] is not None and m[0] >= shift(TODAY, -3)]
+            fx = [f[:4] for f in FIXTURES if f[0] <= shift(TODAY, 8)]
+            return ms, fx, name, lambda t: f'/team/{t}/', lambda t: crest(t, 16)
+        L = LG[code]
+        ms = [m[:5] for m in L['matches'] if m[0] >= shift(TODAY, -3)]
+        fx = [f[:4] for f in L['fixtures'] if TODAY <= f[0] <= shift(TODAY, 8)]
+        return ms, fx, lg_name, lg_url, lambda t: lg_badge(t, 16)
+    def row(lab, h, a, sc, nm, url, bd):
+        s_ = f'<span class="hm-s">{sc[0]}<br>{sc[1]}</span>' if sc else '<span class="hm-s hm-t">—</span>'
+        return (f'<div class="hm-row"><span class="hm-l">{e(lab)}</span><span class="hm-m"><a href="{url(h)}">{bd(h)}{e(nm(h))}</a>'
+                f'<a href="{url(a)}">{bd(a)}{e(nm(a))}</a></span>{s_}</div>')
+    panes = {'today': '', 'res': '', 'tom': ''}
+    for code, fl, lab in HM_LEAGUES:
+        if code != 'upl' and code not in LG:
+            continue
+        ms, fx, nm, url, bd = rows_of(code)
+        played = {(m[0], m[1], m[2]) for m in ms}
+        head_ = lambda extra='': f'<div class="hm-lg"><i class="fl f12 fl-{fl}"></i>{e(lab)}{extra}</div>'
+        t_ = [row(f[1] or '—', f[2], f[3], None, nm, url, bd) for f in fx if f[0] == TODAY and (f[0], f[2], f[3]) not in played]
+        t_ += [row('Кін.', m[1], m[2], (m[3], m[4]), nm, url, bd) for m in ms if m[0] == TODAY]
+        if t_:
+            panes['today'] += head_() + ''.join(t_)
+        r_ = sorted((m for m in ms if m[0] < TODAY), reverse=True)[:5]
+        if r_:
+            panes['res'] += head_() + ''.join(row(day(m[0], False), m[1], m[2], (m[3], m[4]), nm, url, bd) for m in r_)
+        w_ = [f for f in fx if f[0] == tom]
+        if w_:
+            panes['tom'] += head_() + ''.join(row(f[1] or '—', f[2], f[3], None, nm, url, bd) for f in w_)
+    empty = {'today': 'Сьогодні матчів у наших лігах немає.', 'res': 'Результатів за останні дні немає.', 'tom': 'Завтра матчів у наших лігах немає.'}
+    first = 'today' if panes['today'] else 'res'
+    tabs = ''.join(f'<button type="button" data-hm="{k}"{" class=on" if k == first else ""}>{lab}</button>'
+                   for k, lab in (('today', 'Сьогодні'), ('res', 'Результати'), ('tom', 'Завтра')))
+    body = ''.join(f'<div data-hmp="{k}"{"" if k == first else " hidden"}>{panes[k] or f"<p class=note>{empty[k]}</p>"}</div>' for k in panes)
+    return (f'<section class="card hm" id="home-matches" data-built="{TODAY}"><div class="hm-k">Матчі <a href="/liha/">усі ліги →</a></div>'
+            f'<div class="hm-tabs">{tabs}</div><div class="hm-body">{body}</div></section>')
+
+
 def home_page(stats):
     pinned = [(cflag(NT, 12), 'Україна · УПЛ', f'/league/upl/{slug_season(CUR)}/')]
     pinned += [(cflag(LG_COUNTRY[c][1], 12), f'{LG_COUNTRY[c][0]} · {lgn(c)}', lg_league_url(c)) for c in LG]
@@ -6675,20 +6737,19 @@ def home_page(stats):
     n_lg = sum(len(LG[c]['matches']) for c in LG)
     n_nt = len(INTL)
     y0 = min(m[0][:4] for m in DATA['matches'])
-    ask = ('<section class="card ask-hero" id="ask-box"><div class="ah-k">Спитай WhatIfSpot</div>'
-           f'<h2 class="ah-h">Будь-яке питання про футбол — відповідь з {num(n_ua + n_lg + n_nt)} матчів</h2>'
-           f'<p class="ah-sub">Пишіть як другові. Ми не вгадуємо: рахуємо з нашої бази й показуємо матчі, на яких тримається кожна цифра.</p>'
+    ask = ('<section class="card ask-hero ask-mini" id="ask-box"><div class="ah-k">Спитай WhatIfSpot</div>'
+           f'<h2 class="sr">Будь-яке питання про футбол: відповідь з {num(n_ua + n_lg + n_nt)} матчів</h2>'
            f'<form class="ask" id="ask" data-v="{e(DATA["last_match"])}" data-team=""><label class="sr" for="q">Питання</label>'
-           '<input id="q" name="q" autocomplete="off" placeholder="Ваше питання про футбол"><button type="submit">Спитати →</button></form>'
-           '<div class="exs"><button type="button" class="ex">Хто частіше вигравав у дербі Києва і Донецька в 2010-ті?</button>'
-           '<button type="button" class="ex">Найбільші перемоги Карпат</button><button type="button" class="ex">Арсенал проти Челсі вдома</button></div>'
-           '<div id="ans" class="ans" hidden></div><p class="ah-chat"><a href="/spytai/">Хочете розмову з уточненнями? Відкрийте чат «Спитай» →</a></p>'
-           f'<div class="ah-db"><span><b>{num(n_ua)}</b> матчів українських клубів з {y0}</span><span><b>{num(n_lg)}</b> матчів топ-5 ліг Європи</span>'
-           f'<span><b>{num(n_nt)}</b> матчів збірних з 1992</span><span><b>0</b> вигаданих цифр</span></div></section>')
-    main_ = f'<div class="fs-center">{ask}{main_}</div>'
+           '<input id="q" name="q" autocomplete="off" placeholder="Ваше питання"><button type="submit">Спитати</button></form>'
+           '<p class="note ah-ex">Наприклад: <button type="button" class="ex">Хто частіше вигравав у дербі Києва і Донецька в 2010-ті?</button></p>'
+           f'<div id="ans" class="ans" hidden></div><p class="note ah-db">Рахуємо з {num(n_ua + n_lg + n_nt)} матчів, від {y0} року. 0 вигаданих цифр. '
+           '<a href="/spytai/">Відкрити чат «Спитай» →</a></p></section>')
+    myclub = (f'<section class="card myclub mc-top" id="myclub-box"><div class="mc-empty"><div class="hm-k">Мій клуб</div>'
+              '<p>Оберіть свій клуб: тут буде його місце в таблиці й наступний матч.</p>'
+              '<button type="button" class="btn sm mc-open">Обрати клуб</button>'
+              f'<div class="picks" hidden>{picker}</div></div><div class="mc-full" hidden></div></section>')
+    main_ = f'<div class="fs-center">{myclub}{home_matches()}{ask}{main_}</div>'
     right = (f'<aside class="fs-right">'
-             f'<section class="card myclub" id="myclub-box"><div class="mc-empty"><h2 class="h">Мій клуб</h2><p>Обери свій клуб — тут з’явиться його місце і наступний матч.</p>'
-             f'<div class="picks">{picker}</div></div><div class="mc-full" hidden></div></section>'
              f'<section class="card fresh"><div class="sec-head"><h2 class="h">Свіже</h2><a href="/blog/">Усі →</a></div>{fresh}</section></aside>')
     desc = ('Футбольна статистика українською: УПЛ з 1992 року, АПЛ, Ла Ліга, Серія A, Бундесліга, Ліга 1 і збірні. '
             'Таблиці, історія клубів, протистояння, аналітика — і «Спитай»: відповіді, пораховані з бази матчів.')
