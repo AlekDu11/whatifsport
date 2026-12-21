@@ -23,7 +23,7 @@ UA = {'User-Agent': 'WhatIfSpot/1.0 (https://whatif-sport.com; crest fetcher)'}
 # where the article's lead image is not the crest, name the Commons/enwiki file here
 FILE_OVR = {}
 # navy crests with no light rim, checked by eye on the dark site background (21.12)
-OUTLINE = {'luton-town', 'tottenham', 'modena'}
+OUTLINE = {'luton-town', 'tottenham', 'modena', 'eu-ararat-armenia', 'eu-zira'}
 
 
 def get(url, tries=4):
@@ -170,6 +170,8 @@ def main():
             name = FILE_OVR.get(t) or boxes.get(key) or boxes.get(title)
             if name:                                          # the infobox crest (usually a non-free SVG), as a 500 px thumbnail
                 src = thumb_url(name)
+            elif t.startswith('eu-'):                        # cup clubs: the infobox crest or nothing (a lead image can be a stadium photo)
+                src = None
             else:
                 src, name = imgs.get(key, imgs.get(title, (None, None)))
             if not src:
