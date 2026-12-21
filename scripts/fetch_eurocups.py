@@ -5,7 +5,7 @@ articles, score, penalties, scorers with minutes, stadium). We read the wikitext
 MediaWiki API (text CC BY-SA: credited on every page that uses it) and keep only facts:
   data/eurocups.json = {"updated", "seasons": {"2026-27": {"ucl": [match, …], "uel": […], "uecl": […]}}, "clubs": {wiki title: [label, country]}}
   match = [date, time_cet, stage, home_wiki, away_wiki, gh, ga, pen_h, pen_a, goals_h, goals_a, aet]
-  goals = [[scorer label, minute text, kind]] with kind '' | 'pen' | 'og' (an own goal sits on the side it counted for)
+  goals = [[scorer label, minute text, kind, enwiki article]] with kind '' | 'pen' | 'og' (an own goal sits on the side it counted for)
 Unplayed matches have gh = ga = None. Club titles are matched to our clubs by build.py (teams' «wiki» field).
 Run: python3 scripts/fetch_eurocups.py [season …]   (default: the current season and the one before)
 """
@@ -29,6 +29,15 @@ STAGE_UK = [  # heading text (lower case, startswith) → our stage code
     ('first qualifying', 'q1'), ('second qualifying', 'q2'), ('third qualifying', 'q3'), ('play-off', 'po'), ('playoff', 'po'),
     ('matchday', 'md'), ('round of 16', 'r16'), ('quarter', 'qf'), ('semi', 'sf'), ('final', 'f'),
 ]
+
+
+def club_id(title, label):
+    """Our id for a club that has no page of its own yet: a latin slug of its Wikipedia label («PSV Eindhoven» → psv-eindhoven).
+    build.py and fetch_crests.py use the same function, so crest files and badges line up."""
+    import unicodedata
+    t = unicodedata.normalize('NFKD', label or title).encode('ascii', 'ignore').decode().lower()
+    t = re.sub(r'\(.*?\)', '', t)
+    return 'eu-' + re.sub(r'[^a-z0-9]+', '-', t).strip('-')
 
 
 def get(url, tries=4):
@@ -82,8 +91,9 @@ def team(txt):
 def goals(txt):
     out = []
     for line in re.findall(r'^\*(.*)$', txt, re.M):
-        who = re.search(r'\[\[(?:[^|\]]+\|)?([^\]]+)\]\]', line)
-        name = who.group(1).strip() if who else re.sub(r'\{\{.*?\}\}', '', line).strip()
+        who = re.search(r'\[\[([^|\]]+)(?:\|([^\]]+))?\]\]', line)
+        name = (who.group(2) or who.group(1)).strip() if who else re.sub(r'\{\{.*?\}\}', '', line).strip()
+        art = who.group(1).strip() if who else ''          # the player's article, for his Ukrainian name (fetch_euro_names.py)
         for g in re.findall(r'\{\{goal\|([^}]*)\}\}', line):
             parts = [p.strip() for p in g.split('|')]
             # {{goal|21}} · {{goal|20||22}} (two goals) · {{goal|45+2|pen}} · {{goal|60|o.g.}}
@@ -93,7 +103,7 @@ def goals(txt):
                 kind = parts[i + 1] if i + 1 < len(parts) else ''
                 if mi and re.match(r'^\d', mi):
                     k = 'pen' if kind.startswith('pen') else 'og' if kind.startswith('o') else ''
-                    out.append([name, mi, k])
+                    out.append([name, mi, k, art])
                 i += 2
     return out
 

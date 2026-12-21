@@ -149,6 +149,18 @@ def main():
         for t, c in json.loads(f.read_text())['teams'].items():
             if c.get('wiki') and (not only or t in only) and (force or not (OUT / f'{t}.png').exists()):
                 clubs[t] = c['wiki']
+    # clubs of the European cups that are not in our leagues (data/eurocups.json): ids «eu-<slug>» (fetch_eurocups.club_id)
+    eu_p = ROOT / 'data/eurocups.json'
+    if eu_p.exists():
+        import sys as _s
+        _s.path.insert(0, str(ROOT / 'scripts'))
+        from fetch_eurocups import club_id
+        ours = {c.get('wiki', '').replace('_', ' ') for f in (ROOT / 'data/leagues').glob('*_teams.json')
+                for c in json.loads(f.read_text())['teams'].values()}
+        for title, (label, cc) in json.loads(eu_p.read_text())['clubs'].items():
+            t = club_id(title, label)
+            if title not in ours and cc != 'UKR' and 'Ukrain' not in title and (not only or t in only) and (force or not (OUT / f'{t}.png').exists()):
+                clubs[t] = title
     imgs = lead_images(sorted(set(clubs.values())))
     boxes = infobox_files(sorted(set(clubs.values())))
     done, miss = 0, []
