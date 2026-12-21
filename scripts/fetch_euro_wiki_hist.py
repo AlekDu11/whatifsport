@@ -37,7 +37,8 @@ def titles(code, y):
             'knockout phase', 'knockout stage', 'league phase')] + [f'{y + 1} UEFA Champions League final']
     if code == 'uel':
         if y <= 2008:
-            return [f'{L} UEFA Cup'] + [f'{L} UEFA Cup {p}' for p in ('qualifying rounds', 'qualifying round', 'first round', 'group stage', 'knockout stage')] \
+            return [f'{L} UEFA Cup'] + [f'{L} UEFA Cup {p}' for p in ('qualifying rounds', 'qualifying round', 'first round', 'second round', 'third round',
+                                                                    'fourth round', 'final phase', 'group stage', 'knockout stage')] \
                 + [f'{y + 1} UEFA Cup final']
         return [f'{L} UEFA Europa League'] + [f'{L} UEFA Europa League {p}' for p in (
             'qualifying phase and play-off round', 'qualifying rounds', 'qualifying', 'group stage', 'knockout phase', 'knockout stage', 'league phase')] \
@@ -79,9 +80,13 @@ def fetch(ts, data):
             continue
         xs = fe.parse(w)
         data['pages'][t] = len(xs)
+        tail = t.lower().rsplit(' cup ', 1)[-1] if ' cup ' in t.lower() else ''
+        by_title = fe.stage_of(tail) if tail and tail not in ('final phase', 'group stage', 'knockout stage') else ''
         for x in xs:
             if 'final' in t.lower() and t[:4].isdigit() and not x['m'][2]:
                 x['m'][2] = 'f'
+            if not x['m'][2] and by_title:               # «2001–02 UEFA Cup first round»: one round per article, ties as headings
+                x['m'][2] = by_title
             k = (x['m'][0], x['m'][3], x['m'][4])
             if k in seen:
                 continue
@@ -92,7 +97,20 @@ def fetch(ts, data):
                 if not old or (not old[1] and v[1]):
                     data['clubs'][c] = [old[0] if old else v[0], v[1] or (old[1] if old else '')]
         print(f'  {t}: {len(xs)}')
-    return sorted(ms)
+    return replays(sorted(ms))
+
+
+def replays(ms):
+    """Old cups settled a level tie with a «Play-off» match: give it the round of the pair's earlier legs."""
+    rnd = {}
+    for m in ms:
+        if m[2] not in ('po', ''):
+            rnd[frozenset((m[3], m[4]))] = m[2]
+    for m in ms:
+        k = frozenset((m[3], m[4]))
+        if m[2] in ('po', '') and k in rnd:
+            m[2] = rnd[k]
+    return ms
 
 
 def main():
