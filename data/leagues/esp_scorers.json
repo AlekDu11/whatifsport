@@ -20,7 +20,7 @@
 "title": "Kylian Mbappé",
 "club": "real-madrid",
 "club_en": "Real Madrid",
-"goals": 15,
+"goals": 17,
 "nat": "France",
 "uk": "Кіліан Мбаппе",
 "cc": "fr"
@@ -75,13 +75,35 @@
 "title": "Roberto Fernández (footballer, born 2002)",
 "club": "espanyol",
 "club_en": "Espanyol",
-"goals": 8,
+"goals": 9,
 "nat": "Spain",
 "uk": "Роберто Фернандес",
 "cc": "es"
 },
 {
 "rank": 7,
+"name": "Adrián Niño",
+"title": "Adrián Niño",
+"club": null,
+"club_en": "Málaga",
+"goals": 9,
+"nat": "Spain",
+"uk": "Адріан Ніньйо",
+"cc": "es"
+},
+{
+"rank": 9,
+"name": "Lucas Boyé",
+"title": "Lucas Boyé",
+"club": null,
+"club_en": "Alavés",
+"goals": 8,
+"nat": "Argentina",
+"uk": "Лукас Боє",
+"cc": "ar"
+},
+{
+"rank": 9,
 "name": "Álex Grimaldo",
 "title": "Álex Grimaldo",
 "club": "atletico-madrid",
@@ -93,58 +115,14 @@
 },
 {
 "rank": 9,
-"name": "Pierre-Emerick Aubameyang",
-"title": "Pierre-Emerick Aubameyang",
-"club": null,
-"club_en": "Deportivo La Coruña",
-"goals": 7,
-"nat": "Gabon",
-"uk": "П'єр-Емерік Обамеянг",
-"cc": "ga"
-},
-{
-"rank": 9,
-"name": "Álex Baena",
-"title": "Álex Baena",
-"club": "atletico-madrid",
-"club_en": "Atlético Madrid",
-"goals": 7,
-"nat": "Spain",
-"uk": "Алекс Баена",
-"cc": "es"
-},
-{
-"rank": 9,
-"name": "Lucas Boyé",
-"title": "Lucas Boyé",
-"club": null,
-"club_en": "Alavés",
-"goals": 7,
-"nat": "Argentina",
-"uk": "Лукас Боє",
-"cc": "ar"
-},
-{
-"rank": 9,
-"name": "Sergio Camello",
-"title": "Sergio Camello",
-"club": "rayo-vallecano",
-"club_en": "Rayo Vallecano",
-"goals": 7,
-"nat": "Spain",
-"uk": "Серхіо Камельйо",
-"cc": "es"
-},
-{
-"rank": 9,
-"name": "Adrián Niño",
-"title": "Adrián Niño",
-"club": null,
-"club_en": "Málaga",
-"goals": 7,
-"nat": "Spain",
-"uk": "Адріан Ніньйо",
-"cc": "es"
+"name": "Georges Mikautadze",
+"title": "Georges Mikautadze",
+"club": "villarreal",
+"club_en": "Villarreal",
+"goals": 8,
+"nat": "Georgia (country)",
+"uk": "Мікаутадзе Жорж",
+"cc": "ge"
 }
 ]
 }
