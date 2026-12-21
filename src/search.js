@@ -376,9 +376,35 @@ window.wisRecent = function () {
         el.innerHTML = '<div class="mx-score">' + gh + '<i>:</i>' + ga + '</div><div class="mx-st">Кінець матчу · повна статистика з’явиться з оновленням сайту</div>';
       }
     });
+    // UPL «Матчі УПЛ» box: a finished row leaves «Найближчі» and goes to the top of «Результати»
+    const nextP = document.querySelector('[data-mpane="next"]'), lastP = document.querySelector('[data-mpane="last"]');
+    if (nextP && lastP) {
+      Array.from(nextP.querySelectorAll('.mrow[data-st="fin"]')).forEach((r) => {
+        let dh = r.previousElementSibling;
+        while (dh && !dh.classList.contains('mday')) dh = dh.previousElementSibling;
+        const anchor = lastP.querySelector('.lg-h');
+        const first = anchor ? anchor.nextElementSibling : lastP.firstElementChild;
+        if (dh && !(first && first.classList.contains('mday') && first.textContent === dh.textContent)) {
+          lastP.insertBefore(dh.cloneNode(true), first);
+        }
+        const at = anchor ? anchor.nextElementSibling : lastP.firstElementChild;
+        lastP.insertBefore(r, at && at.classList.contains('mday') ? at.nextSibling : at);
+      });
+      nextP.querySelectorAll('.mday').forEach((d) => { const n = d.nextElementSibling; if (!n || !n.classList.contains('mrow')) d.remove(); });
+    }
   }).catch(() => { /* no file — rows stay as they were */ });
 };
 window.wisRecent();
+
+/* UPL club page «Наступні матчі»: a fixture with a final score in data/recent.json is hidden (the score is in the results above). */
+(function () {
+  const fx = Array.from(document.querySelectorAll('[data-fx]'));
+  if (!fx.length) return;
+  fetch('https://raw.githubusercontent.com/AlekDu11/whatifsport/main/data/recent.json?v=' + Math.floor(Date.now() / 6e5)).then((r) => r.json()).then((j) => {
+    const done = new Set((j.m || []).filter((m) => m[3] !== null && m[3] !== undefined).map((m) => m[0] + '|' + m[1] + '|' + m[2]));
+    fx.forEach((el) => { if (done.has(el.dataset.fx)) el.hidden = true; });
+  }).catch(() => {});
+})();
 
 
 /* Tables between the weekly deploys: every current-season table carries data-tbl="league|all|home|away" and data-cols. The bot
@@ -485,7 +511,8 @@ window.wisLists = function () {
     const day = (d) => +d.slice(8) + ' ' + MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4);
     const today = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Kyiv' }).slice(0, 10);
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const link = (L, t) => '<a class="lgl" href="/klub/' + t + '/"><img class="kitb" src="/kits/' + t + '.svg" width="18" height="20" alt="" loading="lazy">' + esc((L.nm || {})[t] || t) + '</a>';
+    const link = (L, t) => L === j.lg.upl ? '<a class="lgl" href="/team/' + t + '/">' + esc((L.nm || {})[t] || t) + '</a>'
+      : '<a class="lgl" href="/klub/' + t + '/"><img class="kitb" src="/kits/s/' + t + '.svg" width="18" height="20" alt="" loading="lazy">' + esc((L.nm || {})[t] || t) + '</a>';
     const played = (L) => { const p = {}; L.ms.forEach((m) => { p[m[0] + '|' + m[1] + '|' + m[2]] = m; p[m[1] + '|' + m[2]] = (p[m[1] + '|' + m[2]] || 0) + 1; }); return p; };
     // a fixture is gone once that pairing has a result on or after its date (dates of postponed games move)
     const open = (L, P) => (L.fx || []).filter((f) => f[0] >= today && !P[f[0] + '|' + f[2] + '|' + f[3]] && !L.ms.some((m) => m[1] === f[2] && m[2] === f[3] && m[0] >= f[0]));
@@ -525,7 +552,7 @@ window.wisLists = function () {
       if (!L.ms.some((m) => m[1] === h && m[2] === a && m[0] >= d)) return;     // still to be played: the built card stays
       const last = L.ms.filter((m) => m[1] === t || m[2] === t).slice(-1)[0];
       const nx = open(L, played(L)).filter((f) => f[2] === t || f[3] === t)[0];
-      const b = (x) => '<div><img class="kitb" src="/kits/' + x + '.svg" width="26" height="29" alt=""><b>' + esc((L.nm || {})[x] || x) + '</b></div>';
+      const b = (x) => '<div>' + (code === 'upl' ? '<img class="crest" src="/logos/' + x + '.png" width="26" height="26" alt="">' : '<img class="kitb" src="/kits/' + x + '.svg" width="26" height="29" alt="">') + '<b>' + esc((L.nm || {})[x] || x) + '</b></div>';
       el.innerHTML = (nx ? '<div class="k-acc">Наступний матч</div><div class="nm2">' + b(nx[2]) + b(nx[3]) + '</div><div class="note">' + day(nx[0]) + (nx[1] ? ' · ' + esc(nx[1]) : '') + ' · ' + (nx[2] === t ? 'вдома' : 'у гостях') + '</div>' : '<div class="k-acc">Наступний матч</div><p class="note">Дата наступного матчу ще не відома.</p>')
         + (last ? '<p class="note">Останній матч: ' + day(last[0]) + ', ' + link(L, last[1]) + ' <b>' + last[3] + ':' + last[4] + '</b> ' + link(L, last[2]) + '</p>' : '');
       el.dataset.fresh = j.updated || '';
@@ -564,3 +591,13 @@ document.addEventListener('click', function (ev) {
     box.hidden = false;
   }).catch(() => { /* nothing new */ });
 })();
+
+
+/* «Копіювати» buttons: [data-copy="#id"] copies that element's text (the /ai/ page's connector URL). */
+document.addEventListener('click', function (ev) {
+  const b = ev.target.closest && ev.target.closest('[data-copy]');
+  if (!b) return;
+  const el = document.querySelector(b.dataset.copy);
+  if (!el || !navigator.clipboard) return;
+  navigator.clipboard.writeText(el.textContent.trim()).then(function () { const t = b.textContent; b.textContent = 'Скопійовано'; setTimeout(function () { b.textContent = t; }, 1500); });
+});

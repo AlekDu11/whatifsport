@@ -192,6 +192,10 @@ nav.top{flex-wrap:nowrap}.logo{flex:0 0 auto}
   .menu{order:3;flex:1 1 100%;overflow-x:auto;gap:2px;margin:0 -4px;padding-bottom:2px}
   .dd{position:static}.dd-menu{left:12px;right:12px;min-width:0}
   .dd-top{font-size:14px;padding:8px 10px}
+  /* phones: «Спитай» first as a lime pill, and a fade on the right edge says the row scrolls */
+  .menu{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);scrollbar-width:none}
+  .menu::-webkit-scrollbar{display:none}
+  .menu .dd-top.solo{order:-1;background:var(--acc);color:#0B0E13;margin-right:4px}
 }
 .dd:nth-of-type(3) .dd-menu{left:auto;right:0}
 .hero-h2h{display:flex;align-items:center;justify-content:center;gap:24px;padding:18px 0 22px;text-align:center}

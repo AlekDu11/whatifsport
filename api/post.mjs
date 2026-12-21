@@ -5,11 +5,11 @@ const RAW = 'https://raw.githubusercontent.com/AlekDu11/whatifsport/main/live/';
 
 export default async function handler(req, res) {
   const q = req.query || {};
-  const sm = q.sm === '1';
+  const sm = q.sm === '1' || q.sm === 'news';
   const slug = String(q.s || '');
   if (!sm && !/^[a-z0-9][a-z0-9-]{2,150}$/.test(slug)) return notFound(res);
   try {
-    const r = await fetch(RAW + (sm ? 'sitemap-new.xml' : `blog/${slug}.html`));
+    const r = await fetch(RAW + (sm ? (q.sm === 'news' ? 'sitemap-news.xml' : 'sitemap-new.xml') : `blog/${slug}.html`));
     if (!r.ok) return sm ? empty(res) : notFound(res);
     const body = await r.text();
     res.setHeader('Content-Type', sm ? 'application/xml; charset=utf-8' : 'text/html; charset=utf-8');
