@@ -157,7 +157,11 @@ def main():
         from fetch_eurocups import club_id
         ours = {c.get('wiki', '').replace('_', ' ') for f in (ROOT / 'data/leagues').glob('*_teams.json')
                 for c in json.loads(f.read_text())['teams'].values()}
-        for title, (label, cc) in json.loads(eu_p.read_text())['clubs'].items():
+        cl = json.loads(eu_p.read_text())['clubs']
+        wp = ROOT / 'data/eurocups_wiki.json'
+        if wp.exists():
+            cl = {**json.loads(wp.read_text())['clubs'], **cl}
+        for title, (label, cc) in cl.items():
             t = club_id(title, label)
             if title not in ours and cc != 'UKR' and 'Ukrain' not in title and (not only or t in only) and (force or not (OUT / f'{t}.png').exists()):
                 clubs[t] = title

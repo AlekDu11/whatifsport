@@ -129,8 +129,27 @@ for _m in DATA['matches']:
 # History before 2025/26 (scripts/fetch_euro_history.py: engsoccerdata 1955–2011, openfootball 2011–2025): tournament
 # pages only. Ukrainian clubs' own cup matches already come from the archive, so this is not merged into DATA.
 EUH = load('eurocups_hist.json', {'seasons': {}, 'clubs': {}})
-EU_ALL = {**EUH['seasons'], **EU['seasons']}
-EU['seasons_titles'] = {t for c in EU['seasons'].values() for ms in c.values() for m in ms for t in (m[3], m[4])}
+EUW = load('eurocups_wiki.json', {'seasons': {}, 'clubs': {}})      # scripts/fetch_euro_wiki_hist.py: every past season, with scorers
+EU_ALL = {k: dict(v) for k, v in EUH['seasons'].items()}
+EU_SRC = {}                                   # (season, code) → 'wiki' | 'hist'
+for _k, _v in EUH['seasons'].items():
+    for _c in _v:
+        EU_SRC[(_k, _c)] = 'hist'
+for _k, _v in EUW['seasons'].items():
+    for _c, _ms in _v.items():
+        _h = EUH['seasons'].get(_k, {}).get(_c, [])
+        _hf = any(m[2] == 'f' for m in _h)
+        # Wikipedia wins when it is as complete as the results-only source (it has scorers and times)
+        if not _h or (len(_ms) >= .9 * len(_h) and (any(m[2] == 'f' for m in _ms) or not _hf)):
+            EU_ALL.setdefault(_k, {})[_c] = _ms
+            EU_SRC[(_k, _c)] = 'wiki'
+for _t, _v in EUW['clubs'].items():
+    EU['clubs'].setdefault(_t, _v)
+for _k, _v in EU['seasons'].items():
+    EU_ALL.setdefault(_k, {}).update(_v)
+    for _c in _v:
+        EU_SRC[(_k, _c)] = 'live'
+EU['seasons_titles'] = {t for src in (EU['seasons'], EUW['seasons']) for c in src.values() for ms in c.values() for m in ms for t in (m[3], m[4])}
 for _t, _v in EUH['clubs'].items():
     EU['clubs'].setdefault(_t, _v)
 EUN = load('euro_names.json', {'clubs': {}, 'players': {}})
@@ -6085,11 +6104,13 @@ def table_centre(ms, nm, ht, scorers='', hl=(), note='', ht_src='', main_html=No
 # ====================================================================== European cups (owner 21.12)
 EU_META = {'ucl': ('liha-chempioniv', 'Ліга чемпіонів', 'Ліги чемпіонів', 'Лізі чемпіонів'),
            'uel': ('liha-yevropy', 'Ліга Європи', 'Ліги Європи', 'Лізі Європи'),
-           'uecl': ('liha-konferentsii', 'Ліга конференцій', 'Ліги конференцій', 'Лізі конференцій')}
-EU_STAGE = {'pr': 'Попередній раунд', 'r1': '1-й раунд', 'r2': '2-й раунд', 'r32': '1/16 фіналу', 'q1': '1-й кваліфікаційний раунд', 'q2': '2-й кваліфікаційний раунд', 'q3': '3-й кваліфікаційний раунд', 'po': 'Раунд плей-оф',
+           'uecl': ('liha-konferentsii', 'Ліга конференцій', 'Ліги конференцій', 'Лізі конференцій'),
+           'cwc': ('kubok-kubkiv', 'Кубок кубків', 'Кубка кубків', 'Кубку кубків'),
+           'fairs': ('kubok-yarmarkiv', 'Кубок ярмарків', 'Кубка ярмарків', 'Кубку ярмарків')}
+EU_STAGE = {'pr': 'Попередній раунд', 'r1': '1-й раунд', 'r2': '2-й раунд', 'r3': '3-й раунд', 'r4': '4-й раунд', 'r32': '1/16 фіналу', 'q1': '1-й кваліфікаційний раунд', 'q2': '2-й кваліфікаційний раунд', 'q3': '3-й кваліфікаційний раунд', 'po': 'Раунд плей-оф',
             'kpo': 'Плей-оф за вихід у 1/8 фіналу', 'r16': '1/8 фіналу', 'qf': 'Чвертьфінал', 'sf': 'Півфінал', 'f': 'Фінал'}
 EU_QUAL = ('pr', 'q1', 'q2', 'q3', 'po')
-EU_KO = ('r1', 'r2', 'r32', 'kpo', 'r16', 'qf', 'sf', 'f')
+EU_KO = ('r1', 'r2', 'r3', 'r4', 'r32', 'kpo', 'r16', 'qf', 'sf', 'f')
 EUNAME = {}
 LG_BY_WIKI = {}
 for _c in LG:
@@ -6107,7 +6128,7 @@ def eu_range(a, b):
     return f'{day(a, False)} – {day(b, False)}'
 
 
-EU_SHORT = {'pr': 'Попер. раунд', 'r1': '1-й раунд', 'r2': '2-й раунд', 'r32': '1/16 фіналу', 'q1': '1-й кв. раунд', 'q2': '2-й кв. раунд', 'q3': '3-й кв. раунд', 'po': 'Плей-оф кв.', 'kpo': 'Плей-оф', 'r16': '1/8 фіналу',
+EU_SHORT = {'pr': 'Попер. раунд', 'r1': '1-й раунд', 'r2': '2-й раунд', 'r3': '3-й раунд', 'r4': '4-й раунд', 'r32': '1/16 фіналу', 'q1': '1-й кв. раунд', 'q2': '2-й кв. раунд', 'q3': '3-й кв. раунд', 'po': 'Плей-оф кв.', 'kpo': 'Плей-оф', 'r16': '1/8 фіналу',
             'qf': '1/4 фіналу', 'sf': '1/2 фіналу', 'f': 'Фінал'}
 
 
@@ -6447,6 +6468,14 @@ def eu_status(code, ms):
     return 'Кваліфікація'
 
 
+def eu_name(code, sk):
+    if code == 'ucl' and sk < '1992':
+        return 'Кубок чемпіонів'
+    if code == 'uel' and sk < '2009':
+        return 'Кубок УЄФА'
+    return EU_META[code][1]
+
+
 def eu_final(code, sk):
     """(winner title, loser title, score text) of a season's final, or None."""
     fm = [m for m in eu_matches(code, sk) if m[2] == 'f' and m[5] is not None]
@@ -6464,9 +6493,18 @@ def eu_final(code, sk):
         txt += f', пен. {last[7] if w == last[3] else last[8]}:{last[8] if w == last[3] else last[7]}'
     elif last[11]:
         txt += ' д. ч.'
-    if len(legs) > 1:
-        txt += ' (перегравання)' if len(legs) > 1 and all(m[2] == 'f' for m in legs) and len({m[3] for m in legs}) == 1 else ''
+    if len(legs) == 2 and legs[0][3] != legs[1][3]:            # two-legged finals (UEFA Cup until 1997, Fairs Cup)
+        wid = w
+        x = sum(m[5] if m[3] == wid else m[6] for m in legs)
+        y = sum(m[6] if m[3] == wid else m[5] for m in legs)
+        txt = f'{legs[0][5]}:{legs[0][6]} і {legs[1][5]}:{legs[1][6]}, сумарно {x}:{y}'
+    elif len(legs) > 1:
+        txt += ' (перегравання)'
     return wt, lt, txt
+
+
+EU_ARCH_NOTE = {'ucl': 'До 1992/93 турнір називався Кубком європейських чемпіонів.', 'uel': 'До 2009/10 турнір називався Кубком УЄФА; до 1971 його попередником був Кубок ярмарків.',
+                'cwc': 'Кубок володарів кубків розігрували з 1960/61 по 1998/99.', 'fairs': 'Кубок ярмарків розігрували з 1955 по 1971 рік; потім його замінив Кубок УЄФА.'}
 
 
 def eu_archive(code):
@@ -6481,8 +6519,7 @@ def eu_archive(code):
     tops = ('<section class="card"><h2 class="h">Найбільше перемог</h2><ol class="eu-top">' + ''.join(f'<li><b>{e(n)}</b> <span class="note">{k}</span></li>' for n, k in top) + '</ol></section>') if top else ''
     return (f'{tops}<section class="card"><h2 class="h">Усі сезони й фінали</h2><div class="scroll"><table class="tbl lgt eu-arch"><thead><tr><th>Сезон</th><th>Переможець</th>'
             f'<th class="hide-s">Фінал з</th><th class="n">Рахунок</th></tr></thead><tbody>{rows}</tbody></table></div>'
-            '<p class="note">До 1992/93 турнір називався Кубком європейських чемпіонів. Ліга Європи в архіві з 2020/21, Ліга конференцій з 2021/22. '
-            'Джерела архіву: engsoccerdata (до 2010/11), openfootball (2011/12–2024/25, CC0), англійська Вікіпедія (з 2025/26). '
+            f'<p class="note">{EU_ARCH_NOTE.get(code, "")} Джерела: англійська Вікіпедія (статті сезонів, CC BY-SA), для частини старих сезонів engsoccerdata та openfootball (CC0). '
             'Матчі українських клубів у єврокубках з 1967 року є на сторінках клубів.</p></section>')
 
 
@@ -6559,9 +6596,8 @@ def eu_season_page(code, sk):
     others = [s for s in eu_seasons(code) if s != sk]
     tabs.append(('arkhiv', 'Архів', eu_archive(code)))
     status = eu_status(code, ms)
-    if code == 'ucl' and sk < '1992':
-        nm_ = 'Кубок чемпіонів'
-    hist_ = sk in EUH['seasons'] and sk not in EU['seasons']
+    nm_ = eu_name(code, sk)
+    hist_ = EU_SRC.get((sk, code)) == 'hist'
     src_ = ('engsoccerdata (рахунки й пари, GPL)' if sk < '2011' else 'openfootball (CC0)') if hist_ else ''
     sc_note = 'Голів і бомбардирів для цього сезону в нашому джерелі немає.' if hist_ else ''
     hero = (f'<div class="ch-top"><span class="eu-cup">🏆</span><div class="ch-t"><h1 class="h">{nm_} {lab}</h1><div class="sub">{e(status)}</div>'
@@ -6579,10 +6615,21 @@ def eu_season_page(code, sk):
 
 
 def eu_index_page():
-    cards = ''
+    cards, old_ = '', ''
     for code, (slug, nm_, _g, _l) in EU_META.items():
         sk = eu_cur(code)
         if not sk:
+            continue
+        if code in ('cwc', 'fairs'):                   # finished competitions: an archive card
+            ss = eu_seasons(code)
+            wins = defaultdict(int)
+            for s_ in ss:
+                fx = eu_final(code, s_)
+                if fx:
+                    wins[eu_club(fx[0])[1]] += 1
+            best = sorted(wins.items(), key=lambda kv: -kv[1])[:3]
+            old_ += (f'<section class="card eu-card"><a class="k-acc" href="{eu_url(code)}#tab-arkhiv">{nm_} →</a><div class="sub">{len(ss)} {plural(len(ss), "сезон", "сезони", "сезонів")}, '
+                     f'{eu_lab(ss[-1])}–{eu_lab(ss[0])}</div>' + (f'<p class="note">Найбільше перемог: ' + ', '.join(f'{e(n)} ({k})' for n, k in best) + '</p>' if best else '') + '</section>')
             continue
         ms = eu_matches(code, sk)
         lp = [m for m in ms if m[2].startswith('md')]
@@ -6597,7 +6644,7 @@ def eu_index_page():
     p_ = [head('Єврокубки: Ліга чемпіонів, Ліга Європи, Ліга конференцій', 'Таблиці, результати, плей-оф і бомбардири єврокубків українською, з окремою увагою до українських клубів.', '/yevrokubky/', EU_OPEN and OPEN),
           crumbs(('Єврокубки', None)),
           '<section class="hero-league"><h1 class="h">Єврокубки</h1><div class="sub">Ліга чемпіонів, Ліга Європи й Ліга конференцій: таблиці, усі матчі, плей-оф і бомбардири.</div></section>',
-          f'<div class="eu-cards">{cards}</div>', foot()]
+          f'<div class="eu-cards">{cards}</div>', (f'<h2 class="h eu-ph">Історичні турніри</h2><div class="eu-cards">{old_}</div>' if old_ else ''), foot()]
     return '\n'.join(p_)
 
 

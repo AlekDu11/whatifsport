@@ -48,6 +48,11 @@ def labels(titles):
 
 def main():
     eu = json.loads((ROOT / 'data/eurocups.json').read_text())
+    wp = ROOT / 'data/eurocups_wiki.json'                # past seasons (fetch_euro_wiki_hist.py)
+    if wp.exists():
+        w = json.loads(wp.read_text())
+        eu['clubs'] = {**w['clubs'], **eu['clubs']}
+        eu['seasons'] = {**{f'w{k}': v for k, v in w['seasons'].items()}, **eu['seasons']}
     have = json.loads(OUT.read_text()) if OUT.exists() else {'clubs': {}, 'players': {}}
     if not any(v[0] for v in have['clubs'].values()):          # the first run (21.12) stored only misses: ask again
         have = {'clubs': {}, 'players': {}}
