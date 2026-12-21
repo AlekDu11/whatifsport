@@ -6163,13 +6163,23 @@ def eu_lab(sk):
     return sk.replace('-', '/')
 
 
+def eu_pname(g):
+    """Scorer's name: the Ukrainian Wikidata label, tidied («Батраков Олексій Андрійович» → «Олексій Батраков», no «(футболіст, 1997)»)."""
+    art = g[3] if len(g) > 3 and g[3] else ''
+    u = re.sub(r'\s*\([^)]*\)', '', EUN['players'].get(art, '') if art else '').strip()
+    w = u.split()
+    if len(w) == 3 and re.search(r'(ович|евич|йович|івна|ївна|овна)$', w[2]):
+        u = f'{w[1]} {w[0]}'
+    return u or g[0] or re.sub(r'\s*\([^)]*\)', '', art).strip()
+
+
 def eu_goal_line(gl, n):
     """Scorers of one side, only when the list adds up to the score (Wikipedia sometimes lags)."""
     if not gl or len(gl) != n:
         return ''
     out = []
     for g in gl:
-        nm_ = (EUN['players'].get(g[3]) if len(g) > 3 and g[3] else '') or g[0]
+        nm_ = eu_pname(g)
         out.append(f'{nm_} {g[1]}′' + (' (пен.)' if g[2] == 'pen' else ' (автогол)' if g[2] == 'og' else ''))
     return ', '.join(out)
 
@@ -6316,7 +6326,7 @@ def eu_scorers(ms, limit=20):
                 r[0] += 1
                 r[1] += g[2] == 'pen'
                 r[2] = side
-                r[3] = (EUN['players'].get(g[3]) if len(g) > 3 and g[3] else '') or g[0]
+                r[3] = eu_pname(g)
     top = sorted(c.items(), key=lambda kv: (-kv[1][0], kv[1][1], kv[1][3]))[:limit]
     if not top:
         return ''
