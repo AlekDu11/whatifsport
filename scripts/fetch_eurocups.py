@@ -94,11 +94,15 @@ def team(txt):
 
 def goals(txt):
     out = []
-    for line in re.findall(r'^\*(.*)$', txt, re.M):
+    # one scorer a line: «*[[X]] {{goal|…}}», older articles also «[[X]] {{goal|…}}<br />[[Y]] …» without the star
+    for line in re.split(r'\n|<br\s*/?>', txt):
+        line = line.strip().lstrip('*').strip()
+        if '{{goal' not in line.lower():
+            continue
         who = re.search(r'\[\[([^|\]]+)(?:\|([^\]]+))?\]\]', line)
         name = (who.group(2) or who.group(1)).strip() if who else re.sub(r'\{\{.*?\}\}', '', line).strip()
         art = who.group(1).strip() if who else ''          # the player's article, for his Ukrainian name (fetch_euro_names.py)
-        for g in re.findall(r'\{\{goal\|([^}]*)\}\}', line):
+        for g in re.findall(r'\{\{[Gg]oal\|([^}]*)\}\}', line):
             parts = [p.strip() for p in g.split('|')]
             # {{goal|21}} · {{goal|20||22}} (two goals) · {{goal|45+2|pen}} · {{goal|60|o.g.}}
             i = 0
@@ -146,7 +150,7 @@ def parse(w):
     # a box runs from its «{{Football box» to the next box or heading: nested templates (refn, plainlist) end with «}}» too
     for t_, l_ in re.findall(r'\[\[([^|\]]+)\|([^\]]+)\]\]\s*\{\{fbaicon', w):
         LABELS.setdefault((l_.strip(), ''), t_.strip())
-    starts = [m.start() for m in re.finditer(r'\{\{\s*(?:#invoke:\s*)?Football box', w, re.I)]
+    starts = [m.start() for m in re.finditer(r'\{\{\s*(?:#invoke:\s*)?Football ?box', w, re.I)]
     stops = sorted(set(starts + [p for p, _h in heads] + [len(w)]))
     for st in starts:
         en = next(x for x in stops if x > st)
