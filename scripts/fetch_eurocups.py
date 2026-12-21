@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
@@ -24,8 +25,9 @@ UA = {'User-Agent': 'WhatIfSpot/1.0 (https://whatif-sport.com; football statisti
 COMPS = {'ucl': 'UEFA Champions League', 'uel': 'UEFA Europa League', 'uecl': 'UEFA Conference League'}
 PHASES = ['qualifying phase and play-off round', 'league phase', 'knockout phase']
 STAGE_UK = [  # heading text (lower case, startswith) → our stage code
+    ('knockout phase play-off', 'kpo'), ('knockout round play-off', 'kpo'),
     ('first qualifying', 'q1'), ('second qualifying', 'q2'), ('third qualifying', 'q3'), ('play-off', 'po'), ('playoff', 'po'),
-    ('matchday', 'md'), ('knockout phase play-off', 'kpo'), ('round of 16', 'r16'), ('quarter', 'qf'), ('semi', 'sf'), ('final', 'f'),
+    ('matchday', 'md'), ('round of 16', 'r16'), ('quarter', 'qf'), ('semi', 'sf'), ('final', 'f'),
 ]
 
 
@@ -41,9 +43,19 @@ def get(url, tries=4):
 
 
 def wikitext(title):
-    q = urllib.parse.urlencode({'action': 'parse', 'page': title, 'prop': 'wikitext', 'format': 'json', 'formatversion': 2, 'redirects': 1})
-    j = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
-    return (j.get('parse') or {}).get('wikitext', '')
+    # action=raw: the plain wikitext, much lighter for Wikimedia than the API (and not rate-limited the same way)
+    for _hop in range(3):                     # follow «#REDIRECT [[…]]» (the qualifying articles were renamed)
+        try:
+            w = get('https://en.wikipedia.org/w/index.php?' + urllib.parse.urlencode({'title': title, 'action': 'raw'})).decode('utf-8')
+        except urllib.error.HTTPError as ex:
+            if ex.code == 404:
+                return ''
+            raise
+        r = re.match(r'\s*#REDIRECT\s*\[\[([^\]|#]+)', w, re.I)
+        if not r:
+            return w
+        title = r.group(1).strip()
+    return ''
 
 
 def field(box, key):
@@ -51,12 +63,20 @@ def field(box, key):
     return m.group(1).strip() if m else ''
 
 
+LABELS = {}                     # «Monaco» → «AS Monaco FC»: Wikipedia links a club only at its first mention on a page
+
+
 def team(txt):
-    m = re.search(r'\[\[([^|\]]+)(?:\|([^\]]+))?\]\]', txt)
-    if not m:
-        return None, None, None
     cc = re.search(r'\{\{fbaicon\|(\w+)', txt)
-    return m.group(1).strip(), (m.group(2) or m.group(1)).strip(), cc.group(1) if cc else ''
+    cc = cc.group(1) if cc else ''
+    m = re.search(r'\[\[([^|\]]+)(?:\|([^\]]+))?\]\]', txt)
+    if m:
+        title, label = m.group(1).strip(), (m.group(2) or m.group(1)).strip()
+        LABELS[(label, cc)] = title
+        return title, label, cc
+    label = re.sub(r'\{\{.*?\}\}|<ref.*?(</ref>|/>)|\'\'+', '', txt, flags=re.S).strip()
+    title = LABELS.get((label, cc)) or next((t for (l, c), t in LABELS.items() if l == label), None)
+    return (title, label, cc) if title else (None, None, None)
 
 
 def goals(txt):
@@ -101,8 +121,16 @@ def parse(w):
     out = []
     pos = 0
     heads = [(m.start(), m.group(1).strip()) for m in re.finditer(r'\n=+\s*([^=\n]+?)\s*=+', w)]
-    for m in re.finditer(r'\{\{#invoke:Football box\|main(.*?)\n\}\}', w, re.S):
-        box = m.group(1)
+    # «{{#invoke:Football box|main …}}» (league phase) and the older «{{Football box …}}» (qualifying, knockouts)
+    # a box runs from its «{{Football box» to the next box or heading: nested templates (refn, plainlist) end with «}}» too
+    for t_, l_ in re.findall(r'\[\[([^|\]]+)\|([^\]]+)\]\]\s*\{\{fbaicon', w):
+        LABELS.setdefault((l_.strip(), ''), t_.strip())
+    starts = [m.start() for m in re.finditer(r'\{\{\s*(?:#invoke:\s*)?Football box', w, re.I)]
+    stops = sorted(set(starts + [p for p, _h in heads] + [len(w)]))
+    for st in starts:
+        en = next(x for x in stops if x > st)
+        box = w[st:en].split('\n', 1)[1] if '\n' in w[st:en] else ''
+        m = type('M', (), {'start': lambda self, _s=st: _s})()
         stage = ''
         for p, h in heads:
             if p < m.start():
@@ -121,6 +149,7 @@ def parse(w):
         if not h_w or not a_w:
             continue
         gh, ga, aet = score(field(box, 'score'))
+        aet = aet or field(box, 'aet').lower().startswith('y')
         if gh is not None and dd > date.today().isoformat():
             gh = ga = None                       # a date in the future never has a real score
         ph = pa = None
@@ -147,8 +176,8 @@ def main():
         got = {}
         for code, comp in COMPS.items():
             ms, seen = [], set()
-            for ph in PHASES:
-                title = f'{season_label(y)} {comp} {ph}'
+            for ph in PHASES + ['final']:
+                title = f'{y + 1} {comp} final' if ph == 'final' else f'{season_label(y)} {comp} {ph}'
                 try:
                     w = wikitext(title)
                 except Exception as ex:
@@ -157,6 +186,8 @@ def main():
                 xs = parse(w)
                 print(f'  {title}: {len(w)} chars, {len(xs)} matches')
                 for x in xs:
+                    if ph == 'final' and not x['m'][2]:
+                        x['m'][2] = 'f'
                     k = (x['m'][0], x['m'][3], x['m'][4])
                     if k in seen:
                         continue
