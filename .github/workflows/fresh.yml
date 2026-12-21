@@ -56,6 +56,8 @@ jobs:
         run: python3 scripts/fetch_openfootball.py || echo "league fetch failed — keeping yesterday's data"
       - name: European cups (Wikipedia, CC BY-SA)
         run: timeout 600 python3 scripts/fetch_eurocups.py || echo "eurocups fetch failed — keeping yesterday's data"
+      - name: Ukrainian names for cup clubs and scorers (Wikidata, only new titles)
+        run: timeout 300 python3 scripts/fetch_euro_names.py || echo "euro names failed — keeping yesterday's"
       - name: Club colours from crests
         run: pip install -q pillow && python3 scripts/crest_colors.py
       - name: Mark the day (daily stories appear only after a fresh deploy)
@@ -83,7 +85,7 @@ jobs:
       - name: Commit if anything changed
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}   # keep freshly fetched data even if the build check failed
         run: |
-          git add data/fresh.json data/unmatched.json data/fixtures.json data/standings.json data/clubs.json data/news.json data/colors.json data/last_run.txt data/players.json data/reports.json data/intl.json data/leagues data/telegram_posted.json data/ai_texts.json data/recent.json data/tables.json src/logos src/covers live data/indexnow_sent.json data/eurocups.json
+          git add data/fresh.json data/unmatched.json data/fixtures.json data/standings.json data/clubs.json data/news.json data/colors.json data/last_run.txt data/players.json data/reports.json data/intl.json data/leagues data/telegram_posted.json data/ai_texts.json data/recent.json data/tables.json src/logos src/covers live data/indexnow_sent.json data/eurocups.json data/euro_names.json
           if git diff --cached --quiet; then echo "No new matches"; exit 0; fi
           git config user.name "whatifsport-bot"
           git config user.email "whatifsport-bot@users.noreply.github.com"
