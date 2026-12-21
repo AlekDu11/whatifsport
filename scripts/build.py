@@ -115,6 +115,60 @@ if FR.get('matches'):
 DATA['matches'].sort(key=lambda m: m[0])
 DATA['last_match'] = DATA['matches'][-1][0]
 F = DATA['foreign']
+
+# --- European cups 2025/26 → (owner 21.12): Wikipedia season articles via scripts/fetch_eurocups.py (data/eurocups.json),
+# Ukrainian names from Wikidata (data/euro_names.json). Matches of Ukrainian clubs join DATA here, so club pages, h2h and
+# «Спитай» get them like the archive's older cup games (the archive stops in August 2025).
+sys.path.insert(0, str(ROOT / 'scripts'))
+from fetch_eurocups import club_id  # noqa: E402
+EU = load('eurocups.json', {'seasons': {}, 'clubs': {}})
+EUN = load('euro_names.json', {'clubs': {}, 'players': {}})
+EU_OPEN = False                       # cup pages are noindex until the owner opens them (Search Console first)
+UA_BY_EN = {t['en'].lower(): t['id'] for t in TEAMS if t.get('en')}
+
+
+def eu_ua(title):
+    """Our UPL club id for a Wikipedia club article, or None."""
+    lab, cc = EU['clubs'].get(title, [title, ''])
+    if cc and cc != 'UKR':
+        return None
+    return UA_BY_EN.get(lab.lower()) or UA_BY_EN.get(re.sub(r'^(FC|SC|FK|NK) ', '', title).lower())
+
+
+def _eu_merge():
+    fn = {v[0].lower(): k for k, v in F.items()}
+    have = {(m[0], x) for m in DATA['matches'] for x in (m[1], m[2]) if x in T}
+    add = 0
+    for _sk, comps in sorted(EU['seasons'].items()):
+        for code, ms in comps.items():
+            for m in ms:
+                if m[5] is None:
+                    continue
+                h, a = eu_ua(m[3]), eu_ua(m[4])
+                ua = h or a
+                if not ua or (m[0], ua) in have:
+                    continue
+
+                def opp(title):
+                    lab, _cc = EU['clubs'].get(title, [title, ''])
+                    k = fn.get(lab.lower())
+                    if not k:
+                        k = 'w' + club_id(title, lab)[3:]
+                        F[k] = [lab, '']
+                        fn[lab.lower()] = k
+                    uk = (EUN['clubs'].get(title) or ['', ''])[0]
+                    if uk and lab not in NAMES['clubs']:
+                        NAMES['clubs'][lab] = uk
+                    return k
+                DATA['matches'].append([m[0], h or opp(m[3]), a or opp(m[4]), m[5], m[6], code])
+                have.add((m[0], ua))
+                add += 1
+    if add:
+        DATA['matches'].sort(key=lambda m: m[0])
+    return add
+
+
+EU_ADDED = _eu_merge()
 CUR = max((s for s in STANDINGS), default=None) or season_of(TODAY, 'upl')[0]
 
 COMP_UK = {'ussr': 'Чемпіонат СРСР', 'upl': 'Чемпіонат України', 'ucl': 'Ліга чемпіонів / Кубок чемпіонів',
@@ -1441,6 +1495,9 @@ def team_page(tid, S, index):
     note = f'<div class="note mt8">{e(t["note"])}</div>' if t.get('note') else ''
     col = COLORS.get(tid)
     tabs = [('ohliad', 'Огляд')] + ([('matchi', 'Результати'), ('kalendar', 'Календар'), ('tablytsia', 'Таблиця'), ('sklad', 'Склад')] if current else []) + [('istoriia', 'Історія'), ('novyny', 'Новини')]
+    eu_html = eu_club_block(tid) if EU['seasons'] else ''
+    if eu_html:
+        tabs.insert(-2, ('yevrokubky', 'Єврокубки'))
     tabnav = ('<nav class="ctabs" aria-label="Розділи клубу">'
               + ''.join(f'<a href="#tab-{k}" data-tab-link="{k}"' + (' class="on"' if i == 0 else '') + f'>{e(v)}</a>' for i, (k, v) in enumerate(tabs)) + '</nav>')
     star = f'<button type="button" class="mystar" data-club="{tid}">☆ Мій клуб</button>' if current else ''
@@ -1528,6 +1585,8 @@ def team_page(tid, S, index):
                     + tr + '</tbody></table></div></details></section>')
     hist.append(faq(tid, S))
     panes['istoriia'] = '\n'.join(hist)
+    if eu_html:
+        panes['yevrokubky'] = eu_html
     # --- Новини
     nw = ''
     if mine:
@@ -5614,6 +5673,7 @@ def lg_club_page(t):
                 + '</table></div><p class="note">Час київський. Дати можуть переносити, тому оновлюємо щодня.</p></section>') if fxa else '')
     tabs = ([('ohliad', 'Огляд', overview)] + ([('rezultaty', 'Результати', res_tab)] if res_tab else []) + ([('kalendar', 'Календар', cal_tab)] if cal_tab else [])
             + ([('tablytsia', 'Таблиця', lg_table_centre(code, cur, (t,)))] if in_cur else [])
+            + ([('yevrokubky', 'Єврокубки', eu_club_block(t))] if EU['seasons'] and eu_club_block(t) else [])
             + [('sezony', 'Сезони', seasons), ('supernyky', 'Суперники', rivals), ('matchi', 'Усі матчі', allm), ('gravtsi', 'Гравці', players)])
     qa = [(f'Скільки разів «{nm}» вигравав {lgn(code, "acc")}?', (f'{len(titles)}: {", ".join(titles)}.' if titles else f'Жодного разу з {lgs(code)} року.') + ' За таблицями, порахованими з результатів.'),
           (f'Скільки сезонів «{nm}» провів у {lgn(code, "loc")}?', f'{len(places)} з {lgs(code, True)}.')]
@@ -5895,7 +5955,11 @@ def lg_table_centre(code, lab, hl=()):
 
 
 def any_name(t):
-    return lg_name(t) if t in LG_TEAM else name(t)
+    if t in LG_TEAM:
+        return lg_name(t)
+    if t in EUNAME:
+        return EUNAME[t]
+    return name(t)
 
 
 def table_centre(ms, nm, ht, scorers='', hl=(), note='', ht_src='', main_html=None, live=None):
@@ -5989,6 +6053,377 @@ def table_centre(ms, nm, ht, scorers='', hl=(), note='', ht_src='', main_html=No
     parts = [p for p in parts if p[2]]
     return ('<section class="card sg" data-sg><div class="chips-t">' + ''.join(f'<button type="button" data-st="{k}"{" class=on" if i == 0 else ""}>{v}</button>' for i, (k, v, _h) in enumerate(parts))
             + '</div>' + ''.join(f'<div data-sp="{k}"{"" if i == 0 else " hidden"}>{h}</div>' for i, (k, _v, h) in enumerate(parts)) + '</section>')
+
+
+# ====================================================================== European cups (owner 21.12)
+EU_META = {'ucl': ('liha-chempioniv', 'Ліга чемпіонів', 'Ліги чемпіонів', 'Лізі чемпіонів'),
+           'uel': ('liha-yevropy', 'Ліга Європи', 'Ліги Європи', 'Лізі Європи'),
+           'uecl': ('liha-konferentsii', 'Ліга конференцій', 'Ліги конференцій', 'Лізі конференцій')}
+EU_STAGE = {'q1': '1-й кваліфікаційний раунд', 'q2': '2-й кваліфікаційний раунд', 'q3': '3-й кваліфікаційний раунд', 'po': 'Раунд плей-оф',
+            'kpo': 'Плей-оф за вихід у 1/8 фіналу', 'r16': '1/8 фіналу', 'qf': 'Чвертьфінал', 'sf': 'Півфінал', 'f': 'Фінал'}
+EU_QUAL = ('q1', 'q2', 'q3', 'po')
+EU_KO = ('kpo', 'r16', 'qf', 'sf', 'f')
+EUNAME = {}
+LG_BY_WIKI = {}
+for _c in LG:
+    for _t, _cfg in LG[_c]['cfg']['teams'].items():
+        if _cfg.get('wiki'):
+            LG_BY_WIKI[_cfg['wiki'].replace('_', ' ')] = _t
+CRESTS = {p.stem for p in (ROOT / 'src/crests').glob('*.png')} if (ROOT / 'src/crests').exists() else set()
+
+
+def eu_stage(st):
+    return f'{st[2:]}-й тур' if st.startswith('md') else EU_STAGE.get(st, st)
+
+
+def eu_badge(i, nm, size=18):
+    if i in CRESTS:
+        return f'<img class="kitb" src="/crests/{"s/" if size <= 24 else ""}{i}.png" width="{size}" height="{size}" alt="" loading="lazy">'
+    ini = ''.join(w[0] for w in re.findall(r'[\\wʼ’]+', nm)[:2]).upper()
+    return f'<span class="eu-ini" style="width:{size}px;height:{size}px;font-size:{max(7, size // 2.6):.0f}px">{e(ini)}</span>'
+
+
+def eu_club(title):
+    """(id, Ukrainian name, url or None, badge(size)) for a Wikipedia club article."""
+    t = LG_BY_WIKI.get(title)
+    if t:
+        return t, lg_name(t), lg_url(t), lambda s, t=t: lg_badge(t, s)
+    u = eu_ua(title)
+    if u:
+        return u, name(u), f'/team/{u}/', lambda s, u=u: crest(u, s)
+    lab, _cc = EU['clubs'].get(title, [title, ''])
+    i = club_id(title, lab)
+    uk = (EUN['clubs'].get(title) or ['', ''])[0] or lab
+    EUNAME[i] = uk
+    return i, uk, None, lambda s, i=i, uk=uk: eu_badge(i, uk, s)
+
+
+def eu_link(title, size=18, bold=False):
+    i, nm, url, bd = eu_club(title)
+    inner = f'{bd(size)}{"<b>" if bold else ""}{e(nm)}{"</b>" if bold else ""}'
+    return f'<a class="lgl" href="{url}">{inner}</a>' if url else f'<span class="lgl">{inner}</span>'
+
+
+def eu_kyiv(tm):
+    if not tm or ':' not in tm:
+        return ''
+    h, mi = tm.split(':')[:2]
+    return f'{(int(h) + 1) % 24:02d}:{mi}'          # Wikipedia gives CET/CEST kick-offs; Kyiv is one hour ahead all year
+
+
+def eu_matches(code, sk):
+    """[(d, tm_kyiv, stage, h_id, a_id, gh, ga, ph, pa, goals_h, goals_a, aet, h_title, a_title)] of one competition season."""
+    out = []
+    for m in (EU['seasons'].get(sk) or {}).get(code, []):
+        h, a = eu_club(m[3])[0], eu_club(m[4])[0]
+        out.append((m[0], eu_kyiv(m[1]), m[2], h, a, m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[3], m[4]))
+    return out
+
+
+def eu_seasons(code):
+    return sorted((sk for sk, c in EU['seasons'].items() if c.get(code)), reverse=True)
+
+
+def eu_cur(code):
+    s = eu_seasons(code)
+    return s[0] if s else None
+
+
+def eu_url(code, sk=None):
+    base = f'/yevrokubky/{EU_META[code][0]}/'
+    return base if not sk or sk == eu_cur(code) else f'{base}{sk}/'
+
+
+def eu_lab(sk):
+    return sk.replace('-', '/')
+
+
+def eu_goal_line(gl, n):
+    """Scorers of one side, only when the list adds up to the score (Wikipedia sometimes lags)."""
+    if not gl or len(gl) != n:
+        return ''
+    out = []
+    for g in gl:
+        nm_ = (EUN['players'].get(g[3]) if len(g) > 3 and g[3] else '') or g[0]
+        out.append(f'{nm_} {g[1]}′' + (' (пен.)' if g[2] == 'pen' else ' (автогол)' if g[2] == 'og' else ''))
+    return ', '.join(out)
+
+
+def eu_row(m, focus=None):
+    d, tm, st, h, a, gh, ga = m[:7]
+    played = gh is not None
+    lab = (day(d, False) + (f'<br>{tm}' if tm and not played else ''))
+    sc = (f'<span class="hm-s">{gh}<br>{ga}</span>' if played else '<span class="hm-s hm-t">—</span>')
+    extra = ''
+    if played and m[7] is not None:
+        extra = f'<div class="note eu-g">пенальті {m[7]}:{m[8]}</div>'
+    elif played and m[11]:
+        extra = '<div class="note eu-g">після додаткового часу</div>'
+    gs = [x for x in (eu_goal_line(m[9], gh) if played else '', eu_goal_line(m[10], ga) if played else '') if x]
+    if gs:
+        extra += f'<div class="note eu-g">⚽ {e(" · ".join(gs))}</div>'
+    return (f'<div class="hm-row{" eu-me" if focus and focus in (h, a) else ""}"><span class="hm-l">{lab}</span><span class="hm-m">{eu_link(m[12], 16)}{eu_link(m[13], 16)}{extra}</span>{sc}</div>')
+
+
+def eu_table(ms):
+    """League-phase standings: points, goal difference, goals, away goals, wins, away wins (UEFA's first tie-breakers)."""
+    rows = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0, 0, 0])      # p w d l gf ga pts away_gf away_w
+    for m in ms:
+        if m[5] is None:
+            continue
+        for t, f, g, home in ((m[3], m[5], m[6], True), (m[4], m[6], m[5], False)):
+            r = rows[t]
+            r[0] += 1
+            r[1 if f > g else 2 if f == g else 3] += 1
+            r[4] += f
+            r[5] += g
+            r[6] += 3 if f > g else 1 if f == g else 0
+            if not home:
+                r[7] += f
+                r[8] += 1 if f > g else 0
+    teams = {m[3] for m in ms} | {m[4] for m in ms}
+    for t in teams:
+        rows[t]
+    return sorted(rows.items(), key=lambda kv: (-kv[1][6], -(kv[1][4] - kv[1][5]), -kv[1][4], -kv[1][7], -kv[1][1], -kv[1][8], EUNAME.get(kv[0]) or any_name(kv[0])))
+
+
+def eu_cell(m_titles):
+    return lambda t: eu_link(m_titles.get(t, t), 18)
+
+
+def eu_table_html(code, ms, hl):
+    order = eu_table(ms)
+    titles = {m[3]: m[12] for m in ms} | {m[4]: m[13] for m in ms}
+    trs = ''
+    for i, (t, r) in enumerate(order, 1):
+        z = 'z1' if i <= 8 else 'z2' if i <= 24 else 'z3'
+        gd = r[4] - r[5]
+        trs += (f'<tr id="r-{t}" class="{"hl" if t in hl else ""}" data-t="{t}"><td class="n"><span class="zq {z}">{i}</span></td><td class="eu-c">{eu_link(titles[t], 18, t in hl)}</td>'
+                f'<td class="n">{r[0]}</td><td class="n hide-s">{r[1]}</td><td class="n hide-s">{r[2]}</td><td class="n hide-s">{r[3]}</td><td class="n">{r[4]}:{r[5]}</td>'
+                f'<td class="n">{f"{gd:+d}" if gd else "0"}</td><td class="n b">{r[6]}</td></tr>')
+    leg = ('<p class="note eu-leg"><span class="zq z1">1</span> 1–8: одразу в 1/8 фіналу<br><span class="zq z2">9</span> 9–24: плей-оф за вихід у 1/8<br>'
+           '25–36: вибувають. При рівних очках вище той, у кого краща різниця м’ячів, потім більше забитих, забитих на виїзді та перемог.</p>')
+    return (f'<div class="scroll"><table class="tbl lgt eu-t"><thead><tr><th class="n">#</th><th>Клуб</th><th class="n">І</th><th class="n hide-s">В</th>'
+            f'<th class="n hide-s">Н</th><th class="n hide-s">П</th><th class="n">М’ячі</th><th class="n">РМ</th><th class="n">О</th></tr></thead><tbody>{trs}</tbody></table></div>{leg}')
+
+
+def eu_ties(ms):
+    """Two-legged ties of one stage: [(first_leg, second_leg or None, winner id or None)] in first-leg order."""
+    by = {}
+    for m in ms:
+        k = frozenset((m[3], m[4]))
+        by.setdefault(k, []).append(m)
+    out = []
+    for legs in by.values():
+        legs.sort()
+        a, b = legs[0], (legs[1] if len(legs) > 1 else None)
+        win = None
+        if b is None and a[5] is not None and a[2] == 'f':
+            win = a[3] if (a[5], a[7] or 0) > (a[6], a[8] or 0) else a[4]
+        elif b is not None and b[5] is not None and a[5] is not None:
+            x = a[5] + b[6]          # club a[3] over both legs
+            y = a[6] + b[5]
+            if x != y:
+                win = a[3] if x > y else a[4]
+            elif b[7] is not None:
+                win = b[3] if b[7] > b[8] else b[4]
+        out.append((a, b, win))
+    return sorted(out, key=lambda x: x[0][0])
+
+
+def eu_tie_html(a, b, win, hl):
+    t1, t2 = a[12], a[13]
+    agg = ''
+    if b is not None and a[5] is not None and b[5] is not None:
+        agg = f'сумарно {a[5] + b[6]}:{a[6] + b[5]}'
+    legs = ''.join(eu_row(m) for m in (a, b) if m)
+    w = ''
+    if win:
+        w = f'<div class="note eu-win">Далі: <b>{e(eu_club(t1 if win == a[3] else t2)[1])}</b>{" · " + agg if agg else ""}</div>'
+    elif agg:
+        w = f'<div class="note eu-win">{agg}</div>'
+    return f'<div class="eu-tie{" eu-me" if a[3] in hl or a[4] in hl else ""}">{legs}{w}</div>'
+
+
+def eu_scorers(ms, limit=20):
+    c = defaultdict(lambda: [0, 0, None, ''])
+    complete = 0
+    for m in ms:
+        if m[5] is None:
+            continue
+        ok_h = len(m[9]) == m[5]
+        ok_a = len(m[10]) == m[6]
+        complete += ok_h and ok_a
+        for gl, ok, side in ((m[9], ok_h, m[12]), (m[10], ok_a, m[13])):
+            if not ok:
+                continue
+            for g in gl:
+                if g[2] == 'og':
+                    continue
+                k = (g[3] if len(g) > 3 and g[3] else g[0])
+                r = c[k]
+                r[0] += 1
+                r[1] += g[2] == 'pen'
+                r[2] = side
+                r[3] = (EUN['players'].get(g[3]) if len(g) > 3 and g[3] else '') or g[0]
+    top = sorted(c.items(), key=lambda kv: (-kv[1][0], kv[1][1], kv[1][3]))[:limit]
+    if not top:
+        return ''
+    played = sum(1 for m in ms if m[5] is not None)
+    trs = ''.join(f'<tr><td class="n">{i}</td><td>{e(r[3])}</td><td>{eu_link(r[2], 16)}</td><td class="n b">{r[0]}</td><td class="n hide-s">{r[1] or ""}</td></tr>'
+                  for i, (_k, r) in enumerate(top, 1))
+    return (f'<section class="card"><h2 class="h">Бомбардири</h2><div class="scroll"><table class="tbl lgt"><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th>'
+            f'<th class="n">Голи</th><th class="n hide-s">З пенальті</th></tr></thead><tbody>{trs}</tbody></table></div>'
+            f'<p class="note">Пораховано з {complete} з {played} зіграних матчів, у яких список голів повний (Вікіпедія, CC BY-SA). Автоголи не враховано.</p></section>')
+
+
+def eu_status(code, ms):
+    lp = [m for m in ms if m[2].startswith('md')]
+    fin = [m for m in ms if m[2] == 'f']
+    if fin and fin[0][5] is not None:
+        a, _b, w = eu_ties(fin)[0]
+        return f'Переможець: {eu_club(a[12] if w == a[3] else a[13])[1]}'
+    ko = [m for m in ms if m[2] in EU_KO and m[5] is not None]
+    if ko:
+        return f'Триває плей-оф: {EU_STAGE[ko[-1][2]].lower()}'
+    if lp:
+        done = sorted({m[2] for m in lp if m[5] is not None}, key=lambda s: int(s[2:]))
+        nxt = sorted({m[2] for m in lp if m[5] is None}, key=lambda s: int(s[2:]))
+        tot = len({m[2] for m in lp})
+        s_ = f'Основний етап: {len([x for x in done if all(m[5] is not None for m in lp if m[2] == x)])} {plural(tot, "тур", "тури", "турів")} з {tot} зіграно · {len({m[3] for m in lp} | {m[4] for m in lp})} клубів'
+        if nxt:
+            ds = sorted({m[0] for m in lp if m[2] == nxt[0]})
+            s_ += f' · далі {nxt[0][2:]}-й тур {day(ds[0], False)}' + (f'–{day(ds[-1], False)}' if ds[-1] != ds[0] else '')
+        return s_
+    return 'Кваліфікація'
+
+
+def eu_season_page(code, sk):
+    slug, nm_, gen_, loc_ = EU_META[code]
+    ms = eu_matches(code, sk)
+    lab = eu_lab(sk)
+    ua = sorted({x for m in ms for x in (m[3], m[4]) if x in T})
+    lp = [m for m in ms if m[2].startswith('md')]
+    tabs = []
+    if lp:
+        tm = [(m[0], m[3], m[4], m[5], m[6]) for m in lp if m[5] is not None]
+        chips = ''.join(f'<a class="eu-jump" href="#r-{u}">{e(name(u))}: {next(i for i, (t, _r) in enumerate(eu_table(lp), 1) if t == u)}-е місце ↓</a>' for u in ua if any(u in (m[3], m[4]) for m in lp))
+        titles = {m[3]: m[12] for m in lp} | {m[4]: m[13] for m in lp}
+        tbl = table_centre(tm, eu_cell(titles), {}, hl=tuple(ua), main_html=chips + eu_table_html(code, lp, ua)) if len(tm) >= 10 else ''
+        tabs.append(('tablytsia', 'Таблиця', tbl or f'<section class="card">{chips}{eu_table_html(code, lp, ua)}</section>'))
+        rounds = sorted({m[2] for m in lp}, key=lambda s: int(s[2:]))
+        open_ = next((r for r in rounds if any(m[5] is None for m in lp if m[2] == r)), rounds[-1])
+        cards = ''
+        for r in sorted(rounds, key=lambda r: (r != open_, -int(r[2:]))):
+            rm = sorted(m for m in lp if m[2] == r)
+            ds = sorted({m[0] for m in rm})
+            head_ = f'{r[2:]}-й тур · {day(ds[0], False)}' + (f'–{day(ds[-1], False)}' if ds[-1] != ds[0] else '')
+            body = ''.join(eu_row(m, None) for m in rm)
+            cards += (f'<section class="card"><div class="k-acc">{head_}</div>{body}</section>' if r == open_
+                      else f'<details class="card eu-r"><summary class="k-acc">{head_}</summary>{body}</details>')
+        tabs.append(('matchi', 'Матчі', cards))
+    ko = [m for m in ms if m[2] in EU_KO]
+    if ko:
+        html_ = ''
+        for st in EU_KO:
+            sm = [m for m in ko if m[2] == st]
+            if sm:
+                html_ += f'<section class="card"><h2 class="h">{EU_STAGE[st]}</h2>' + ''.join(eu_tie_html(a, b, w, ua) for a, b, w in eu_ties(sm)) + '</section>'
+        tabs.append(('pleiof', 'Плей-оф', html_))
+    q = [m for m in ms if m[2] in EU_QUAL]
+    if q:
+        html_ = ''
+        mine = [x for x in eu_ties(q) if x[0][3] in ua or x[0][4] in ua]
+        if mine:
+            html_ += '<section class="card"><h2 class="h">Українські клуби</h2>' + ''.join(eu_tie_html(a, b, w, ua) for a, b, w in mine) + '</section>'
+        for st in EU_QUAL:
+            sm = [m for m in q if m[2] == st]
+            if sm:
+                tt = eu_ties(sm)
+                html_ += (f'<details class="card eu-r"><summary class="k-acc">{EU_STAGE[st]} · {len(tt)} {plural(len(tt), "пара", "пари", "пар")}</summary>'
+                          + ''.join(eu_tie_html(a, b, w, ua) for a, b, w in tt) + '</details>')
+        tabs.append(('kvalifikatsiia', 'Кваліфікація', html_))
+    sc = eu_scorers(ms)
+    if sc:
+        tabs.append(('bombardyry', 'Бомбардири', sc))
+    others = [s for s in eu_seasons(code) if s != sk]
+    tabs.append(('arkhiv', 'Архів', '<section class="card"><h2 class="h">Сезони</h2><ul class="links">' + ''.join(f'<li><a href="{eu_url(code, s)}">{nm_} {eu_lab(s)}</a></li>' for s in eu_seasons(code))
+                 + '</ul><p class="note">Старші сезони з’являться згодом. Матчі українських клубів у єврокубках з 1967 року є на їхніх сторінках.</p></section>'))
+    status = eu_status(code, ms)
+    hero = (f'<div class="ch-top"><span class="eu-cup">🏆</span><div class="ch-t"><h1 class="h">{nm_} {lab}</h1><div class="sub">{e(status)}</div>'
+            + (f'<div class="note mt8">Українські клуби: ' + ', '.join(f'<a href="/team/{u}/">{e(name(u))}</a>' for u in ua) + '</div>' if ua else '') + '</div></div>')
+    u = eu_url(code, sk)
+    played = sum(1 for m in ms if m[5] is not None)
+    desc = f'{nm_} {lab}: таблиця основного етапу, усі матчі й рахунки, плей-оф, кваліфікація, бомбардири. {played} зіграних матчів, українською.'
+    p_ = [head(f'{nm_} {lab}: таблиця, результати, плей-оф', desc, u, EU_OPEN and OPEN),
+          crumbs(('Єврокубки', '/yevrokubky/'), (f'{nm_}', eu_url(code) if sk != eu_cur(code) else None), *([(lab, None)] if sk != eu_cur(code) else [])),
+          tabbed(hero, tabs),
+          '<p class="note wrap">Дані: англійська Вікіпедія (статті сезонів, CC BY-SA 4.0), українські назви: Wikidata (CC0). Час київський.</p>', foot()]
+    return u, '\n'.join(p_)
+
+
+def eu_index_page():
+    cards = ''
+    for code, (slug, nm_, _g, _l) in EU_META.items():
+        sk = eu_cur(code)
+        if not sk:
+            continue
+        ms = eu_matches(code, sk)
+        lp = [m for m in ms if m[2].startswith('md')]
+        top = ''
+        if lp:
+            order = eu_table(lp)[:3]
+            titles = {m[3]: m[12] for m in lp} | {m[4]: m[13] for m in lp}
+            top = '<ol class="eu-top">' + ''.join(f'<li>{eu_link(titles[t], 16)} <span class="note">{r[6]} {plural(r[6], "очко", "очки", "очок")}</span></li>' for t, r in order) + '</ol>'
+        ua = sorted({x for m in ms for x in (m[3], m[4]) if x in T})
+        uline = (f'<p class="note">Українські клуби: ' + ', '.join(e(name(u)) for u in ua) + '</p>') if ua else ''
+        cards += (f'<a class="card eu-card" href="{eu_url(code)}"><div class="k-acc">{nm_} {eu_lab(sk)}</div><div class="sub">{e(eu_status(code, ms))}</div>{top}{uline}</a>')
+    p_ = [head('Єврокубки: Ліга чемпіонів, Ліга Європи, Ліга конференцій', 'Таблиці, результати, плей-оф і бомбардири єврокубків українською, з окремою увагою до українських клубів.', '/yevrokubky/', EU_OPEN and OPEN),
+          crumbs(('Єврокубки', None)),
+          '<section class="hero-league"><h1 class="h">Єврокубки</h1><div class="sub">Ліга чемпіонів, Ліга Європи й Ліга конференцій: таблиці, усі матчі, плей-оф і бомбардири.</div></section>',
+          f'<div class="eu-cards">{cards}</div>', foot()]
+    return '\n'.join(p_)
+
+
+def eu_club_block(t):
+    """Club page tab «Єврокубки»: the club's matches in the seasons we have from Wikipedia, newest first."""
+    out = []
+    for sk in sorted(EU['seasons'], reverse=True):
+        for code in EU_META:
+            ms = [m for m in eu_matches(code, sk) if t in (m[3], m[4])]
+            if not ms:
+                continue
+            lp_all = [m for m in eu_matches(code, sk) if m[2].startswith('md')]
+            line = ''
+            if lp_all and any(t in (m[3], m[4]) for m in lp_all):
+                order = eu_table(lp_all)
+                i, r = next((i, r) for i, (x, r) in enumerate(order, 1) if x == t)
+                zone = 'одразу в 1/8 фіналу' if i <= 8 else 'зона плей-оф' if i <= 24 else 'поза плей-оф'
+                line = (f'<p class="eu-sum"><b>{i}-е місце</b> в основному етапі ({zone}): {r[1]} {plural(r[1], "перемога", "перемоги", "перемог")}, '
+                        f'{r[2]} {plural(r[2], "нічия", "нічиї", "нічиїх")}, {r[3]} {plural(r[3], "поразка", "поразки", "поразок")}, м’ячі {r[4]}:{r[5]}, '
+                        f'{r[6]} {plural(r[6], "очко", "очки", "очок")}.</p>')
+            rows = ''
+            for m in sorted(ms):
+                home = m[3] == t
+                opp = m[13] if home else m[12]
+                if m[5] is None:
+                    res = '<span class="hm-s hm-t">—</span>'
+                else:
+                    f, g = (m[5], m[6]) if home else (m[6], m[5])
+                    k = 'w' if f > g else 'l' if f < g else 'd'
+                    if f == g and m[7] is not None:
+                        pf, pg = (m[7], m[8]) if home else (m[8], m[7])
+                        k = 'w' if pf > pg else 'l'
+                    res = f'<span class="hm-s"><b class="eu-r-{k}">{f}:{g}</b></span>'
+                    if m[7] is not None:
+                        res = res.replace('</b>', f'</b><br><small>пен. {pf}:{pg}</small>') if f == g else res
+                gl = eu_goal_line(m[9] if home else m[10], (m[5] if home else m[6]) if m[5] is not None else -1)
+                lab_ = f'{day(m[0], False)}<br>{eu_stage(m[2])}'
+                rows += (f'<div class="hm-row eu-cr"><span class="hm-l">{lab_}</span><span class="hm-m">{eu_link(opp, 16)}'
+                         f'<span class="note"> {"вдома" if home else "на виїзді"}{" · " + e(m[1]) if m[5] is None and m[1] else ""}</span>'
+                         + (f'<div class="note eu-g">⚽ {e(gl)}</div>' if gl else '') + f'</span>{res}</div>')
+            out.append((max(m[0] for m in ms), f'<section class="card"><h2 class="h"><a href="{eu_url(code, sk)}">{EU_META[code][1]} {eu_lab(sk)}</a></h2>{line}{rows}</section>'))
+    return ''.join(h_ for _d, h_ in sorted(out, reverse=True))
 
 
 def lg_results_tab(code, lab):
@@ -6198,7 +6633,8 @@ def leagues_index():
                   f'<small>з {lgs(code)} року · {len(LG[code]["cfg"]["teams"])} клубів</small></span></a>')
     return '\n'.join([head('Футбольні ліги: Україна, Англія, Іспанія, Італія, Німеччина, Франція | WhatIfSpot', 'Чемпіонати на WhatIfSpot: УПЛ, АПЛ, Ла Ліга, Серія A, Бундесліга і Ліга 1 — таблиці, результати, клуби, протистояння.', '/liha/'),
                       crumbs(('Ліги', None)), '<section class="hero-league"><h1 class="h">Ліги</h1><div class="sub">Україна і п’ять найсильніших ліг Європи: таблиці, результати, історія кожного клубу.</div></section>',
-                      f'<section class="card"><div class="nt-grid">{tiles}</div></section>', foot()])
+                      f'<section class="card"><div class="nt-grid">{tiles}</div></section>',
+                      ('<section class="card"><h2 class="h"><a href="/yevrokubky/">Єврокубки</a></h2><p class="sub">Ліга чемпіонів, Ліга Європи й Ліга конференцій: таблиці, плей-оф, бомбардири.</p></section>' if EU['seasons'] else ''), foot()])
 
 
 def season_scorers_block(label):
@@ -7001,6 +7437,16 @@ def main():
             (DIST / f'kits/s/{t_}.svg').write_text(lg_kit_svg(t_, True))
         write('/liha/', leagues_index())
         urls.append('/liha/')
+        if EU['seasons']:
+            write('/yevrokubky/', eu_index_page())
+            if EU_OPEN:
+                urls.append('/yevrokubky/')
+            for code in EU_META:
+                for sk in eu_seasons(code):
+                    u_, html_ = eu_season_page(code, sk)
+                    write(u_, html_)
+                    if EU_OPEN:
+                        urls.append(u_)
         nl_ = 0
         for code in LG:
             write(lg_league_url(code), lg_league_page(code))

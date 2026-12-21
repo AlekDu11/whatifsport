@@ -33,7 +33,9 @@ def labels(titles):
         part = titles[i:i + 50]
         j = get('https://www.wikidata.org/w/api.php?' + urllib.parse.urlencode({
             'action': 'wbgetentities', 'sites': 'enwiki', 'titles': '|'.join(part), 'props': 'labels|sitelinks',
-            'languages': 'uk', 'sitefilter': 'enwiki', 'normalize': 1, 'format': 'json'}))
+            'languages': 'uk', 'sitefilter': 'enwiki', 'format': 'json'}))   # no «normalize»: Wikidata allows it for one title only
+        if 'error' in j or 'entities' not in j:
+            raise RuntimeError(f"wikidata: {j.get('error')}")        # never store misses after a failed call
         for qid, e in (j.get('entities') or {}).items():
             t = ((e.get('sitelinks') or {}).get('enwiki') or {}).get('title')
             if t and qid.startswith('Q'):
@@ -47,6 +49,8 @@ def labels(titles):
 def main():
     eu = json.loads((ROOT / 'data/eurocups.json').read_text())
     have = json.loads(OUT.read_text()) if OUT.exists() else {'clubs': {}, 'players': {}}
+    if not any(v[0] for v in have['clubs'].values()):          # the first run (21.12) stored only misses: ask again
+        have = {'clubs': {}, 'players': {}}
     clubs = sorted(t for t in eu['clubs'] if t not in have['clubs'])
     players = sorted({g[3] for s in eu['seasons'].values() for ms in s.values() for m in ms for side in (m[9], m[10])
                       for g in side if len(g) > 3 and g[3]} - set(have['players']))

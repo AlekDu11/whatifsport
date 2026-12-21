@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'data/eurocups.json'
 UA = {'User-Agent': 'WhatIfSpot/1.0 (https://whatif-sport.com; football statistics)'}
 COMPS = {'ucl': 'UEFA Champions League', 'uel': 'UEFA Europa League', 'uecl': 'UEFA Conference League'}
-PHASES = ['qualifying phase and play-off round', 'league phase', 'knockout phase']
+PHASES = ['qualifying phase and play-off round', 'qualifying (first and second round matches)', 'qualifying (third and play-off round matches)',
+          'league phase', 'knockout phase']      # UECL splits its qualifying into two articles
 STAGE_UK = [  # heading text (lower case, startswith) → our stage code
     ('knockout phase play-off', 'kpo'), ('knockout round play-off', 'kpo'),
     ('first qualifying', 'q1'), ('second qualifying', 'q2'), ('third qualifying', 'q3'), ('play-off', 'po'), ('playoff', 'po'),

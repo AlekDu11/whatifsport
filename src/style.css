@@ -567,3 +567,20 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 .pz-l{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pz-l a{background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:6px 11px;font:600 13px Inter,sans-serif;color:var(--white)}
 .ask-mini .ask{flex-direction:row!important}.ask-mini .ask button{width:auto!important;padding:0 16px}
 .ask-mini .ask input{flex:1 1 auto!important;width:auto!important;min-width:0!important}.ask-mini .ask button{flex:0 0 auto}
+
+/* European cups (21.12) */
+.zq{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;border-radius:5px;font-size:12px;font-weight:700}
+.zq.z1{background:#1f6feb;color:#fff}.zq.z2{background:#5aa9e6;color:#0b1a2a}.zq.z3{background:transparent;color:var(--muted,#8a94a6)}
+.eu-t td{padding-top:5px;padding-bottom:5px}.eu-t .eu-c{white-space:nowrap}
+.eu-leg{line-height:1.9}.eu-leg .zq{margin-right:6px;min-width:18px;height:16px;font-size:10px}
+.eu-ini{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(127,127,127,.22);font-weight:700;vertical-align:middle;margin-right:6px;flex:none}
+.eu-jump{display:inline-block;margin:0 8px 8px 0;padding:4px 10px;border-radius:999px;background:rgba(200,255,0,.14);font-size:13px;font-weight:600;text-decoration:none}
+.eu-me{background:rgba(200,255,0,.07);border-radius:8px}
+.eu-tie{padding:6px 0;border-bottom:1px solid rgba(127,127,127,.15)}.eu-tie:last-child{border-bottom:0}
+.eu-win{margin:2px 0 0 0}.eu-g{margin-top:2px;font-size:12px}
+details.eu-r>summary{cursor:pointer;list-style:none}details.eu-r>summary::after{content:" ▾";opacity:.6}details.eu-r[open]>summary::after{content:" ▴"}
+.eu-cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.eu-card{display:block;text-decoration:none;color:inherit}
+.eu-top{margin:8px 0 4px 18px;padding:0}.eu-top li{margin:4px 0}
+.eu-cup{font-size:44px;line-height:1}.eu-sum{margin:0 0 8px}
+.eu-r-w{color:#3fb950}.eu-r-l{color:#f85149}.eu-r-d{color:inherit}
+.eu-cr .hm-m{display:block}
