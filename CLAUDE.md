@@ -359,7 +359,7 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   - built rows (`tr[data-k="d|h|a"]`) are kept as they are, because they link to match pages.
 - **«Наступний матч» card** (`[data-lgnext]`) on a foreign club page: once that match is played, it is replaced with a short card showing the next fixture and the last score.
 
-## Next release (branch `next`, 21.12): merge into main only right before the owner-approved deploy
+## Release 21.12 (deployed 21.12 13:30 Kyiv, run #7; branch `next` merged into main)
 - **Why a branch.** Small badges moved to `/kits/s/`. Bot-built live pages would show broken badges until the site has those files.
 - **Badges.** `kit_ab()`:
   - two words → initials (РМ, МЮ);
@@ -391,3 +391,14 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   - search.js draws rows with /crests/s/, and a global img error listener swaps a missing crest for /kits/s/.
   - covers.py puts the crest on a white disc, like UPL logos.
   - now.json and the season-path chart use crests too. vercel.json caches /crests/ for 7 days.
+
+## Phone UX (deployed 21.12)
+- **Home.**
+  - «Мій клуб» card (`#myclub-box.mc-top`) on top: place, points, gap and the next match with a «через N днів» countdown. It is recounted in the browser from tables.json (`wisStand`, `wisTJ`). now.json holds `code` and `lgloc`.
+  - «Матчі» (`home_matches()`, `#home-matches`): tabs Сьогодні · Результати · Завтра, redrawn from tables.json. It keeps the built block while the bot's data has no `nm`.
+  - Compact «Спитай» (`.ask-mini`).
+- **Club pages on phones (≤900 px).**
+  - «Огляд» shows the 3 cards with the lowest CSS order; the rest gets `.ov-more`, opened by the `.ov-btn` button.
+  - The tab bar is cloned into a fixed `.ctabs-fix` once the hero has scrolled away.
+- **Term tips.** A «?» (`.qtip`) appears next to table headers and sub-tabs listed in TIPS (search.js). Single-letter columns get one tip on «О».
+- **«УПЛ на зимовій паузі».** `pause_box()` appears when the next UPL round is more than 14 days away, on the current season page, /league/upl/ and current club pages. `[data-pause]` counts the days and removes itself on the day of the round.
