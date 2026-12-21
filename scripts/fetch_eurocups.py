@@ -29,6 +29,9 @@ STAGE_UK = [  # heading text (lower case, startswith) → our stage code
     ('knockout phase play-off', 'kpo'), ('knockout round play-off', 'kpo'),
     ('first qualifying', 'q1'), ('second qualifying', 'q2'), ('third qualifying', 'q3'), ('play-off', 'po'), ('playoff', 'po'),
     ('matchday', 'md'), ('round of 16', 'r16'), ('quarter', 'qf'), ('semi', 'sf'), ('final', 'f'),
+    # older cups (UEFA Cup, Cup Winners' Cup, Fairs Cup, 1955–2009)
+    ('preliminary', 'pr'), ('qualifying round', 'q1'), ('first round', 'r1'), ('second round', 'r2'), ('third round', 'r3'),
+    ('fourth round', 'r4'), ('round of 32', 'r32'), ('eighth-final', 'r16'), ('eighthfinal', 'r16'),
 ]
 
 
@@ -117,8 +120,15 @@ def score(txt):
     return int(m.group(1)), int(m.group(2)), 'a.e.t' in t or 'aet' in t.lower()
 
 
+MONTHS = {m: i for i, m in enumerate(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+                                         'November', 'December'], 1)}
+
+
 def stage_of(heading):
     h = heading.lower()
+    g = re.match(r'group ([a-l])$', h.strip())
+    if g:
+        return 'g' + g.group(1).upper()
     for k, v in STAGE_UK:
         if h.startswith(k) or (k in h and v in ('po', 'kpo', 'r16', 'qf', 'sf')):
             if v == 'md':
@@ -151,9 +161,18 @@ def parse(w):
             else:
                 break
         d = re.search(r'\{\{Start date\|(\d{4})\|(\d{1,2})\|(\d{1,2})', field(box, 'date'))
-        if not d:
-            continue
-        dd = f'{int(d.group(1)):04d}-{int(d.group(2)):02d}-{int(d.group(3)):02d}'
+        if d:
+            dd = f'{int(d.group(1)):04d}-{int(d.group(2)):02d}-{int(d.group(3)):02d}'
+        else:                                    # older articles: «14 September 1975» or «September 14, 1975»
+            t_ = re.sub(r'\[\[|\]\]', '', field(box, 'date'))
+            d = re.search(r'(\d{1,2})\s+([A-Z][a-z]+)\s+(\d{4})', t_) or re.search(r'([A-Z][a-z]+)\s+(\d{1,2}),?\s+(\d{4})', t_)
+            if not d:
+                continue
+            a_, b_, y_ = d.groups()
+            dd_, mo_ = (a_, b_) if a_.isdigit() else (b_, a_)
+            if mo_ not in MONTHS:
+                continue
+            dd = f'{int(y_):04d}-{MONTHS[mo_]:02d}-{int(dd_):02d}'
         tm = re.match(r'\s*(\d{1,2}:\d{2})', re.sub(r'&nbsp;', ' ', field(box, 'time')))
         h_w, h_l, h_c = team(field(box, 'team1'))
         a_w, a_l, a_c = team(field(box, 'team2'))
