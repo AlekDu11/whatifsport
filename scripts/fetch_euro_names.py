@@ -1,0 +1,64 @@
+"""Ukrainian names for the clubs and scorers of the European cups (data/eurocups.json), from Wikidata (CC0).
+
+English Wikipedia article → Wikidata item (wbgetentities, sites=enwiki, 50 titles a call) → its Ukrainian label.
+  data/euro_names.json = {"clubs": {article: [uk label or "", qid]}, "players": {article: uk label or ""}}
+Only titles not asked before are fetched, so a daily run makes a few calls at most. A missing Ukrainian label stays ""
+(the page shows the club's or player's Latin name, never a guessed transliteration).
+"""
+import json
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / 'data/euro_names.json'
+UA = {'User-Agent': 'WhatIfSpot/1.0 (https://whatif-sport.com; football statistics)'}
+
+
+def get(url, tries=4):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+                return json.loads(r.read())
+        except Exception as ex:
+            if i == tries - 1:
+                raise
+            time.sleep((30 if '429' in str(ex) else 4) * (i + 1))
+
+
+def labels(titles):
+    out = {}
+    for i in range(0, len(titles), 50):
+        part = titles[i:i + 50]
+        j = get('https://www.wikidata.org/w/api.php?' + urllib.parse.urlencode({
+            'action': 'wbgetentities', 'sites': 'enwiki', 'titles': '|'.join(part), 'props': 'labels|sitelinks',
+            'languages': 'uk', 'sitefilter': 'enwiki', 'normalize': 1, 'format': 'json'}))
+        for qid, e in (j.get('entities') or {}).items():
+            t = ((e.get('sitelinks') or {}).get('enwiki') or {}).get('title')
+            if t and qid.startswith('Q'):
+                out[t] = [((e.get('labels') or {}).get('uk') or {}).get('value', ''), qid]
+        for t in part:                                   # remember misses too, so they are not asked every day
+            out.setdefault(t.replace('_', ' '), ['', ''])
+        time.sleep(1)
+    return out
+
+
+def main():
+    eu = json.loads((ROOT / 'data/eurocups.json').read_text())
+    have = json.loads(OUT.read_text()) if OUT.exists() else {'clubs': {}, 'players': {}}
+    clubs = sorted(t for t in eu['clubs'] if t not in have['clubs'])
+    players = sorted({g[3] for s in eu['seasons'].values() for ms in s.values() for m in ms for side in (m[9], m[10])
+                      for g in side if len(g) > 3 and g[3]} - set(have['players']))
+    if clubs:
+        have['clubs'].update(labels(clubs))
+    if players:
+        have['players'].update({t: v[0] for t, v in labels(players).items()})
+    OUT.write_text(json.dumps(have, ensure_ascii=False, indent=0, sort_keys=True))
+    print(f'euro names: {len(clubs)} new clubs, {len(players)} new players; '
+          f'{sum(1 for v in have["clubs"].values() if v[0])}/{len(have["clubs"])} clubs and '
+          f'{sum(1 for v in have["players"].values() if v)}/{len(have["players"])} players have a Ukrainian name')
+
+
+if __name__ == '__main__':
+    main()
