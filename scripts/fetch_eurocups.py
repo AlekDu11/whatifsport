@@ -154,7 +154,9 @@ def main():
                 except Exception as ex:
                     print(f'{title}: {ex}')
                     continue
-                for x in parse(w):
+                xs = parse(w)
+                print(f'  {title}: {len(w)} chars, {len(xs)} matches')
+                for x in xs:
                     k = (x['m'][0], x['m'][3], x['m'][4])
                     if k in seen:
                         continue
