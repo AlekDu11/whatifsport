@@ -145,7 +145,7 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - build.py league module (`LG`, `lg_*`): /liha/ (index), /liha/anhliia/ (table, fixtures, results, champions),
   /liha/anhliia/<yyyy-yy>/ (computed table: 3 pts, GD, GF; deductions ignored — said on the page), /klub/<id>/ (Огляд ·
   Сезони · Суперники · Матчі · Гравці = national team players whose Wikidata career has the club qid), /klub/<a>-vs-<b>/
-  (≥10 meetings, alphabetical). No crests (trademarks): coloured initials badge. Player career rows link to /klub/ by qid.
+  (≥10 meetings, alphabetical). Real club crests since 21.12 (see «Crests» below). Player career rows link to /klub/ by qid.
 - To add a league: <code>_teams.json (+ qids via enwiki titles), import_league.py, LEAGUES in fetch_openfootball.py,
   LG_CODES + LG_COUNTRY in build.py.
 
@@ -358,3 +358,36 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
   - new scores join «Останні результати»;
   - built rows (`tr[data-k="d|h|a"]`) are kept as they are, because they link to match pages.
 - **«Наступний матч» card** (`[data-lgnext]`) on a foreign club page: once that match is played, it is replaced with a short card showing the next fixture and the last score.
+
+## Next release (branch `next`, 21.12): merge into main only right before the owner-approved deploy
+- **Why a branch.** Small badges moved to `/kits/s/`. Bot-built live pages would show broken badges until the site has those files.
+- **Badges.** `kit_ab()`:
+  - two words → initials (РМ, МЮ);
+  - one word → first 3 letters (БАР, ЛІВ, ЮВЕ);
+  - overrides live in `KIT_AB` (psg ПСЖ).
+  `lg_kit_svg(t, small=True)` has no letters, for badges ≤20 px (`lg_badge` picks it).
+- **Index wave 2.** `WAVE2_CLUBS` (8 clubs per league in esp/ita/ger/fra) + H2H_INDEX 50 → 42. Sitemap 608 → 661.
+- **Texts.** All indexable pages were checked with live_text (`/tmp/audit.py` pattern: `<main>` text without tables): 0 flagged except /h2h/ (a list of match names). Template dashes were replaced with colons, commas or verbs.
+- **Google.** Google News sitemap `live/sitemap-news.xml` (live_publish.py, stories of the last 2 days) → `/sitemap-news.xml` via api/post.mjs. BreadcrumbList JSON-LD in `crumbs()`. articles.json has an ISO `date`.
+- **AI.** MCP connector `api/mcp.mjs` at `/mcp/`. Its tools:
+  - `search_stats` runs src/ask.js from the site in a DOM stub;
+  - `league_table` and `next_matches` read tables.json.
+  Also: `/ai/` page (how to connect), `llms.txt`, robots.txt `NOBOT` (training crawlers blocked; search and answer bots allowed; /api/ disallowed), docs/connector-listing.md (the owner submits it to the directories).
+- **UPL between deploys.** tables.json `upl` has `fx` and `nm` too. The UPL next-match card has `data-lgnext="upl|…"`. «Наступні матчі» rows (`data-fx`) are hidden once recent.json has their score.
+- **UX.**
+  - On phones «Спитай» is a lime pill first in the menu row, and a fade marks that the row scrolls.
+  - The search placeholders are shortened to «Ваше питання про футбол» / «Ваше питання».
+
+## Crests (owner 21.12: «це пряма основа», real crests, sharp and good-looking)
+- **Source.** `scripts/fetch_crests.py` takes the infobox crest of each club's English Wikipedia article. Most famous crests are non-free files, which `prop=pageimages` doesn't return, so the script reads the wikitext and falls back to pageimages. It downloads a 500 px PNG thumbnail (Wikimedia refuses originals to bots) and writes:
+  - `src/crests/<id>.png` at 192 px;
+  - `src/crests/s/<id>.png` at 48 px;
+  - the source file and URL into `data/leagues/crests.json`.
+  Crests are the clubs' trademarks: shown only to identify a club next to its name, never altered.
+- **Dark crests.** A black crest (mean luminance < .28, e.g. Juventus) gets a thin white outline. `OUTLINE` holds navy crests picked by eye (Luton, Tottenham, Modena). Check a contact sheet on the dark background after a refetch.
+- **Where to run it.** Wikimedia rate-limits the sandbox IP, so run the manual «Crests» workflow on GitHub (inputs: branch, force, only=«id id»). The weekly players.yml fetches only missing crests, for newly promoted clubs.
+- **Display.**
+  - `lg_badge()` uses /crests/ (48 px file up to 24 px on screen); a club without a crest file falls back to the kit shield.
+  - search.js draws rows with /crests/s/, and a global img error listener swaps a missing crest for /kits/s/.
+  - covers.py puts the crest on a white disc, like UPL logos.
+  - now.json and the season-path chart use crests too. vercel.json caches /crests/ for 7 days.

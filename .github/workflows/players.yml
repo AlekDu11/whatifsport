@@ -29,13 +29,15 @@ jobs:
           python-version: '3.12'
       - name: Club facts (stadium, coach) from Wikidata
         run: python3 scripts/fetch_club_facts.py || echo "club facts failed — keeping last week's"
+      - name: Crests of new clubs (only missing ones)
+        run: (sudo apt-get install -y -qq librsvg2-bin >/dev/null && pip install -q pillow && python3 scripts/fetch_crests.py) || echo "crests failed — kit shields stay"
       - name: Fetch players from Wikidata
         if: ${{ !inputs.facts_only }}
         run: python3 scripts/fetch_nt_players.py
       - name: Commit if anything changed
         if: ${{ !cancelled() }}
         run: |
-          git add data/nt_players.json data/leagues/*_facts.json data/leagues/*_teams.json
+          git add data/nt_players.json data/leagues/*_facts.json data/leagues/*_teams.json src/crests data/leagues/crests.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "whatifsport-bot"
           git config user.email "whatifsport-bot@users.noreply.github.com"

@@ -77,6 +77,8 @@ KITS = {}
 
 def crest(team, size):
     p = ROOT / f'src/logos/{team}.png'
+    if not p.exists() and (ROOT / f'src/crests/{team}.png').exists():
+        p = ROOT / f'src/crests/{team}.png'          # foreign club crest (scripts/fetch_crests.py)
     disc = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     dd = ImageDraw.Draw(disc)
     if not p.exists() and team in KITS:          # foreign club: our kit-colour badge with initials (never the real crest)

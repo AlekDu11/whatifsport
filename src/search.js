@@ -137,6 +137,34 @@
   });
 })();
 
+
+// shared helpers: Kyiv day, plural, dates, one fetch of data/tables.json (the bot refreshes it twice a day)
+window.wisPl = function (n, a, b, c) { var x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : x >= 2 && x <= 4 && (y < 12 || y > 14) ? b : c; };
+window.wisToday = function () { return new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Kyiv' }).slice(0, 10); };
+window.wisDays = function (d) { return Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(wisToday() + 'T00:00:00Z')) / 864e5); };
+window.wisWhen = function (d, t) {
+  var MON = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+  var WD = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  var x = new Date(d + 'T12:00:00Z');
+  return WD[x.getUTCDay()] + ', ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth()] + (t ? ', ' + t : '');
+};
+var _tj = null;
+window.wisTJ = function () {
+  if (!_tj) _tj = fetch('https://raw.githubusercontent.com/AlekDu11/whatifsport/main/data/tables.json?v=' + Math.floor(Date.now() / 6e5)).then(function (r) { return r.json(); }).catch(function () { return null; });
+  return _tj;
+};
+window.wisStand = function (L) {
+  var rows = {};
+  var row = function (t) { return rows[t] || (rows[t] = { t: t, p: 0, gf: 0, ga: 0, pts: 0 }); };
+  L.ms.forEach(function (m) {
+    [[m[1], m[3], m[4]], [m[2], m[4], m[3]]].forEach(function (x) { var r = row(x[0]); r.p++; r.gf += x[1]; r.ga += x[2]; r.pts += x[1] > x[2] ? 3 : x[1] === x[2] ? 1 : 0; });
+  });
+  var order = Object.keys(rows).map(function (k) { return rows[k]; }).sort(function (a, b) { return b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf; });
+  if (L.official && L.official.reduce(function (s, r) { return s + r[1]; }, 0) === order.reduce(function (s, r) { return s + r.p; }, 0))
+    order = L.official.map(function (r) { return { t: r[0], p: r[1], gf: r[5], ga: r[6], pts: r[7] }; });
+  return order;
+};
+
 // «Мій клуб»: one club remembered in this browser; shown in the header, on the home page and as a star on its page.
 (function () {
   var KEY = 'wis_club', club = null;
@@ -162,17 +190,37 @@
         box.querySelector('.mc-empty').hidden = true;
         var f = box.querySelector('.mc-full'); f.hidden = false;
         f.style.setProperty('--club', c.color);
-        f.innerHTML = (c.crest ? '<img class="mc-crest" src="' + c.crest + '" alt="" width="56" height="56">' : '') +
-          '<div class="mc-t"><div class="k-acc">Мій клуб</div><b>' + esc(c.name) + ' — ' + c.place + '-е місце' + (c.lg ? ' в ' + esc(c.lg) : '') + ', ' + c.pts + ' очк.</b>' +
-          '<p>' + (c.place > 1 ? 'Відставання від лідера — ' + c.gap + ' очк.' : 'Лідер чемпіонату.') + (c.next ? ' Наступний матч: ' + esc(c.next) + '.' : '') + '</p></div>' +
-          '<a class="btn" href="' + url + '">Відкрити клуб</a><button type="button" class="mc-change">Змінити</button>';
-        f.querySelector('.mc-change').onclick = function () { save(null); };
+        var draw = function (place, pts, gap, nx) {
+          var lgw = (c.lgloc || c.lg) ? ' в ' + esc(c.lgloc || c.lg) : '';
+          var line = place ? place + '-е місце' + lgw + ' · ' + pts + ' ' + wisPl(pts, 'очко', 'очки', 'очок') + ' · ' + (place > 1 ? '−' + gap + ' від лідера' : 'лідер') : '';
+          var nxt = '';
+          if (nx && nx.d) {
+            var dd = wisDays(nx.d);
+            nxt = '<div class="mc-next">Наступний матч: <b>' + esc(nx.h) + ' — ' + esc(nx.a) + '</b><br><em>' + esc(wisWhen(nx.d, nx.t)) + ' · ' + (dd === 0 ? 'сьогодні' : dd === 1 ? 'завтра' : 'через ' + dd + ' ' + wisPl(dd, 'день', 'дні', 'днів')) + '</em>' + (dd > 20 ? ' (зимова пауза)' : '') + '</div>';
+          } else if (c.next) nxt = '<div class="mc-next">Наступний матч: ' + esc(c.next) + '</div>';
+          f.innerHTML = '<div class="hm-k">Мій клуб <button type="button" class="mc-change">змінити</button></div>' +
+            '<a class="mc-club" href="' + url + '">' + (c.crest ? '<img src="' + c.crest + '" alt="" width="44" height="44">' : '') + '<span><b>' + esc(c.name) + '</b><span>' + line + '</span></span></a>' + nxt;
+          f.querySelector('.mc-change').onclick = function () { save(null); };
+        };
+        draw(c.place, c.pts, c.gap, null);
+        if (c.code) wisTJ().then(function (j) {
+          var L = j && j.lg && j.lg[c.code]; if (!L) return;
+          var order = wisStand(L), i = order.findIndex(function (r) { return r.t === club; });
+          var today = wisToday(), done = {};
+          L.ms.forEach(function (m) { done[m[0] + '|' + m[1] + '|' + m[2]] = 1; });
+          var fx = (L.fx || []).filter(function (x) { return x[0] >= today && !done[x[0] + '|' + x[2] + '|' + x[3]] && (x[2] === club || x[3] === club); })[0];
+          var nm = L.nm || {};
+          draw(i >= 0 ? i + 1 : c.place, i >= 0 ? order[i].pts : c.pts, i >= 0 ? order[0].pts - order[i].pts : c.gap,
+               fx ? { d: fx[0], t: fx[1], h: nm[fx[2]] || fx[2], a: nm[fx[3]] || fx[3] } : null);
+        });
       }
     }
     if (data) fill();
     else fetch('/assets/now.json').then(function (r) { return r.json(); }).then(function (d) { data = d; fill(); }).catch(function () {});
   }
   document.addEventListener('click', function (ev) {
+    var o = ev.target.closest('.mc-open');
+    if (o) { var pk = o.parentElement.querySelector('.picks'); if (pk) { pk.hidden = !pk.hidden; o.textContent = pk.hidden ? 'Обрати клуб' : 'Згорнути'; } return; }
     var b = ev.target.closest('.mystar, .pick');
     if (!b) return;
     save(b.classList.contains('mystar') && b.dataset.club === club ? null : b.dataset.club);
@@ -376,9 +424,35 @@ window.wisRecent = function () {
         el.innerHTML = '<div class="mx-score">' + gh + '<i>:</i>' + ga + '</div><div class="mx-st">Кінець матчу · повна статистика з’явиться з оновленням сайту</div>';
       }
     });
+    // UPL «Матчі УПЛ» box: a finished row leaves «Найближчі» and goes to the top of «Результати»
+    const nextP = document.querySelector('[data-mpane="next"]'), lastP = document.querySelector('[data-mpane="last"]');
+    if (nextP && lastP) {
+      Array.from(nextP.querySelectorAll('.mrow[data-st="fin"]')).forEach((r) => {
+        let dh = r.previousElementSibling;
+        while (dh && !dh.classList.contains('mday')) dh = dh.previousElementSibling;
+        const anchor = lastP.querySelector('.lg-h');
+        const first = anchor ? anchor.nextElementSibling : lastP.firstElementChild;
+        if (dh && !(first && first.classList.contains('mday') && first.textContent === dh.textContent)) {
+          lastP.insertBefore(dh.cloneNode(true), first);
+        }
+        const at = anchor ? anchor.nextElementSibling : lastP.firstElementChild;
+        lastP.insertBefore(r, at && at.classList.contains('mday') ? at.nextSibling : at);
+      });
+      nextP.querySelectorAll('.mday').forEach((d) => { const n = d.nextElementSibling; if (!n || !n.classList.contains('mrow')) d.remove(); });
+    }
   }).catch(() => { /* no file — rows stay as they were */ });
 };
 window.wisRecent();
+
+/* UPL club page «Наступні матчі»: a fixture with a final score in data/recent.json is hidden (the score is in the results above). */
+(function () {
+  const fx = Array.from(document.querySelectorAll('[data-fx]'));
+  if (!fx.length) return;
+  fetch('https://raw.githubusercontent.com/AlekDu11/whatifsport/main/data/recent.json?v=' + Math.floor(Date.now() / 6e5)).then((r) => r.json()).then((j) => {
+    const done = new Set((j.m || []).filter((m) => m[3] !== null && m[3] !== undefined).map((m) => m[0] + '|' + m[1] + '|' + m[2]));
+    fx.forEach((el) => { if (done.has(el.dataset.fx)) el.hidden = true; });
+  }).catch(() => {});
+})();
 
 
 /* Tables between the weekly deploys: every current-season table carries data-tbl="league|all|home|away" and data-cols. The bot
@@ -485,7 +559,8 @@ window.wisLists = function () {
     const day = (d) => +d.slice(8) + ' ' + MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4);
     const today = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Kyiv' }).slice(0, 10);
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const link = (L, t) => '<a class="lgl" href="/klub/' + t + '/"><img class="kitb" src="/kits/' + t + '.svg" width="18" height="20" alt="" loading="lazy">' + esc((L.nm || {})[t] || t) + '</a>';
+    const link = (L, t) => L === j.lg.upl ? '<a class="lgl" href="/team/' + t + '/">' + esc((L.nm || {})[t] || t) + '</a>'
+      : '<a class="lgl" href="/klub/' + t + '/"><img class="kitb" src="/crests/s/' + t + '.png" width="18" height="18" alt="" loading="lazy">' + esc((L.nm || {})[t] || t) + '</a>';
     const played = (L) => { const p = {}; L.ms.forEach((m) => { p[m[0] + '|' + m[1] + '|' + m[2]] = m; p[m[1] + '|' + m[2]] = (p[m[1] + '|' + m[2]] || 0) + 1; }); return p; };
     // a fixture is gone once that pairing has a result on or after its date (dates of postponed games move)
     const open = (L, P) => (L.fx || []).filter((f) => f[0] >= today && !P[f[0] + '|' + f[2] + '|' + f[3]] && !L.ms.some((m) => m[1] === f[2] && m[2] === f[3] && m[0] >= f[0]));
@@ -525,7 +600,7 @@ window.wisLists = function () {
       if (!L.ms.some((m) => m[1] === h && m[2] === a && m[0] >= d)) return;     // still to be played: the built card stays
       const last = L.ms.filter((m) => m[1] === t || m[2] === t).slice(-1)[0];
       const nx = open(L, played(L)).filter((f) => f[2] === t || f[3] === t)[0];
-      const b = (x) => '<div><img class="kitb" src="/kits/' + x + '.svg" width="26" height="29" alt=""><b>' + esc((L.nm || {})[x] || x) + '</b></div>';
+      const b = (x) => '<div>' + (code === 'upl' ? '<img class="crest" src="/logos/' + x + '.png" width="26" height="26" alt="">' : '<img class="kitb" src="/crests/s/' + x + '.png" width="26" height="26" alt="">') + '<b>' + esc((L.nm || {})[x] || x) + '</b></div>';
       el.innerHTML = (nx ? '<div class="k-acc">Наступний матч</div><div class="nm2">' + b(nx[2]) + b(nx[3]) + '</div><div class="note">' + day(nx[0]) + (nx[1] ? ' · ' + esc(nx[1]) : '') + ' · ' + (nx[2] === t ? 'вдома' : 'у гостях') + '</div>' : '<div class="k-acc">Наступний матч</div><p class="note">Дата наступного матчу ще не відома.</p>')
         + (last ? '<p class="note">Останній матч: ' + day(last[0]) + ', ' + link(L, last[1]) + ' <b>' + last[3] + ':' + last[4] + '</b> ' + link(L, last[2]) + '</p>' : '');
       el.dataset.fresh = j.updated || '';
@@ -563,4 +638,176 @@ document.addEventListener('click', function (ev) {
       '<div class="pc-b"><div class="note"><span class="sec sec-' + esc(x.section) + '">' + esc(SEC[x.section] || '') + '</span> · ' + esc(x.date_uk) + '</div><b>' + esc(x.title) + '</b></div></a>').join('') + '</div></section>';
     box.hidden = false;
   }).catch(() => { /* nothing new */ });
+})();
+
+
+/* «Копіювати» buttons: [data-copy="#id"] copies that element's text (the /ai/ page's connector URL). */
+document.addEventListener('click', function (ev) {
+  const b = ev.target.closest && ev.target.closest('[data-copy]');
+  if (!b) return;
+  const el = document.querySelector(b.dataset.copy);
+  if (!el || !navigator.clipboard) return;
+  navigator.clipboard.writeText(el.textContent.trim()).then(function () { const t = b.textContent; b.textContent = 'Скопійовано'; setTimeout(function () { b.textContent = t; }, 1500); });
+});
+
+
+/* A club with no crest file yet (rows drawn by the browser from tables.json): fall back to our kit-colour shield. */
+document.addEventListener('error', function (ev) {
+  const im = ev.target;
+  if (!im || im.tagName !== 'IMG' || !/\/crests\/(s\/)?([a-z0-9-]+)\.png/.test(im.src) || im.dataset.fb) return;
+  im.dataset.fb = '1';
+  im.src = '/kits/s/' + RegExp.$2 + '.svg';
+}, true);
+
+
+/* Home «Матчі» (Сьогодні · Результати · Завтра): redrawn from data/tables.json so it is fresh between deploys. */
+(function () {
+  var box = document.getElementById('home-matches');
+  if (!box) return;
+  box.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-hm]'); if (!b) return;
+    box.querySelectorAll('[data-hm]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    box.querySelectorAll('[data-hmp]').forEach(function (p) { p.hidden = p.dataset.hmp !== b.dataset.hm; });
+  });
+  var LGS = [['upl', 'ua', 'Україна · УПЛ'], ['eng', 'gb-eng', 'Англія · Прем’єр-ліга'], ['esp', 'es', 'Іспанія · Ла Ліга'], ['ita', 'it', 'Італія · Серія A'], ['ger', 'de', 'Німеччина · Бундесліга'], ['fra', 'fr', 'Франція · Ліга 1']];
+  var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var MON = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+  wisTJ().then(function (j) {
+    if (!j || !j.lg) return;
+    var today = wisToday(), tom = new Date(Date.parse(today + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+    var P = { today: '', res: '', tom: '' }, nextDay = null, stale = false;
+    LGS.forEach(function (g) {
+      var L = j.lg[g[0]]; if (!L || !L.ms || !L.nm) { stale = true; return; }
+      var nm = L.nm || {}, up = g[0] === 'upl';
+      var club = function (t) { return '<a href="' + (up ? '/team/' : '/klub/') + t + '/"><img src="' + (up ? '/logos/' + t + '.png' : '/crests/s/' + t + '.png') + '" alt="" width="16" height="16" loading="lazy">' + esc(nm[t] || t) + '</a>'; };
+      var row = function (lab, h, a, sc) { return '<div class="hm-row"><span class="hm-l">' + esc(lab) + '</span><span class="hm-m">' + club(h) + club(a) + '</span>' + (sc ? '<span class="hm-s">' + sc[0] + '<br>' + sc[1] + '</span>' : '<span class="hm-s hm-t">—</span>') + '</div>'; };
+      var head = '<div class="hm-lg"><i class="fl f12 fl-' + g[1] + '"></i>' + esc(g[2]) + '</div>';
+      var done = {}; L.ms.forEach(function (m) { done[m[0] + '|' + m[1] + '|' + m[2]] = 1; });
+      var fx = (L.fx || []).filter(function (f) { return f[0] >= today && !done[f[0] + '|' + f[2] + '|' + f[3]]; });
+      var t = fx.filter(function (f) { return f[0] === today; }).map(function (f) { return row(f[1] || '—', f[2], f[3]); })
+        .concat(L.ms.filter(function (m) { return m[0] === today; }).map(function (m) { return row('Кін.', m[1], m[2], [m[3], m[4]]); }));
+      if (t.length) P.today += head + t.join('');
+      var r = L.ms.filter(function (m) { return m[0] < today && m[0] >= new Date(Date.parse(today + 'T12:00:00Z') - 4 * 864e5).toISOString().slice(0, 10); }).slice(-5).reverse();
+      if (r.length) P.res += head + r.map(function (m) { return row(+m[0].slice(8) + ' ' + MON[+m[0].slice(5, 7) - 1], m[1], m[2], [m[3], m[4]]); }).join('');
+      var w = fx.filter(function (f) { return f[0] === tom; });
+      if (w.length) P.tom += head + w.map(function (f) { return row(f[1] || '—', f[2], f[3]); }).join('');
+      var nd = fx.filter(function (f) { return f[0] > tom; })[0];
+      if (nd && (!nextDay || nd[0] < nextDay)) nextDay = nd[0];
+    });
+    if (stale) return;                 // the bot's data is still in the old format: keep the built block
+    var EMPTY = { today: 'Сьогодні матчів у наших лігах немає.', res: 'Результатів за останні дні немає.',
+      tom: 'Завтра матчів у наших лігах немає.' + (nextDay ? ' Найближчі: ' + wisWhen(nextDay) + '.' : '') };
+    var first = P.today ? 'today' : 'res';
+    box.querySelectorAll('[data-hm]').forEach(function (x) { x.classList.toggle('on', x.dataset.hm === first); });
+    box.querySelectorAll('[data-hmp]').forEach(function (p) { p.hidden = p.dataset.hmp !== first; p.innerHTML = P[p.dataset.hmp] || '<p class="note">' + EMPTY[p.dataset.hmp] + '</p>'; });
+    box.dataset.fresh = j.updated || '';
+  });
+})();
+
+/* «?» next to terms in table headers and sub-tabs: one plain sentence per term (owner 21.12). */
+(function () {
+  var TIPS = {
+    'І': 'Ігри: скільки матчів команда вже зіграла.', 'Ігри': 'Скільки матчів команда вже зіграла.',
+    'В': 'Перемоги.', 'Н': 'Нічиї.', 'П': 'Поразки.', 'О': 'Очки: 3 за перемогу, 1 за нічию.',
+    'РМ': 'Різниця м’ячів: забиті мінус пропущені.', '±': 'Різниця м’ячів: забиті мінус пропущені.',
+    'М’ячі': 'Забиті й пропущені м’ячі, наприклад 28:14.',
+    'Б 1,5': 'У скількох матчах команди забили разом 2 голи або більше. Наприклад, 1:1 рахується, 1:0 ні.',
+    'Б 2,5': 'У скількох матчах команди забили разом 3 голи або більше. Наприклад, 2:1 або 3:0 рахується, 1:1 ні.',
+    'Б 3,5': 'У скількох матчах команди забили разом 4 голи або більше. Наприклад, 3:1 рахується, 2:1 ні.',
+    'Обидві забили': 'У скількох матчах забили обидві команди, наприклад 1:1 або 2:1.',
+    'Голів за матч': 'Скільки голів у середньому падає в матчах команди, разом з обох боків.',
+    'Вели після 1-го тайму': 'У скількох матчах команда вигравала після першого тайму.',
+    '…і виграли': 'Скільки з цих матчів команда в підсумку виграла.',
+    'Поступались': 'У скількох матчах команда програвала після першого тайму.',
+    '…і не програли': 'Скільки з цих матчів команда в підсумку не програла: відігралась або вирвала перемогу.',
+    'Очки «за 1-й тайм»': 'Скільки очок мала б команда, якби матчі закінчувались після першого тайму.',
+    '±2-й тайм': 'Скільки очок команда виграла (+) або втратила (−) у других таймах порівняно з першими.',
+    'Очки за 5': 'Очки за останні 5 матчів, максимум 15.', 'Форма': 'Останні 5 матчів, найсвіжіший праворуч: В перемога, Н нічия, П поразка.',
+    'Останні 5 матчів': 'Найсвіжіший праворуч: В перемога, Н нічия, П поразка.',
+    'ЖК': 'Жовті картки.', 'ЧК': 'Червоні картки.', 'Ж / Ч': 'Жовті й червоні картки.', 'Хв': 'Хвилини на полі.',
+    'HT/FT': 'Перший тайм і фінал: як команда грає, коли веде або програє після перерви.',
+    'Більше/Менше': 'Як часто в матчах команди падає багато голів: 2+, 3+, 4+, і чи забивають обидві.',
+    'В–Н–П': 'Перемоги, нічиї й поразки.'
+  };
+  var tip = null;
+  function close() { if (tip) { tip.remove(); tip = null; } }
+  function add(el, key) {
+    if (el.querySelector('.qtip')) return;
+    var b = document.createElement('span');      // a span: some terms sit inside sub-tab buttons
+    b.className = 'qtip'; b.setAttribute('role', 'button'); b.tabIndex = 0; b.textContent = '?'; b.setAttribute('aria-label', 'Що це: ' + key); b.dataset.k = key;
+    el.appendChild(b);
+  }
+  document.querySelectorAll('th, button[data-st]').forEach(function (el) {
+    var k = el.textContent.trim();
+    if (TIPS[k] && !/^[ВНПОІ±]$/.test(k)) add(el, k);
+  });
+  // single-letter columns get the «?» once per table, on the «О» column, with all letters explained
+  document.querySelectorAll('table').forEach(function (t) {
+    var o = Array.from(t.querySelectorAll('th')).find(function (th) { return th.textContent.trim() === 'О'; });
+    if (o) add(o, 'О');
+  });
+  TIPS['О'] = 'І ігри, В перемоги, Н нічиї, П поразки, О очки (3 за перемогу, 1 за нічию).';
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.qtip');
+    if (!b) { if (!ev.target.closest('.qtip-box')) close(); return; }
+    ev.preventDefault(); ev.stopPropagation();
+    if (tip && tip.dataset.k === b.dataset.k) return close();
+    close();
+    tip = document.createElement('div'); tip.className = 'qtip-box'; tip.dataset.k = b.dataset.k;
+    tip.innerHTML = '<b></b> ';
+    tip.firstChild.textContent = b.dataset.k + ':';
+    tip.appendChild(document.createTextNode(TIPS[b.dataset.k]));
+    document.body.appendChild(tip);
+    var r = b.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + scrollX - tip.offsetWidth / 2)) + 'px';
+    tip.style.top = (r.bottom + scrollY + 6) + 'px';
+  }, true);
+  addEventListener('scroll', close, { passive: true });
+})();
+
+/* Club pages on phones: the «Огляд» tab shows its three main cards; the rest opens with «Показати більше».
+   The tab bar follows the reader once the hero has scrolled away. */
+(function () {
+  var hero = document.querySelector('.club-hero'), nav = hero && hero.querySelector('.ctabs');
+  var pane = document.querySelector('#tab-ohliad');
+  if (!hero || !pane) return;
+  if (matchMedia('(max-width:900px)').matches) {
+    var grid = pane.querySelector('.ov-grid');
+    var items = grid ? Array.from(grid.querySelectorAll('.oi')) : [];
+    if (items.length > 3) {
+      var ord = function (el) { return +(el.style.order || 99); };
+      var keep = items.slice().sort(function (a, b) { return ord(a) - ord(b); }).slice(0, 3);
+      var hide = items.filter(function (el) { return keep.indexOf(el) < 0; });
+      var after = []; for (var n = grid.nextElementSibling; n; n = n.nextElementSibling) after.push(n);
+      var names = hide.concat(after).map(function (el) { var k = el.querySelector('.k-acc, h2, h3'); return k ? k.textContent.trim().toLowerCase() : ''; })
+        .filter(Boolean).slice(0, 3);
+      hide.concat(after).forEach(function (el) { el.classList.add('ov-more'); });
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ov-btn';
+      btn.textContent = 'Показати більше' + (names.length ? ': ' + names.join(', ') : '') + ' ↓';
+      grid.after(btn);
+      btn.onclick = function () { pane.querySelectorAll('.ov-more').forEach(function (el) { el.classList.remove('ov-more'); }); btn.remove(); };
+    }
+  }
+  if (!nav || !('IntersectionObserver' in window)) return;
+  var bar = document.createElement('div'); bar.className = 'ctabs-fix'; bar.hidden = true;
+  var inner = nav.cloneNode(true); bar.appendChild(inner); document.body.appendChild(bar);
+  inner.querySelectorAll('[data-tab-link]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var o = nav.querySelector('[data-tab-link="' + a.dataset.tabLink + '"]'); if (o) o.click();
+      inner.querySelectorAll('a').forEach(function (x) { x.classList.toggle('on', x === a); });
+      window.scrollTo({ top: hero.getBoundingClientRect().bottom + scrollY - 60, behavior: 'smooth' });
+    });
+  });
+  nav.addEventListener('click', function () { setTimeout(function () { inner.querySelectorAll('a').forEach(function (x) { var o = nav.querySelector('[data-tab-link="' + x.dataset.tabLink + '"]'); x.classList.toggle('on', !!o && o.classList.contains('on')); }); }, 0); });
+  new IntersectionObserver(function (es) { bar.hidden = es[0].isIntersecting || es[0].boundingClientRect.top > 0; }).observe(nav);
+})();
+
+/* «УПЛ на зимовій паузі» plaque ([data-pause="next round date"]): counts the days and hides itself once the round is near. */
+(function () {
+  document.querySelectorAll('[data-pause]').forEach(function (el) {
+    var d = wisDays(el.dataset.pause);
+    if (d <= 0) { el.remove(); return; }
+    var c = el.querySelector('.pz-days'); if (c) c.textContent = d === 1 ? 'завтра' : 'через ' + d + ' ' + wisPl(d, 'день', 'дні', 'днів');
+  });
 })();

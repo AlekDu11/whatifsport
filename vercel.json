@@ -49,7 +49,7 @@
       ]
     },
     {
-      "source": "/(kits|flags|logos|fonts)/(.*)",
+      "source": "/(kits|crests|flags|logos|fonts)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -116,12 +116,24 @@
   },
   "rewrites": [
     {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/mcp/",
+      "destination": "/api/mcp"
+    },
+    {
       "source": "/blog/:slug/",
       "destination": "/api/post?s=:slug"
     },
     {
       "source": "/sitemap-new.xml",
       "destination": "/api/post?sm=1"
+    },
+    {
+      "source": "/sitemap-news.xml",
+      "destination": "/api/post?sm=news"
     },
     {
       "source": "/covers/:f",

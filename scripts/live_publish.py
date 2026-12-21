@@ -5,6 +5,7 @@ copied to live/blog/<slug>.html. On the site, vercel.json sends /blog/<slug>/ to
 exists, and the function serves that page from GitHub (CDN-cached). The next deploy makes them static again; their live
 copies are then removed here. Also writes:
   live/sitemap-new.xml — the indexable new stories (served as /sitemap-new.xml, listed in robots.txt);
+  live/sitemap-news.xml — Google News sitemap: indexable stories of the last 2 days (/sitemap-news.xml);
   live/index.json — the same stories for the «Нові матеріали» lists on /blog/ (src/search.js).
 Nothing changes when the deployed list can't be read (we never guess what is live).
 """
@@ -12,6 +13,8 @@ import json
 import re
 import sys
 import urllib.request
+from datetime import date, timedelta
+from xml.sax.saxutils import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,6 +56,22 @@ def main():
     (LIVE / 'sitemap-new.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + ''.join(f'<url><loc>{SITE}/blog/{s}/</loc></url>\n' for s in urls) + '</urlset>\n')
+    # Google News sitemap: every indexable story of the last 2 days, deployed or not (Google reads only those)
+    lo = (date.today() - timedelta(days=2)).isoformat()
+    news = []
+    for a in cur:
+        if (a.get('date') or '') < lo:
+            continue
+        src = DIST / 'blog' / a['slug'] / 'index.html'
+        if src.exists() and not re.search(r'<meta name="robots" content="noindex', src.read_text()[:4000]):
+            news.append(a)
+    (LIVE / 'sitemap-news.xml').write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n'
+        + ''.join(f'<url><loc>{SITE}/blog/{a["slug"]}/</loc><news:news><news:publication><news:name>WhatIfSpot</news:name>'
+                  f'<news:language>uk</news:language></news:publication><news:publication_date>{a["date"]}</news:publication_date>'
+                  f'<news:title>{escape(a["title"])}</news:title></news:news></url>\n' for a in news) + '</urlset>\n')
+    print(f'live: {len(news)} stories in the news sitemap')
     print(f'live: {len(rows)} stories not in the deployed site ({len(urls)} indexable), {len(deployed)} deployed')
 
 

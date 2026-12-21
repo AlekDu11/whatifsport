@@ -192,6 +192,10 @@ nav.top{flex-wrap:nowrap}.logo{flex:0 0 auto}
   .menu{order:3;flex:1 1 100%;overflow-x:auto;gap:2px;margin:0 -4px;padding-bottom:2px}
   .dd{position:static}.dd-menu{left:12px;right:12px;min-width:0}
   .dd-top{font-size:14px;padding:8px 10px}
+  /* phones: «Спитай» first as a lime pill, and a fade on the right edge says the row scrolls */
+  .menu{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);scrollbar-width:none}
+  .menu::-webkit-scrollbar{display:none}
+  .menu .dd-top.solo{order:-1;background:var(--acc);color:#0B0E13;margin-right:4px}
 }
 .dd:nth-of-type(3) .dd-menu{left:auto;right:0}
 .hero-h2h{display:flex;align-items:center;justify-content:center;gap:24px;padding:18px 0 22px;text-align:center}
@@ -519,3 +523,47 @@ ul.rank a{color:var(--text)}ul.rank b{margin-left:auto;color:var(--white)}ul.ran
 .chat-in button{background:var(--acc);color:#0B0E13;border:0;border-radius:12px;padding:0 18px;font-weight:700;cursor:pointer}
 .chat-foot{text-align:center}
 .ah-chat{margin:8px 0 0;font-size:14px}.ah-chat a{color:var(--acc)}
+/* home v4 (owner 21.12): «Мій клуб» on top, «Матчі» (Сьогодні · Результати · Завтра), compact «Спитай» */
+.hm-k{display:flex;justify-content:space-between;align-items:center;font:700 11.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.hm-k a,.hm-k button{color:var(--muted);text-transform:none;letter-spacing:0;font:500 13px Inter,sans-serif;background:none;border:0;cursor:pointer;padding:0}
+.hm{padding:16px 18px}
+.hm-tabs{display:flex;gap:6px;margin-bottom:6px;overflow-x:auto}
+.hm-tabs button{padding:7px 13px;border-radius:999px;border:0;background:var(--line);color:var(--text);font:600 13.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.hm-tabs button.on{background:var(--acc);color:#0B0E13}
+.hm-lg{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin:12px 0 2px}
+.hm-row{display:grid;grid-template-columns:60px 1fr 40px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.hm-l{color:var(--muted);font-size:12.5px}
+.hm-m{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hm-m a{display:flex;align-items:center;gap:8px;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-m img{width:16px;height:16px;flex:0 0 16px;object-fit:contain}
+.hm-s{text-align:right;font-weight:800;color:var(--white);line-height:1.55}.hm-s.hm-t{color:var(--muted);font-weight:400}
+.mc-top{padding:16px 18px}
+.mc-top .mc-full{display:block;border-left:0;padding:0}
+.mc-top .mc-empty p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.mc-top .picks{margin-top:12px}
+.mc-club{display:flex;align-items:center;gap:12px;color:inherit}
+.mc-club img{width:44px;height:44px;object-fit:contain;flex:0 0 44px}
+.mc-club b{display:block;color:var(--white);font:700 18px Inter,sans-serif}
+.mc-club span span{color:var(--muted);font-size:14px}
+.mc-next{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--text);line-height:1.5}
+.mc-next b{color:var(--white)}.mc-next em{font-style:normal;color:var(--acc);font-weight:600}
+.ask-mini{padding:16px 18px}
+.ask-mini .ah-ex{margin:10px 0 0}.ask-mini .ah-ex .ex{display:inline;background:none;border:0;padding:0;color:var(--text);font:inherit;text-decoration:underline dotted;cursor:pointer;text-align:left}
+.ask-mini .ah-db{display:block;margin:8px 0 0}
+.ask-mini .ask input{height:46px}.ask-mini .ask button{height:46px}
+.fs-center>.card{margin-bottom:14px}
+.qtip{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:4px;border-radius:50%;border:0;background:var(--line2);color:var(--text);font:700 10px/1 Inter,sans-serif;vertical-align:1px;cursor:help;padding:0}
+.qtip:hover{background:var(--acc);color:#0B0E13}
+.qtip-box{position:absolute;z-index:60;max-width:270px;background:#1b222c;border:1px solid var(--line2);border-radius:12px;padding:11px 13px;font:13.5px/1.5 Inter,sans-serif;color:#e8ecf1;box-shadow:0 14px 40px rgba(0,0,0,.6);text-transform:none;letter-spacing:0;font-weight:400}
+.qtip-box b{color:var(--acc);font-weight:700}
+.ov-more{display:none!important}
+.ov-btn{display:block;width:100%;margin:4px 0 16px;padding:14px;border-radius:14px;background:var(--card);border:1px dashed var(--line2);color:var(--white);font:600 14.5px Inter,sans-serif;text-align:center;cursor:pointer}
+.ctabs-fix{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(11,14,19,.97);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 12px}
+.ctabs-fix .ctabs{margin:0}.ctabs-fix .ctabs a{padding:12px 14px}
+.pz{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,rgba(198,244,50,.12),rgba(198,244,50,.02));border:1px solid rgba(198,244,50,.35);border-radius:16px;padding:14px 16px;margin:0 0 16px}
+.pz-i{font-size:26px;line-height:1}
+.pz b{display:block;color:var(--white);font:700 16px Inter,sans-serif;margin-bottom:4px}
+.pz p{margin:0;color:var(--text);font-size:14px;line-height:1.5}.pz .pz-days{color:var(--acc);font-weight:600}
+.pz-l{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pz-l a{background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:6px 11px;font:600 13px Inter,sans-serif;color:var(--white)}
+.ask-mini .ask{flex-direction:row!important}.ask-mini .ask button{width:auto!important;padding:0 16px}
+.ask-mini .ask input{flex:1 1 auto!important;width:auto!important;min-width:0!important}.ask-mini .ask button{flex:0 0 auto}
