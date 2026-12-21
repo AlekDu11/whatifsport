@@ -589,3 +589,6 @@ details.eu-r>summary{cursor:pointer;list-style:none}details.eu-r>summary::after{
 .eu-l{width:22px;text-align:center;opacity:.65;font-variant-numeric:tabular-nums}.eu-a{width:26px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
 .eu-p{font-size:12px;opacity:.75}.eu-w .eu-a{color:#c8ff00}
 .eu-gd summary{cursor:pointer;font-size:12px;opacity:.7}.eu-gd div{font-size:12px;opacity:.8;margin:2px 0}
+.eu-ph{margin:18px 0 8px}
+.eu-arch td.n{white-space:nowrap;font-size:13px}.eu-arch td{vertical-align:middle}
+@media (max-width:600px){.eu-t .eu-c{max-width:52vw;overflow:hidden;text-overflow:ellipsis}.eu-t .eu-c .lgl{white-space:nowrap}}
