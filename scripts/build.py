@@ -6264,11 +6264,12 @@ def eu_matches(code, sk):
         st = m[2]
         if st == 'f' and real_f is not None and frozenset((m[3], m[4])) != real_f and fins[-1][0][:4] != m[0][:4]:
             st = 'pr'
-        k = (m[0], st, frozenset((h, a)), m[5], m[6])
-        if k in seen or (m[0], st, frozenset((m[5], m[6])), h) in seen:     # one match under two article titles
+        k = (m[0], st, frozenset(((h, m[5]), (a, m[6]))))
+        k2 = (m[0], st, frozenset((m[5], m[6])), h)
+        k3 = (m[0], st, frozenset((m[5], m[6])), a)
+        if k in seen or k2 in seen or k3 in seen:      # one match under two article titles, or listed both ways round
             continue
-        seen.add(k)
-        seen.add((m[0], st, frozenset((m[5], m[6])), h))
+        seen.update((k, k2, k3))
         out.append((m[0], eu_kyiv(m[1]), st, h, a, m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[3], m[4], m[12] if len(m) > 12 else '', two_leg))
     _EU_MS[key_] = out
     return out
@@ -6573,8 +6574,9 @@ def eu_archive(code):
         fx = eu_final(code, s_)
         if fx:
             wins[eu_club(fx[0])[1]] += 1
-        rows += (f'<tr><td><a href="{eu_url(code, s_)}">{eu_lab(s_)}</a></td><td>{eu_link(fx[0], 16, True) if fx else "—"}</td>'
-                 f'<td class="hide-s">{eu_link(fx[1], 16) if fx else ""}</td><td class="n">{e(fx[2]) if fx else ""}</td></tr>')
+        rows += (f'<tr><td><a href="{eu_url(code, s_)}">{eu_lab(s_)}</a></td><td>{eu_link(fx[0], 16, True) if fx else "—"}'
+                 f'{f"<div class=\"note show-s\">{e(fx[2])}</div>" if fx else ""}</td>'
+                 f'<td class="hide-s">{eu_link(fx[1], 16) if fx else ""}</td><td class="n hide-s">{e(fx[2]) if fx else ""}</td></tr>')
     top = sorted(wins.items(), key=lambda kv: -kv[1])[:10]
     tops = ('<section class="card"><h2 class="h">Найбільше перемог</h2><ol class="eu-top">' + ''.join(f'<li><b>{e(n)}</b> <span class="note">{k}</span></li>' for n, k in top) + '</ol></section>') if top else ''
     return (f'{tops}<section class="card"><h2 class="h">Усі сезони й фінали</h2><div class="scroll"><table class="tbl lgt eu-arch"><thead><tr><th>Сезон</th><th>Переможець</th>'

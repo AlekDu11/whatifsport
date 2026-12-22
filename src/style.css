@@ -78,6 +78,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:640px){
   .hide-s{display:none}
+  .show-s{display:block!important}
   .grid.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tile .v{font-size:19px}.medals{font-size:17px;gap:8px}
   .card{padding:16px;border-radius:14px}
@@ -592,3 +593,4 @@ details.eu-r>summary{cursor:pointer;list-style:none}details.eu-r>summary::after{
 .eu-ph{margin:18px 0 8px}
 .eu-arch td.n{white-space:nowrap;font-size:13px}.eu-arch td{vertical-align:middle}
 @media (max-width:600px){.eu-t .eu-c{max-width:52vw;overflow:hidden;text-overflow:ellipsis}.eu-t .eu-c .lgl{white-space:nowrap}}
+.show-s{display:none}
