@@ -23,6 +23,17 @@ UA = {'User-Agent': 'WhatIfSpot/1.0 (https://whatif-sport.com; crest fetcher)'}
 # where the article's lead image is not the crest, name the Commons/enwiki file here
 FILE_OVR = {}
 # navy crests with no light rim, checked by eye on the dark site background (21.12)
+# Ukrainian clubs of the UPL history without a logo from upl.ua (those come from fetch_upl.py): crest from en.wikipedia
+UPL_WIKI = {
+    'tavriya-simferopol': 'SC Tavriya Simferopol', 'kryvbas-1959': 'FC Kryvbas Kryvyi Rih', 'metalurh-donetsk': 'FC Metalurh Donetsk',
+    'nyva-ternopil': 'FC Nyva Ternopil', 'torpedo-zaporizhzhia': 'FC Torpedo Zaporizhzhia', 'prykarpattia': 'FC Prykarpattia Ivano-Frankivsk',
+    'kremin-kremenchuk': 'FC Kremin Kremenchuk', 'nyva-vinnytsia': 'FC Nyva Vinnytsia', 'veres-rivne-90s': 'NK Veres Rivne',
+    'fc-kharkiv': 'FC Kharkiv', 'mykolaiv': 'MFC Mykolaiv', 'sk-odesa': 'SK Odesa', 'temp-shepetivka': 'FC Temp Shepetivka',
+    'stal-alchevsk': 'FC Stal Alchevsk', 'sevastopol': 'FC Sevastopol', 'borysfen-boryspil': 'FC Borysfen Boryspil',
+    'naftovyk-okhtyrka': 'FC Naftovyk-Ukrnafta Okhtyrka', 'spartak-kharkiv': 'FC Spartak Kharkiv', 'silmash-kharkiv': 'FC Silmash Kharkiv',
+    'lokomotyv-kyiv': 'FC Lokomotyv Kyiv', 'cska-kyiv': 'FC CSKA Kyiv',
+}
+LOGOS = ROOT / 'src/logos'
 OUTLINE = {'luton-town', 'tottenham', 'modena', 'eu-ararat-armenia', 'eu-zira'}
 
 
@@ -165,6 +176,9 @@ def main():
             t = club_id(title, label)
             if title not in ours and cc != 'UKR' and 'Ukrain' not in title and (not only or t in only) and (force or not (OUT / f'{t}.png').exists()):
                 clubs[t] = title
+    for t, title in UPL_WIKI.items():
+        if (not only or t in only) and (force or not (LOGOS / f'{t}.png').exists()):
+            clubs['upl:' + t] = title
     imgs = lead_images(sorted(set(clubs.values())))
     boxes = infobox_files(sorted(set(clubs.values())))
     done, miss = 0, []
@@ -174,7 +188,7 @@ def main():
             name = FILE_OVR.get(t) or boxes.get(key) or boxes.get(title)
             if name:                                          # the infobox crest (usually a non-free SVG), as a 500 px thumbnail
                 src = thumb_url(name)
-            elif t.startswith('eu-'):                        # cup clubs: the infobox crest or nothing (a lead image can be a stadium photo)
+            elif t.startswith(('eu-', 'upl:')):                        # cup clubs: the infobox crest or nothing (a lead image can be a stadium photo)
                 src = None
             else:
                 src, name = imgs.get(key, imgs.get(title, (None, None)))
@@ -189,8 +203,11 @@ def main():
                 src_t = src
             raw = get(src_t)
             ext = 'png'
-            render(raw, ext, OUT / f'{t}.png', 192)
-            render(raw, ext, OUT / 's' / f'{t}.png', 48)
+            if t.startswith('upl:'):                         # UPL history clubs: same place and size as the upl.ua logos
+                render(raw, ext, LOGOS / f'{t[4:]}.png', 150)
+            else:
+                render(raw, ext, OUT / f'{t}.png', 192)
+                render(raw, ext, OUT / 's' / f'{t}.png', 48)
             meta[t] = {'file': name, 'url': src, 'wiki': title}
             done += 1
             time.sleep(1)
