@@ -6236,11 +6236,31 @@ def eu_kyiv(tm):
 
 def eu_matches(code, sk):
     """[(d, tm_kyiv, stage, h_id, a_id, gh, ga, ph, pa, goals_h, goals_a, aet, h_title, a_title)] of one competition season."""
-    out = []
-    for m in (EU_ALL.get(sk) or {}).get(code, []):
+    key_ = (code, sk)
+    if key_ in _EU_MS:
+        return _EU_MS[key_]
+    rows = (EU_ALL.get(sk) or {}).get(code, [])
+    # a «Final» heading in a qualifying article (preliminary round) is not the final: only the latest final pair is
+    fins = sorted({(m[0], frozenset((m[3], m[4]))) for m in rows if m[2] == 'f'})
+    real_f = fins[-1][1] if fins else None
+    two_leg = (code == 'fairs' and sk not in ('1963-64', '1964-65')) or (code == 'uel' and sk < '1997') or (code == 'cwc' and sk == '1960-61')
+    out, seen = [], set()
+    for m in rows:
         h, a = eu_club(m[3])[0], eu_club(m[4])[0]
-        out.append((m[0], eu_kyiv(m[1]), m[2], h, a, m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[3], m[4], m[12] if len(m) > 12 else ''))
+        st = m[2]
+        if st == 'f' and real_f is not None and frozenset((m[3], m[4])) != real_f and fins[-1][0][:4] != m[0][:4]:
+            st = 'pr'
+        k = (m[0], st, frozenset((h, a)), m[5], m[6])
+        if k in seen or (m[0], st, frozenset((m[5], m[6])), h) in seen:     # one match under two article titles
+            continue
+        seen.add(k)
+        seen.add((m[0], st, frozenset((m[5], m[6])), h))
+        out.append((m[0], eu_kyiv(m[1]), st, h, a, m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[3], m[4], m[12] if len(m) > 12 else '', two_leg))
+    _EU_MS[key_] = out
     return out
+
+
+_EU_MS = {}
 
 
 def eu_seasons(code):
@@ -6373,7 +6393,8 @@ def eu_ties(ms):
         last = legs[-1]
         from datetime import date as _d
         gap = (_d.fromisoformat(last[0]) - _d.fromisoformat(legs[-2][0])).days if len(legs) > 1 else 99
-        if (len(legs) > 2 or (len(legs) == 2 and gap <= 4)) and last[5] is not None:
+        rep = len(legs) > 2 or (len(legs) == 2 and (gap <= 4 or (a[2] == 'f' and not (len(a) > 15 and a[15]))))
+        if rep and last[5] is not None:
             # a replay (one-off final again two days later, or a third match after two legs) decides the tie by itself
             if last[5] != last[6]:
                 win = last[3] if last[5] > last[6] else last[4]
