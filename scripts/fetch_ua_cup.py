@@ -52,7 +52,11 @@ def main():
             time.sleep(1.5)
             if not w:
                 continue
-            for x in fe.parse(w):
+            xs = fe.parse(w)
+            if not xs and 'final' in t.lower():           # some final articles have only the infobox
+                ib = fe.infobox_match(w)
+                xs = [ib] if ib else []
+            for x in xs:
                 m = x['m']
                 if 'final' in t.lower() and not m[2]:
                     m[2] = 'f'
