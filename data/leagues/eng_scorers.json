@@ -1,7 +1,7 @@
 {
 "source": "en.wikipedia.org/wiki/2026–27 Premier League",
 "asof": "",
-"updated": "2026-12-21",
+"updated": "2026-12-22",
 "scorers": [
 {
 "rank": 1,
@@ -37,7 +37,18 @@
 "cc": "sn"
 },
 {
-"rank": 4,
+"rank": 3,
+"name": "4",
+"title": "4",
+"club": null,
+"club_en": "Alysson",
+"goals": 8,
+"nat": null,
+"uk": null,
+"cc": null
+},
+{
+"rank": 3,
 "name": "Harvey Barnes",
 "title": "Harvey Barnes",
 "club": "newcastle-united",
@@ -48,7 +59,7 @@
 "cc": null
 },
 {
-"rank": 5,
+"rank": 6,
 "name": "Thierno Barry",
 "title": "Thierno Barry (footballer, born 2002)",
 "club": "everton",
@@ -59,7 +70,7 @@
 "cc": "fr"
 },
 {
-"rank": 5,
+"rank": 6,
 "name": "Bruno Fernandes",
 "title": "Bruno Fernandes",
 "club": "manchester-united",
@@ -70,7 +81,7 @@
 "cc": "pt"
 },
 {
-"rank": 5,
+"rank": 6,
 "name": "Alexander Isak",
 "title": "Alexander Isak",
 "club": "liverpool",
@@ -81,7 +92,7 @@
 "cc": "se"
 },
 {
-"rank": 5,
+"rank": 6,
 "name": "Oli McBurnie",
 "title": "Oli McBurnie",
 "club": "hull-city",
@@ -92,18 +103,7 @@
 "cc": null
 },
 {
-"rank": 9,
-"name": "Alysson",
-"title": "Alysson (footballer, born 2006)",
-"club": "aston-villa",
-"club_en": "Aston Villa",
-"goals": 6,
-"nat": "Brazil",
-"uk": null,
-"cc": "br"
-},
-{
-"rank": 9,
+"rank": 10,
 "name": "Evanilson",
 "title": "Evanilson (footballer, born 1999)",
 "club": "bournemouth",
@@ -114,7 +114,7 @@
 "cc": "br"
 },
 {
-"rank": 9,
+"rank": 10,
 "name": "Pascal Groß",
 "title": "Pascal Groß",
 "club": "brighton",
@@ -125,7 +125,7 @@
 "cc": "de"
 },
 {
-"rank": 9,
+"rank": 10,
 "name": "Kai Havertz",
 "title": "Kai Havertz",
 "club": "arsenal",
@@ -136,7 +136,7 @@
 "cc": "de"
 },
 {
-"rank": 9,
+"rank": 10,
 "name": "Morgan Rogers",
 "title": "Morgan Rogers",
 "club": "chelsea",
@@ -147,7 +147,7 @@
 "cc": null
 },
 {
-"rank": 9,
+"rank": 10,
 "name": "Marcus Tavernier",
 "title": "Marcus Tavernier",
 "club": "bournemouth",
