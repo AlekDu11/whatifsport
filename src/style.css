@@ -594,3 +594,10 @@ details.eu-r>summary{cursor:pointer;list-style:none}details.eu-r>summary::after{
 .eu-arch td.n{white-space:nowrap;font-size:13px}.eu-arch td{vertical-align:middle}
 @media (max-width:600px){.eu-t .eu-c{max-width:52vw;overflow:hidden;text-overflow:ellipsis}.eu-t .eu-c .lgl{white-space:nowrap}}
 .show-s{display:none}
+/* home tables on phones: #, club, games, GD, points (wins/draws/losses are on the full table) */
+@media (max-width:640px){.fs-tables .tbl th:nth-child(4),.fs-tables .tbl td:nth-child(4),.fs-tables .tbl th:nth-child(5),.fs-tables .tbl td:nth-child(5),.fs-tables .tbl th:nth-child(6),.fs-tables .tbl td:nth-child(6){display:none}}
+/* h2h hero on phones: both crests side by side, the title under them */
+@media (max-width:640px){.h2h-top{flex-wrap:wrap;justify-content:center;column-gap:28px}.h2h-top .ch-t{order:3;flex-basis:100%;text-align:center}
+.h2h-top>a .crest{width:64px;height:64px}}
+@media (max-width:640px){.titles-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.titles-g .card{padding:12px 8px;text-align:center}
+.titles-g .who{flex-direction:column;gap:6px;font-size:13px}.titles-g .big{font-size:20px;margin:6px 0 0}}

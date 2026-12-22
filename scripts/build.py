@@ -1933,7 +1933,7 @@ def league_page():
     p.append(f'''<section class="hero-league"><h1 class="h">Прем’єр-ліга України</h1><div class="sub">{len(SEASONS)} {plural(len(SEASONS), "сезон", "сезони", "сезонів")} з 1992 року ·
 <a href="/league/upl/{slug_season(CUR)}/">поточний сезон {e(CUR)} →</a></div></section>
 {pause_box()}{league_intro(titles)}
-<section><h2 class="h">Чемпіонські титули</h2><div class="grid">{cards}</div></section>
+<section><h2 class="h">Чемпіонські титули</h2><div class="grid titles-g">{cards}</div></section>
 <section class="card"><h2 class="h">Чемпіони і призери по сезонах</h2><div class="scroll"><table class="tbl"><thead><tr><th>Сезон</th><th>🥇 Чемпіон</th><th class="hide-s">🥈 Срібло</th><th class="hide-s">🥉 Бронза</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
 <div class="note mt8">З 2015/16 таблиці офіційні, з upl.ua. Раніше чемпіони за офіційними підсумками, призери розраховані з результатів.</div></section>
 <section class="card"><h2 class="h">Вічна таблиця (топ-20)</h2><div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Команда</th><th class="n">Матчі</th><th class="n hide-s">В–Н–П</th><th class="n hide-s">М’ячі</th><th class="n">Очки</th></tr></thead><tbody>{atb}</tbody></table></div>
@@ -5047,7 +5047,7 @@ def lg_form_card(t):
     l_ = len(rs) - w - d_
     return (f'<div class="card now"><div class="k-acc">Форма: останні {len(ms)} матчів</div><div class="big-form">{lg_form(t)}</div>'
             f'<p>{w} {plural(w, "перемога", "перемоги", "перемог")}, {d_} {plural(d_, "нічия", "нічиї", "нічиїх")}, {l_} {plural(l_, "поразка", "поразки", "поразок")}. '
-            'Найсвіжіший матч праворуч. Наведіть на рахунок, щоб побачити суперника.</p></div>')
+            'Найсвіжіший матч праворуч. Натисніть на рахунок, щоб побачити суперника.</p></div>')
 
 
 
@@ -7450,9 +7450,9 @@ def home_matches():
         t_ += [row('Кін.', m[1], m[2], (m[3], m[4]), nm, url, bd) for m in ms if m[0] == TODAY]
         if t_:
             panes['today'] += head_() + ''.join(t_)
-        r_ = sorted((m for m in ms if m[0] < TODAY), reverse=True)[:5]
+        r_ = sorted((m for m in ms if m[0] < TODAY), reverse=True)[:3]       # 3 a league: the phone list stays short
         if r_:
-            panes['res'] += head_() + ''.join(row(day(m[0], False), m[1], m[2], (m[3], m[4]), nm, url, bd) for m in r_)
+            panes['res'] += head_() + ''.join(row(f'{m[0][8:]}.{m[0][5:7]}', m[1], m[2], (m[3], m[4]), nm, url, bd) for m in r_)
         w_ = [f for f in fx if f[0] == tom]
         if w_:
             panes['tom'] += head_() + ''.join(row(f[1] or '—', f[2], f[3], None, nm, url, bd) for f in w_)

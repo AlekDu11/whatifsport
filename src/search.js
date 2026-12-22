@@ -687,8 +687,8 @@ document.addEventListener('error', function (ev) {
       var t = fx.filter(function (f) { return f[0] === today; }).map(function (f) { return row(f[1] || '—', f[2], f[3]); })
         .concat(L.ms.filter(function (m) { return m[0] === today; }).map(function (m) { return row('Кін.', m[1], m[2], [m[3], m[4]]); }));
       if (t.length) P.today += head + t.join('');
-      var r = L.ms.filter(function (m) { return m[0] < today && m[0] >= new Date(Date.parse(today + 'T12:00:00Z') - 4 * 864e5).toISOString().slice(0, 10); }).slice(-5).reverse();
-      if (r.length) P.res += head + r.map(function (m) { return row(+m[0].slice(8) + ' ' + MON[+m[0].slice(5, 7) - 1], m[1], m[2], [m[3], m[4]]); }).join('');
+      var r = L.ms.filter(function (m) { return m[0] < today && m[0] >= new Date(Date.parse(today + 'T12:00:00Z') - 4 * 864e5).toISOString().slice(0, 10); }).slice(-3).reverse();
+      if (r.length) P.res += head + r.map(function (m) { return row(m[0].slice(8) + '.' + m[0].slice(5, 7), m[1], m[2], [m[3], m[4]]); }).join('');
       var w = fx.filter(function (f) { return f[0] === tom; });
       if (w.length) P.tom += head + w.map(function (f) { return row(f[1] || '—', f[2], f[3]); }).join('');
       var nd = fx.filter(function (f) { return f[0] > tom; })[0];
@@ -779,7 +779,7 @@ document.addEventListener('error', function (ev) {
       var keep = items.slice().sort(function (a, b) { return ord(a) - ord(b); }).slice(0, 3);
       var hide = items.filter(function (el) { return keep.indexOf(el) < 0; });
       var after = []; for (var n = grid.nextElementSibling; n; n = n.nextElementSibling) after.push(n);
-      var names = hide.concat(after).map(function (el) { var k = el.querySelector('.k-acc, h2, h3'); return k ? k.textContent.trim().toLowerCase() : ''; })
+      var names = hide.concat(after).map(function (el) { var k = el.querySelector('.k-acc, h2, h3'); if (!k) return ''; var t = k.textContent.trim(); return t.charAt(0).toLowerCase() + t.slice(1); })   // keep club names capitalised
         .filter(Boolean).slice(0, 3);
       hide.concat(after).forEach(function (el) { el.classList.add('ov-more'); });
       var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ov-btn';
