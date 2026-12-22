@@ -20,6 +20,7 @@ import fetch_eurocups as fe  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'data/eurocups_wiki.json'
+VER = 2                                # bump when the reader improves: older entries are fetched again
 FIRST_LIVE = 2025                       # from 2025/26 the daily fetch_eurocups.py run has the seasons
 
 
@@ -118,19 +119,21 @@ def main():
     codes = [a for a in sys.argv[1:] if not a.startswith('--')] or list(SEASONS)
     data = json.loads(OUT.read_text()) if OUT.exists() else {'seasons': {}, 'clubs': {}, 'pages': {}}
     data.setdefault('pages', {})
+    data.setdefault('ver', {})
     t0 = time.time()
     for code in codes:
         jobs = [(f'{y}-{str(y + 1)[2:]}', titles(code, y)) for y in SEASONS[code]]
         if code == 'fairs':
             jobs = [(k, [t]) for k, t in FAIRS_EARLY.items()] + jobs
         for key, ts in jobs:
-            if not force and data['seasons'].get(key, {}).get(code):
+            if not force and data['ver'].get(f'{key}|{code}') == VER:
                 continue
             ms = fetch(ts, data)
             stg = sorted({m[2] for m in ms})
             print(f'{key} {code}: {len(ms)} matches, stages {stg}, {sum(1 for m in ms if m[9] or m[10])} with scorers')
             if ms:
                 data['seasons'].setdefault(key, {})[code] = ms
+            data['ver'][f'{key}|{code}'] = VER
             OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')))     # after every season: a timeout keeps the rest
             if time.time() - t0 > 100 * 60:
                 print('time limit: the rest next run')
