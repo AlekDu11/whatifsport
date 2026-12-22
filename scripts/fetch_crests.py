@@ -36,7 +36,7 @@ UPL_WIKI = {
 LOGOS = ROOT / 'src/logos'
 # the infobox image is a photo (city skyline, church, stadium), not a crest: initials instead (checked 22.12)
 SKIP = {'eu-frankfurt-xi', 'eu-odense-xi', 'eu-stockerau', 'eu-dos-utrecht'}
-OUTLINE = {'luton-town', 'tottenham', 'modena', 'eu-ararat-armenia', 'eu-zira'}
+OUTLINE = {'luton-town', 'tottenham', 'modena', 'eu-ararat-armenia', 'eu-zira', 'mykolaiv'}
 
 
 def get(url, tries=4):
