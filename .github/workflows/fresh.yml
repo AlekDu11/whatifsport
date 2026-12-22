@@ -98,3 +98,6 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN: ${{ secrets.TELEGRAM_ADMIN }}
         run: python3 scripts/health.py
+      - name: Site doctor on Mondays (404 links, missing crests, thin open pages, empty titles → the run fails, GitHub e-mails the owner)
+        if: ${{ always() && steps.build.outcome == 'success' }}
+        run: python3 scripts/site_doctor.py --max-broken 3
