@@ -55,21 +55,36 @@ def main():
         w = json.loads(wp.read_text())
         eu['clubs'] = {**w['clubs'], **eu['clubs']}
         eu['seasons'] = {**{f'w{k}': v for k, v in w['seasons'].items()}, **eu['seasons']}
+    for extra in ('data/ua_cup.json',):                    # Ukrainian Cup (fetch_ua_cup.py): clubs and scorers too
+        xp = ROOT / extra
+        if xp.exists():
+            x = json.loads(xp.read_text())
+            eu['clubs'] = {**x['clubs'], **eu['clubs']}
+            eu['seasons'] = {**{f'c{k}': {'ucup': v} for k, v in x['seasons'].items()}, **eu['seasons']}
+    up = ROOT / 'data/upl_scorers_wiki.json'               # UPL top scorers before 2015/16 (fetch_upl_scorers.py)
+    upl_players, upl_clubs = set(), set()
+    if up.exists():
+        for rows in json.loads(up.read_text())['seasons'].values():
+            for r in rows:
+                upl_players.add(r[0])
+                upl_clubs.add(r[2])
     have = json.loads(OUT.read_text()) if OUT.exists() else {'clubs': {}, 'players': {}}
+    have.setdefault('pq', {})                              # player article → Wikidata qid (links to /gravets/<…>-<qid>/)
     if not any(v[0] for v in have['clubs'].values()):          # the first run (21.12) stored only misses: ask again
         have = {'clubs': {}, 'players': {}}
-    clubs = sorted(t for t in eu['clubs'] if t not in have['clubs'])
-    players = sorted({g[3] for s in eu['seasons'].values() for ms in s.values() for m in ms for side in (m[9], m[10])
-                      for g in side if len(g) > 3 and g[3]} - set(have['players']))
+    clubs = sorted((set(eu['clubs']) | upl_clubs) - set(have['clubs']))
+    players = sorted(({g[3] for s in eu['seasons'].values() for ms in s.values() for m in ms for side in (m[9], m[10])
+                       for g in side if len(g) > 3 and g[3]} | upl_players) - set(have['pq']))
     if clubs:
         have['clubs'].update(labels(clubs))
     def save_p(part):
         have['players'].update({t: v[0] for t, v in part.items()})
+        have['pq'].update({t: v[1] for t, v in part.items()})
         OUT.write_text(json.dumps(have, ensure_ascii=False, indent=0, sort_keys=True))
     if clubs:
         OUT.write_text(json.dumps(have, ensure_ascii=False, indent=0, sort_keys=True))
     if players:
-        have['players'].update({t: v[0] for t, v in labels(players, save_p).items()})
+        save_p(labels(players, save_p))
     OUT.write_text(json.dumps(have, ensure_ascii=False, indent=0, sort_keys=True))
     print(f'euro names: {len(clubs)} new clubs, {len(players)} new players; '
           f'{sum(1 for v in have["clubs"].values() if v[0])}/{len(have["clubs"])} clubs and '

@@ -4,7 +4,7 @@ name: Euro history
 on:
   workflow_dispatch:
     inputs:
-      codes: {description: 'ucl uel uecl cwc fairs (empty = all)', default: ''}
+      codes: {description: 'ucl uel uecl cwc fairs (empty = all) · names · ukraine', default: ''}
       force: {description: 'Refetch seasons already stored', type: boolean, default: false}
 permissions:
   contents: write
@@ -16,14 +16,19 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {ref: main}
-      - if: inputs.codes != 'names'
+      - if: inputs.codes != 'names' && inputs.codes != 'ukraine'
         run: python3 scripts/fetch_euro_wiki_hist.py ${{ inputs.codes }} ${{ inputs.force && '--force' || '' }}
+      - name: Ukraine (codes=ukraine) — Ukrainian Cup since 1992 and UPL top scorers 1992–2015
+        if: inputs.codes == 'ukraine'
+        run: |
+          timeout 40m python3 scripts/fetch_ua_cup.py ${{ inputs.force && '--all' || '' }} || true
+          timeout 15m python3 scripts/fetch_upl_scorers.py ${{ inputs.force && '--force' || '' }} || true
       - name: Ukrainian names for the clubs and scorers (Wikidata), no time limit here
         run: timeout 80m python3 scripts/fetch_euro_names.py || true
       - if: always()
         run: |
           git config user.name "whatifspot-bot"; git config user.email "bot@whatif-sport.com"
-          git add data/eurocups_wiki.json data/euro_names.json
+          git add data/eurocups_wiki.json data/euro_names.json data/ua_cup.json data/upl_scorers_wiki.json
           git diff --cached --quiet && exit 0
           git commit -m "Euro history from Wikipedia"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 10; done

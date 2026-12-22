@@ -32,6 +32,7 @@ STAGE_UK = [  # heading text (lower case, startswith) → our stage code
     # older cups (UEFA Cup, Cup Winners' Cup, Fairs Cup, 1955–2009)
     ('preliminary', 'pr'), ('qualifying round', 'q1'), ('first round', 'r1'), ('second round', 'r2'), ('third round', 'r3'),
     ('fourth round', 'r4'), ('round of 32', 'r32'), ('eighth-final', 'r16'), ('eighthfinal', 'r16'),
+    ('round of 128', 'r128'), ('round of 64', 'r64'),       # Ukrainian Cup
 ]
 
 
@@ -82,7 +83,10 @@ LABELS = {}                     # «Monaco» → «AS Monaco FC»: Wikipedia lin
 def team(txt):
     cc = re.search(r'\{\{fbaicon\|(\w+)', txt)
     cc = cc.group(1) if cc else ''
-    m = re.search(r'\[\[([^|\]]+)(?:\|([^\]]+))?\]\]', txt)
+    # skip division tags like «([[Vyscha Liha|PL]])» or «(2L)» before the club (Ukrainian Cup articles)
+    ms_ = [x for x in re.finditer(r'\[\[([^|\]]+)(?:\|([^\]]+))?\]\]', txt)
+           if not re.search(r'Liha|League|Amateur|Football Championship', x.group(1)) and not x.group(1).startswith(('File:', 'Image:'))]
+    m = ms_[0] if ms_ else None
     if m:
         title, label = m.group(1).strip(), (m.group(2) or m.group(1)).strip()
         LABELS[(label, cc)] = title
