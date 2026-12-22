@@ -6325,8 +6325,13 @@ def eu_matches(code, sk):
     fins = sorted({(m[0], frozenset((m[3], m[4]))) for m in rows if m[2] == 'f'})
     real_f = fins[-1][1] if fins else None
     two_leg = (code == 'fairs' and sk not in ('1963-64', '1964-65')) or (code == 'uel' and sk < '1997') or (code == 'cwc' and sk == '1960-61')
-    out, seen = [], set()
-    rows = sorted(rows, key=lambda m: (m[0], m[2] == ''))          # a row with a stage first, so it survives the dedupe
+    out, seen, seen_near = [], set(), []
+    rows = sorted(rows, key=lambda m: (m[0], m[2] == ''))
+    rows = [list(r) for r in rows]
+    for r in rows:                                    # known gaps in the articles, from other Wikipedia text (checked 23.12)
+        fx = EU_FIX.get((code, sk, r[0], r[3]))
+        if fx:
+            r[7], r[8] = fx          # a row with a stage first, so it survives the dedupe
     mm = re.match(r'^(\d{4})-(\d{2})$', sk)
     win_ = ((f'{mm.group(1)}-06-01', f'{int(mm.group(1)) + 1}-07-31') if mm and int(mm.group(2)) == (int(mm.group(1)) + 1) % 100
             else (f'{sk}-01-01', f'{sk}-07-31') if re.match(r'^\d{4}$', sk) else None)
@@ -6340,15 +6345,20 @@ def eu_matches(code, sk):
         k = (m[0], frozenset(((h, m[5]), (a, m[6]))))
         k2 = (m[0], frozenset((m[5], m[6])), h)
         k3 = (m[0], frozenset((m[5], m[6])), a)
-        if k in seen or k2 in seen or k3 in seen:      # one match under two article titles (stage may differ), or both ways round
+        near = any(((date.fromisoformat(m[0]) - date.fromisoformat(d0)).days in (-2, -1, 1, 2)) for d0, kk in seen_near
+                   if kk == (frozenset(((h, m[5]), (a, m[6]))))) if m[5] is not None else False
+        if k in seen or k2 in seen or k3 in seen or near:   # one match under two titles (stage or date off by a day), or both ways round
             continue
         seen.update((k, k2, k3))
+        seen_near.append((m[0], frozenset(((h, m[5]), (a, m[6])))))
         out.append((m[0], eu_kyiv(m[1]), st, h, a, m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[3], m[4], m[12] if len(m) > 12 else '', two_leg))
     _EU_MS[key_] = out
     return out
 
 
 _EU_MS = {}
+# (code, season, date, home article) → penalties: the 1994 Ukrainian Cup final article gives 0:0 without the shoot-out
+EU_FIX = {('ucup', '1993-94', '1994-05-29', 'FC Chornomorets Odesa'): (5, 3)}   # Chornomorets won 5:3 on penalties
 
 
 def eu_seasons(code):
@@ -6477,7 +6487,8 @@ def eu_ties(ms):
         a, b = legs[0], (legs[1] if len(legs) > 1 else None)
         win = None
         if b is None and a[5] is not None and a[2] == 'f':
-            win = a[3] if (a[5], a[7] or 0) > (a[6], a[8] or 0) else a[4]
+            if (a[5], a[7] or 0) != (a[6], a[8] or 0):      # a level one-off final without a shoot-out in the data: no winner shown
+                win = a[3] if (a[5], a[7] or 0) > (a[6], a[8] or 0) else a[4]
         elif b is not None and b[5] is not None and a[5] is not None:
             x = a[5] + b[6]          # club a[3] over both legs
             y = a[6] + b[5]
