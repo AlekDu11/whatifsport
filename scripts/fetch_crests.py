@@ -34,6 +34,8 @@ UPL_WIKI = {
     'lokomotyv-kyiv': 'FC Lokomotyv Kyiv', 'cska-kyiv': 'FC CSKA Kyiv',
 }
 LOGOS = ROOT / 'src/logos'
+# the infobox image is a photo (city skyline, church, stadium), not a crest: initials instead (checked 22.12)
+SKIP = {'eu-frankfurt-xi', 'eu-odense-xi', 'eu-stockerau', 'eu-dos-utrecht'}
 OUTLINE = {'luton-town', 'tottenham', 'modena', 'eu-ararat-armenia', 'eu-zira'}
 
 
@@ -174,7 +176,7 @@ def main():
             cl = {**json.loads(wp.read_text())['clubs'], **cl}
         for title, (label, cc) in cl.items():
             t = club_id(title, label)
-            if title not in ours and cc != 'UKR' and 'Ukrain' not in title and (not only or t in only) and (force or not (OUT / f'{t}.png').exists()):
+            if t not in SKIP and title not in ours and cc != 'UKR' and 'Ukrain' not in title and (not only or t in only) and (force or not (OUT / f'{t}.png').exists()):
                 clubs[t] = title
     for t, title in UPL_WIKI.items():
         if (not only or t in only) and (force or not (LOGOS / f'{t}.png').exists()):
