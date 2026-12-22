@@ -4376,6 +4376,11 @@ def career_card(p):
 
 
 _EU_GQ = {}
+
+
+def eu_q(art):
+    """Wikidata qid of a player article: from the Wikidata lookup, else a national-team player with that English name."""
+    return EU_PQ.get(art) or NTP_EN1().get(re.sub(r'\s*\([^)]*\)', '', art).strip()) or None
 EU_SUMNAME = {'ucl': 'Кубок чемпіонів і Ліга чемпіонів', 'uel': 'Кубок УЄФА і Ліга Європи'}
 
 
@@ -4389,7 +4394,7 @@ def eu_goals_by_q():
                         for g in side or []:
                             if g[2] == 'og' or len(g) < 4 or not g[3]:
                                 continue
-                            q = EU_PQ.get(g[3])
+                            q = eu_q(g[3])
                             if q:
                                 _EU_GQ.setdefault(q, []).append((code, sk, m[0], club, opp, m[2]))
         _EU_GQ['_'] = []
@@ -4402,7 +4407,7 @@ UPLS = load('upl_scorers_wiki.json', {'seasons': {}})      # UPL top scorers 199
 def ntp_cups_card(q):
     """«Єврокубки й Кубок України» card on a player page: goals from the same match data as the cup pages."""
     gs = eu_goals_by_q().get(q, [])
-    ups = [(sk, r) for sk, rows in UPLS['seasons'].items() for r in rows if EU_PQ.get(r[0]) == q]
+    ups = [(sk, r) for sk, rows in UPLS['seasons'].items() for r in rows if eu_q(r[0]) == q]
     if not gs and not ups:
         return ''
     out = ''
@@ -6379,10 +6384,29 @@ def eu_lab(sk):
     return sk.replace('-', '/')
 
 
+_NTP_EN1 = {}
+
+
+def NTP_EN1():
+    """English name → qid of national-team players, only names that belong to one player."""
+    if not _NTP_EN1:
+        c = defaultdict(list)
+        for p_ in NTP.values():
+            if p_['en']:
+                c[p_['en']].append(p_['q'])
+        _NTP_EN1.update({k: v[0] for k, v in c.items() if len(v) == 1})
+        _NTP_EN1['_'] = ''
+    return _NTP_EN1
+
+
 def eu_pname(g):
     """Scorer's name: the Ukrainian Wikidata label, tidied («Батраков Олексій Андрійович» → «Олексій Батраков», no «(футболіст, 1997)»)."""
     art = g[3] if len(g) > 3 and g[3] else ''
     u = re.sub(r'\s*\([^)]*\)', '', EUN['players'].get(art, '') if art else '').strip()
+    if not u and art:                                  # a redirected article («Serhii Rebrov»): the national-team player by English name
+        q = NTP_EN1().get(re.sub(r'\s*\([^)]*\)', '', art).strip())
+        if q:
+            return ntp_name(NTP[q])
     w = u.split()
     if len(w) == 3 and re.search(r'(ович|евич|йович|івна|ївна|овна)$', w[2]):
         u = f'{w[1]} {w[0]}'
@@ -6408,7 +6432,7 @@ EU_PQ = EUN.get('pq', {})
 def eu_purl(g):
     """Our page of a scorer: /gravets/… when his Wikipedia article's Wikidata item has a national-team page."""
     art = g[3] if len(g) > 3 and g[3] else ''
-    q = EU_PQ.get(art) if art else None
+    q = (EU_PQ.get(art) or NTP_EN1().get(re.sub(r'\s*\([^)]*\)', '', art).strip()) or None) if art else None
     return ntp_url(q) if q and q in NTP else None
 
 
@@ -7067,14 +7091,19 @@ def leagues_index():
                       ('<section class="card"><h2 class="h"><a href="/kubok-ukrainy/">Кубок України</a></h2><p class="sub">Усі розіграші з 1992 року: сітка, фінали, бомбардири.</p></section>' if UCUP['seasons'] else ''), foot()])
 
 
+UA_TITLE_FIX = {'FC Kryvbas Kryvyi Rih (1959–2013)': 'kryvbas-1959', 'FC Kryvbas Kryvyi Rih (1959-2013)': 'kryvbas-1959'}
+
+
 def ua_from_title(title):
     """Our UPL club id for an English Wikipedia club article («FC Kryvbas Kryvyi Rih (1959–2013)» → kryvbas-1959 via teams.json en)."""
+    if title in UA_TITLE_FIX:
+        return UA_TITLE_FIX[title]
+    base = re.sub(r'\s*\(.*?\)', '', re.sub(r'^(FC|SC|FK|NK|MFC|PFC|SK) ', '', title)).strip().lower()
+    if base in UA_BY_EN:                               # the article title first: «FC Arsenal Kyiv» is Arsenal even where a page labels it «CSKA»
+        return UA_BY_EN[base]
     u = eu_ua(title)
     if u:
         return u
-    base = re.sub(r'\s*\(.*?\)', '', re.sub(r'^(FC|SC|FK|NK|MFC|PFC|SK) ', '', title)).strip().lower()
-    if base in UA_BY_EN:
-        return UA_BY_EN[base]
     if base in _UA_FZ:
         return _UA_FZ[base]
     import difflib                                     # «Metalurh Zaporizhia» / «Dnipro Dnipropetrovsk» spellings
@@ -7096,12 +7125,9 @@ def upl_wiki_scorers(label):
         return ''
     trs = ''
     for i, r in enumerate(rows, 1):
-        q = EU_PQ.get(r[0])
-        nm_ = re.sub(r'\s*\(.*?\)', '', EUN['players'].get(r[0], '') or r[1]).strip()
-        w = nm_.split()
-        if len(w) == 3 and w[2].endswith(PATRO):
-            nm_ = f'{w[1]} {w[0]}'
-        u = ntp_url(q) if q and q in NTP else None
+        g_ = [r[1], '', '', r[0]]
+        nm_ = eu_pname(g_)
+        u = eu_purl(g_)
         t = ua_from_title(r[2])
         club = (f'<a class="club" href="/team/{t}/">{crest(t, 18)}{e(name(t))}</a>' if t else e(re.sub(r'^(FC|SC|FK|NK|MFC) |\s*\(.*?\)', '', r[2])))
         trs += (f'<tr><td class="n">{i}</td><td>{f"<a href={chr(34)}{u}{chr(34)}>{e(nm_)}</a>" if u else e(nm_)}</td><td>{club}</td>'
