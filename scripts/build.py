@@ -6197,12 +6197,12 @@ EU_HIST_UK = {
 
 def eu_club(title):
     """(id, Ukrainian name, url or None, badge(size)) for a Wikipedia club article or a history name."""
-    if title not in LG_BY_WIKI and title not in EU['seasons_titles']:
+    if title not in LG_BY_WIKI:
         al = EU_ALIAS.get(_nrm(title))
-        if al and al[0] == 'lg':
+        if al and al[0] == 'lg':                       # «A.C. Milan» in old articles, «AC Milan» in ours
             t = al[1]
             return t, lg_name(t), lg_url(t), lambda s, t=t: lg_badge(t, s)
-        if al and al[1] != title:
+        if al and al[1] != title and title not in EU['seasons_titles']:
             return eu_club(al[1])
     t = LG_BY_WIKI.get(title)
     if t:
@@ -6338,6 +6338,7 @@ def eu_table_html(code, ms, hl):
 
 EU_EXTRA = {}
 AWAY_WIN = set()
+REPLAY = set()
 
 
 def eu_ties(ms):
@@ -6365,6 +6366,16 @@ def eu_ties(ms):
                 AWAY_WIN.add((a[0], a[3], a[4]))
         if len(legs) > 2:
             EU_EXTRA[(a[0], a[3], a[4])] = legs[2:]          # replays (1950s–70s)
+        last = legs[-1]
+        from datetime import date as _d
+        gap = (_d.fromisoformat(last[0]) - _d.fromisoformat(legs[-2][0])).days if len(legs) > 1 else 99
+        if (len(legs) > 2 or (len(legs) == 2 and gap <= 4)) and last[5] is not None:
+            # a replay (one-off final again two days later, or a third match after two legs) decides the tie by itself
+            if last[5] != last[6]:
+                win = last[3] if last[5] > last[6] else last[4]
+            elif last[7] is not None:
+                win = last[3] if last[7] > last[8] else last[4]
+            REPLAY.add((a[0], a[3], a[4]))
         wt = next((m[14] for m in legs if len(m) > 14 and m[14]), '')
         if wt:                                              # the history source names the tie winner (replays, coin tosses)
             wid = eu_club(wt)[0]
@@ -6387,7 +6398,7 @@ def eu_tie_html(a, b, win, hl):
         xs = [g(m, t) for m in legs]
         cells[t] = xs
     both = all(x is not None for x in cells[t1])
-    agg = {t: sum(cells[t]) for t in (t1, t2)} if both and len(legs) == 2 else None
+    agg = {t: sum(cells[t]) for t in (t1, t2)} if both and len(legs) == 2 and (a[0], a[3], a[4]) not in REPLAY else None
     pens = next(((m[7], m[8], m[3]) for m in legs if m[7] is not None), None)
 
     def line(t, title):
@@ -6401,7 +6412,7 @@ def eu_tie_html(a, b, win, hl):
     if legs[0][0][:4] != TODAY[:4] and int(legs[0][0][:4]) < int(TODAY[:4]) - 1:
         when += f' {legs[-1][0][:4]}'
     note = [when]
-    if len(legs) > 2:
+    if len(legs) > 2 or (a[0], a[3], a[4]) in REPLAY:
         note.append('з перегравання')
     if any(m[11] for m in legs):
         note.append('після додаткового часу')
@@ -6499,13 +6510,17 @@ def eu_final(code, sk):
         txt += f', пен. {last[7] if w == last[3] else last[8]}:{last[8] if w == last[3] else last[7]}'
     elif last[11]:
         txt += ' д. ч.'
-    if len(legs) == 2 and legs[0][3] != legs[1][3]:            # two-legged finals (UEFA Cup until 1997, Fairs Cup)
+    if (a[0], a[3], a[4]) in REPLAY:
+        txt += ' (перегравання)'
+    elif len(legs) == 2:                                        # two-legged finals (UEFA Cup until 1997, Fairs Cup)
         wid = w
         x = sum(m[5] if m[3] == wid else m[6] for m in legs)
         y = sum(m[6] if m[3] == wid else m[5] for m in legs)
         txt = f'{legs[0][5]}:{legs[0][6]} і {legs[1][5]}:{legs[1][6]}, сумарно {x}:{y}'
-    elif len(legs) > 1:
-        txt += ' (перегравання)'
+        if last[7] is not None:
+            txt += f', пен. {last[7] if w == last[3] else last[8]}:{last[8] if w == last[3] else last[7]}'
+        elif x == y and (a[0], a[3], a[4]) in AWAY_WIN:
+            txt += ', за голами на виїзді'
     return wt, lt, txt
 
 
