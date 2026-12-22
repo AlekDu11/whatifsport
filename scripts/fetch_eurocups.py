@@ -118,6 +118,7 @@ def goals(txt):
 
 def score(txt):
     t = re.sub(r'<ref.*?(</ref>|/>)', '', txt, flags=re.S)
+    t = re.sub(r'&(?:ndash|mdash|minus);|\{\{(?:ndash|snd|spaced ndash)\}\}', '-', t)      # older articles write «3&ndash;1»
     m = re.search(r'(\d+)\s*[–\-−—]\s*(\d+)', t)
     if not m:
         return None, None, False

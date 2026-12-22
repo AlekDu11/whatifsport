@@ -20,7 +20,7 @@ import fetch_eurocups as fe  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'data/eurocups_wiki.json'
-VER = 2                                # bump when the reader improves: older entries are fetched again
+VER = 3                                # bump when the reader improves: older entries are fetched again
 FIRST_LIVE = 2025                       # from 2025/26 the daily fetch_eurocups.py run has the seasons
 
 
@@ -51,7 +51,8 @@ def titles(code, y):
                                                            'league phase', 'knockout phase')] \
             + [f'{y + 1} UEFA Europa Conference League final', f'{y + 1} UEFA Conference League final']
     if code == 'cwc':
-        return [f"{L} European Cup Winners' Cup", f"{y + 1} European Cup Winners' Cup final"]
+        return [f"{L} European Cup Winners' Cup", f"{L} UEFA Cup Winners' Cup", f"{y + 1} European Cup Winners' Cup final",
+                f"{y + 1} UEFA Cup Winners' Cup final"]
     if code == 'fairs':
         return [f'{L} Inter-Cities Fairs Cup', f'{y + 1} Inter-Cities Fairs Cup final']
     return []
@@ -126,7 +127,10 @@ def main():
         if code == 'fairs':
             jobs = [(k, [t]) for k, t in FAIRS_EARLY.items()] + jobs
         for key, ts in jobs:
-            if not force and data['ver'].get(f'{key}|{code}') == VER:
+            v = data['ver'].get(f'{key}|{code}', 0)
+            have = data['seasons'].get(key, {}).get(code, [])
+            # v2 → v3 only changed «3&ndash;1» scores and the «UEFA Cup Winners' Cup» titles: refetch seasons that show it
+            if not force and (v == VER or (v == 2 and have and all(m[5] is not None for m in have))):
                 continue
             ms = fetch(ts, data)
             stg = sorted({m[2] for m in ms})
