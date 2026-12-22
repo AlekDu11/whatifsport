@@ -27,9 +27,11 @@ def get(url, tries=4):
             time.sleep((30 if '429' in str(ex) else 4) * (i + 1))
 
 
-def labels(titles):
+def labels(titles, save=None):
     out = {}
     for i in range(0, len(titles), 50):
+        if save and i and i % 1000 == 0:
+            save(out)                                    # progress survives a timeout (thousands of history scorers)
         part = titles[i:i + 50]
         j = get('https://www.wikidata.org/w/api.php?' + urllib.parse.urlencode({
             'action': 'wbgetentities', 'sites': 'enwiki', 'titles': '|'.join(part), 'props': 'labels|sitelinks',
@@ -61,8 +63,13 @@ def main():
                       for g in side if len(g) > 3 and g[3]} - set(have['players']))
     if clubs:
         have['clubs'].update(labels(clubs))
+    def save_p(part):
+        have['players'].update({t: v[0] for t, v in part.items()})
+        OUT.write_text(json.dumps(have, ensure_ascii=False, indent=0, sort_keys=True))
+    if clubs:
+        OUT.write_text(json.dumps(have, ensure_ascii=False, indent=0, sort_keys=True))
     if players:
-        have['players'].update({t: v[0] for t, v in labels(players).items()})
+        have['players'].update({t: v[0] for t, v in labels(players, save_p).items()})
     OUT.write_text(json.dumps(have, ensure_ascii=False, indent=0, sort_keys=True))
     print(f'euro names: {len(clubs)} new clubs, {len(players)} new players; '
           f'{sum(1 for v in have["clubs"].values() if v[0])}/{len(have["clubs"])} clubs and '

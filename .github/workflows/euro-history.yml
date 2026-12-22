@@ -16,11 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {ref: main}
-      - run: python3 scripts/fetch_euro_wiki_hist.py ${{ inputs.codes }} ${{ inputs.force && '--force' || '' }}
+      - if: inputs.codes != 'names'
+        run: python3 scripts/fetch_euro_wiki_hist.py ${{ inputs.codes }} ${{ inputs.force && '--force' || '' }}
+      - name: Ukrainian names for the clubs and scorers (Wikidata), no time limit here
+        run: timeout 80m python3 scripts/fetch_euro_names.py || true
       - if: always()
         run: |
           git config user.name "whatifspot-bot"; git config user.email "bot@whatif-sport.com"
-          git add data/eurocups_wiki.json
+          git add data/eurocups_wiki.json data/euro_names.json
           git diff --cached --quiet && exit 0
           git commit -m "Euro history from Wikipedia"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 10; done
