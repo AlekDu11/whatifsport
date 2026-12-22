@@ -147,6 +147,33 @@ def stage_of(heading):
     return ''
 
 
+def infobox_match(w):
+    """A final article without a Football box: its «Infobox football match» (team1, team1score, team2, team2score, date)."""
+    m = re.search(r'\{\{\s*Infobox football match(.*?)\n\}\}', w, re.S | re.I)
+    if not m:
+        return None
+    box = m.group(1)
+    f = lambda k: (re.search(r'^\|\s*' + k + r'\s*=(.*)$', box, re.M) or [None, ''])[1].strip()
+    t1, t2 = team(f('team1')), team(f('team2'))
+    s1, s2 = re.match(r'^\d+', f('team1score')), re.match(r'^\d+', f('team2score'))
+    if not t1[0] or not t2[0] or not s1 or not s2:
+        return None
+    t_ = re.sub(r'\[\[|\]\]', '', f('date'))
+    d = re.search(r'(\d{1,2})\s+([A-Z][a-z]+)\s+(\d{4})', t_) or re.search(r'([A-Z][a-z]+)\s+(\d{1,2}),?\s+(\d{4})', t_)
+    if not d:
+        return None
+    a_, b_, y_ = d.groups()
+    dd_, mo_ = (a_, b_) if a_.isdigit() else (b_, a_)
+    if mo_ not in MONTHS:
+        return None
+    p1 = re.search(r'\d+', f('team1penalties') or f('penalties1') or '')
+    p2 = re.search(r'\d+', f('team2penalties') or f('penalties2') or '')
+    aet = bool(re.search(r'a\.?e\.?t|extra time', f('team1score') + f('team2score') + f('details'), re.I))
+    row = [f'{int(y_):04d}-{MONTHS[mo_]:02d}-{int(dd_):02d}', '', 'f', t1[0], t2[0], int(s1.group()), int(s2.group()),
+           int(p1.group()) if p1 and p2 else None, int(p2.group()) if p1 and p2 else None, [], [], aet]
+    return {'m': row, 'c': {t1[0]: [t1[1], t1[2]], t2[0]: [t2[1], t2[2]]}}
+
+
 def parse(w):
     out = []
     pos = 0
@@ -172,6 +199,9 @@ def parse(w):
         d = re.search(r'\{\{Start date\|(\d{4})\|(\d{1,2})\|(\d{1,2})', field(box, 'date'))
         if d:
             dd = f'{int(d.group(1)):04d}-{int(d.group(2)):02d}-{int(d.group(3)):02d}'
+        elif re.search(r'(\d{4})-(\d{2})-(\d{2})', field(box, 'date')):          # «1998-05-31»
+            d = re.search(r'(\d{4})-(\d{2})-(\d{2})', field(box, 'date'))
+            dd = f'{d.group(1)}-{d.group(2)}-{d.group(3)}'
         else:                                    # older articles: «14 September 1975» or «September 14, 1975»
             t_ = re.sub(r'\[\[|\]\]', '', field(box, 'date'))
             d = re.search(r'(\d{1,2})\s+([A-Z][a-z]+)\s+(\d{4})', t_) or re.search(r'([A-Z][a-z]+)\s+(\d{1,2}),?\s+(\d{4})', t_)
