@@ -20,6 +20,6 @@ jobs:
       - run: python3 scripts/fetch_crests.py ${{ (inputs.force || inputs.only != '') && '--force' || '' }} ${{ inputs.only }}
       - run: |
           git config user.name "whatifspot-bot"; git config user.email "bot@whatif-sport.com"
-          git add src/crests data/leagues/crests.json
+          git add src/crests src/logos data/leagues/crests.json
           git diff --cached --quiet || git commit -m "Crests: foreign clubs (Wikipedia lead images)"
           git push origin HEAD:${{ inputs.branch }}
