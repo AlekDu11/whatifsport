@@ -21,7 +21,7 @@ LINK = re.compile(r'\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]')
 
 
 def titles(y):
-    if y == 1992:
+    if y == 1991:
         return ['1992 Vyshcha Liha', '1992 Ukrainian Top League']
     L = f'{y}–{str(y + 1)[2:]}'
     return [f'{L} Vyshcha Liha', f'{L} Ukrainian Premier League', f'{L} Ukrainian Top League']
@@ -56,8 +56,10 @@ def parse(w):
             continue
         cells = [c.strip() for c in re.split(r'\n\||\|\|', row)]
         goals = pens = None
-        for c in reversed(cells):
-            c2 = re.sub(r'style="[^"]*"\s*\|', '', c).strip()
+        pi = next((i for i, c in enumerate(cells) if player[0] in c or (sn and 'sortname' in c.lower())), 0)
+        for c in cells[pi + 1:]:                         # the goals cell comes after the player (the rank cell before)
+            c2 = re.sub(r'^(?:\s*(?:align|style|rowspan|colspan)\s*=\s*"?[^|"]*"?\s*)+\|', '', c).strip()
+            c2 = re.sub(r'\{\{\s*(?:center|nowrap|centre)\s*\|([^}]*)\}\}', r'\1', c2).strip()
             g = re.match(r"^'*(\d{1,2})'*\s*(?:\((\d{1,2})\))?\s*$", c2)
             if g:
                 goals, pens = int(g.group(1)), (int(g.group(2)) if g.group(2) else None)
@@ -65,14 +67,18 @@ def parse(w):
         if goals is None or goals > 60:
             continue
         out.append([player[0], player[1], clubs[0][0], goals, pens])
+    out.sort(key=lambda r: -r[3])
+    # a table that is not the season's scorers (hat-tricks, «players of the round»): too short or too few goals
+    if len(out) < 5 or out[0][3] < 7:
+        return []
     return out
 
 
 def main():
     force = '--force' in sys.argv
     data = json.loads(OUT.read_text()) if OUT.exists() else {'seasons': {}}
-    for y in range(1992, 2015):
-        key = f'{y}-{str(y + 1)[2:]}' if y > 1992 else '1992'
+    for y in range(1991, 2015):                      # 1991 = the spring 1992 season, then 1992-93 …
+        key = '1992' if y == 1991 else f'{y}-{str(y + 1)[2:]}'
         if data['seasons'].get(key) and not force:
             continue
         rows = []
