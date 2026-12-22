@@ -4376,6 +4376,7 @@ def career_card(p):
 
 
 _EU_GQ = {}
+EU_SUMNAME = {'ucl': 'Кубок чемпіонів і Ліга чемпіонів', 'uel': 'Кубок УЄФА і Ліга Європи'}
 
 
 def eu_goals_by_q():
@@ -4412,7 +4413,7 @@ def ntp_cups_card(q):
         tot = defaultdict(int)
         for code, *_ in gs:
             tot[code] += 1
-        head_ = ', '.join(f'{EU_META[c][1]}: {n}' for c, n in sorted(tot.items(), key=lambda kv: -kv[1]))
+        head_ = ', '.join(f'{EU_SUMNAME.get(c, EU_META[c][1])}: {n}' for c, n in sorted(tot.items(), key=lambda kv: -kv[1]))
         rows = ''.join(f'<tr><td><a href="{eu_url(code, sk)}">{eu_lab(sk)}</a></td><td>{e(eu_name(code, sk))}</td><td>{eu_link(club, 16)}</td><td class="n b">{n}</td></tr>'
                        for (sk, code, club), n in sorted(by.items(), reverse=True))
         out += (f'<div class="card sm"><div class="k-acc">Голи в кубках ({len(gs)})</div><p class="note">{e(head_)}</p>'
