@@ -431,3 +431,10 @@ Owner found the site «patched». Product idea in one line: open a page → in 1
 - **Clubs**: «Єврокубки» tab on UPL and foreign club pages (live seasons). Ukrainian clubs' live cup matches are merged
   into DATA (the archive ends 28.08.2025), opponents get new F ids.
 - **Next**: cup tables between deploys (tables.json), opening waves after Search Console data.
+
+## Site doctor (22.12, branch `euro`)
+- `scripts/site_doctor.py` checks the built dist/ every Monday in fresh.yml (any day with `--now`): internal links and
+  images that 404 (blog/covers count as fine when the live/ fallback or src/covers has them), thin indexable pages
+  (<120 words of own text), empty or duplicate titles, empty descriptions → dist/assets/doctor.json. More than 3 broken
+  links/images → the run fails and GitHub e-mails the owner. First run 22.12: 16 489 pages, 0 problems apart from
+  4 covers of stories that only exist after the euro merge (the bot draws them).
