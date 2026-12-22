@@ -6325,15 +6325,21 @@ def eu_matches(code, sk):
     real_f = fins[-1][1] if fins else None
     two_leg = (code == 'fairs' and sk not in ('1963-64', '1964-65')) or (code == 'uel' and sk < '1997') or (code == 'cwc' and sk == '1960-61')
     out, seen = [], set()
+    rows = sorted(rows, key=lambda m: (m[0], m[2] == ''))          # a row with a stage first, so it survives the dedupe
+    mm = re.match(r'^(\d{4})-(\d{2})$', sk)
+    win_ = ((f'{mm.group(1)}-06-01', f'{int(mm.group(1)) + 1}-07-31') if mm and int(mm.group(2)) == (int(mm.group(1)) + 1) % 100
+            else (f'{sk}-01-01', f'{sk}-07-31') if re.match(r'^\d{4}$', sk) else None)
     for m in rows:
         h, a = eu_club(m[3])[0], eu_club(m[4])[0]
         st = m[2]
         if st == 'f' and real_f is not None and frozenset((m[3], m[4])) != real_f and fins[-1][0][:4] != m[0][:4]:
             st = 'pr'
-        k = (m[0], st, frozenset(((h, m[5]), (a, m[6]))))
-        k2 = (m[0], st, frozenset((m[5], m[6])), h)
-        k3 = (m[0], st, frozenset((m[5], m[6])), a)
-        if k in seen or k2 in seen or k3 in seen:      # one match under two article titles, or listed both ways round
+        if win_ and not (win_[0] <= m[0] <= win_[1]):     # a redirected article («2023 … final» → the 2024 one) brings another season
+            continue
+        k = (m[0], frozenset(((h, m[5]), (a, m[6]))))
+        k2 = (m[0], frozenset((m[5], m[6])), h)
+        k3 = (m[0], frozenset((m[5], m[6])), a)
+        if k in seen or k2 in seen or k3 in seen:      # one match under two article titles (stage may differ), or both ways round
             continue
         seen.update((k, k2, k3))
         out.append((m[0], eu_kyiv(m[1]), st, h, a, m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[3], m[4], m[12] if len(m) > 12 else '', two_leg))
@@ -6661,8 +6667,9 @@ def eu_archive(code):
     tops = ('<section class="card"><h2 class="h">Найбільше перемог</h2><ol class="eu-top">' + ''.join(f'<li><b>{e(n)}</b> <span class="note">{k}</span></li>' for n, k in top) + '</ol></section>') if top else ''
     return (f'{tops}<section class="card"><h2 class="h">Усі сезони й фінали</h2><div class="scroll"><table class="tbl lgt eu-arch"><thead><tr><th>Сезон</th><th>Переможець</th>'
             f'<th class="hide-s">Фінал з</th><th class="n hide-s">Рахунок</th></tr></thead><tbody>{rows}</tbody></table></div>'
-            f'<p class="note">{EU_ARCH_NOTE.get(code, "")} Джерела: англійська Вікіпедія (статті сезонів, CC BY-SA), для частини старих сезонів engsoccerdata та openfootball (CC0). '
-            'Матчі українських клубів у єврокубках з 1967 року є на сторінках клубів.</p></section>')
+            f'<p class="note">{EU_ARCH_NOTE.get(code, "")} Джерела: англійська Вікіпедія (статті сезонів, CC BY-SA)'
+            + ('. ' if code == 'ucup' else ', для частини старих сезонів engsoccerdata та openfootball (CC0). ')
+            + ('Усі матчі клубу в Кубку є на його сторінці, вкладка «Кубок України».' if code == 'ucup' else 'Матчі українських клубів у єврокубках з 1967 року є на сторінках клубів.') + '</p></section>')
 
 
 def eu_season_page(code, sk):
@@ -7054,7 +7061,20 @@ def ua_from_title(title):
     if u:
         return u
     base = re.sub(r'\s*\(.*?\)', '', re.sub(r'^(FC|SC|FK|NK|MFC|PFC|SK) ', '', title)).strip().lower()
-    return UA_BY_EN.get(base)
+    if base in UA_BY_EN:
+        return UA_BY_EN[base]
+    if base in _UA_FZ:
+        return _UA_FZ[base]
+    import difflib                                     # «Metalurh Zaporizhia» / «Dnipro Dnipropetrovsk» spellings
+    hit = difflib.get_close_matches(base, list(UA_BY_EN), n=1, cutoff=.88)
+    if not hit and ' ' in base:
+        w0 = base.rsplit(' ', 1)[0]
+        hit = [w0] if w0 in UA_BY_EN and sum(1 for k in UA_BY_EN if k.split()[0] == w0.split()[0]) == 1 else []
+    _UA_FZ[base] = UA_BY_EN[hit[0]] if hit else None
+    return _UA_FZ[base]
+
+
+_UA_FZ = {}
 
 
 def upl_wiki_scorers(label):
