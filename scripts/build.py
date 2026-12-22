@@ -6580,7 +6580,7 @@ def eu_archive(code):
     top = sorted(wins.items(), key=lambda kv: -kv[1])[:10]
     tops = ('<section class="card"><h2 class="h">Найбільше перемог</h2><ol class="eu-top">' + ''.join(f'<li><b>{e(n)}</b> <span class="note">{k}</span></li>' for n, k in top) + '</ol></section>') if top else ''
     return (f'{tops}<section class="card"><h2 class="h">Усі сезони й фінали</h2><div class="scroll"><table class="tbl lgt eu-arch"><thead><tr><th>Сезон</th><th>Переможець</th>'
-            f'<th class="hide-s">Фінал з</th><th class="n">Рахунок</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<th class="hide-s">Фінал з</th><th class="n hide-s">Рахунок</th></tr></thead><tbody>{rows}</tbody></table></div>'
             f'<p class="note">{EU_ARCH_NOTE.get(code, "")} Джерела: англійська Вікіпедія (статті сезонів, CC BY-SA), для частини старих сезонів engsoccerdata та openfootball (CC0). '
             'Матчі українських клубів у єврокубках з 1967 року є на сторінках клубів.</p></section>')
 
