@@ -139,9 +139,13 @@ for _k, _v in EUW['seasons'].items():
     for _c, _ms in _v.items():
         _h = EUH['seasons'].get(_k, {}).get(_c, [])
         _hf = any(m[2] == 'f' for m in _h)
-        # Wikipedia wins when it is as complete as the results-only source (it has scorers and times)
+        # Wikipedia (scorers, times) wins when it has the final; rounds it lacks (often qualifying) come from the backup
         if not _h or (len(_ms) >= .9 * len(_h) and (any(m[2] == 'f' for m in _ms) or not _hf)):
             EU_ALL.setdefault(_k, {})[_c] = _ms
+            EU_SRC[(_k, _c)] = 'wiki'
+        elif any(m[2] == 'f' for m in _ms) and len(_ms) >= 20:
+            _st = {m[2] for m in _ms}
+            EU_ALL.setdefault(_k, {})[_c] = sorted(_ms + [m for m in _h if m[2] not in _st], key=lambda m: (m[0], m[1] or ''))
             EU_SRC[(_k, _c)] = 'wiki'
 for _t, _v in EUW['clubs'].items():
     EU['clubs'].setdefault(_t, _v)
