@@ -4483,7 +4483,7 @@ def ntp_page(q):
     body = (f'<section class="two ov-grid"><div class="col">'
             + o(1, f'<div class="card sm"><div class="k-acc">Коротко</div><div class="chips sm">' + ''.join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in chips)
                 + f'</div><p class="story-p mt8">{e(" ".join(story))}</p><p class="note"><a href="{nt_url(t)}">Усе про збірну {e(cgen(t))} →</a></p></div>')
-            + o(3, ccard) + o(5, gcard) + o(7, eucard) + '</div><div class="col">' + o(2, prof)
+            + o(3, ccard) + o(4, eucard) + o(5, gcard) + '</div><div class="col">' + o(2, prof)
             + o(6, f'<div class="card sm"><div class="k-acc">Партнери по збірній</div><div class="pairs">{mt}</div></div>' if mt else '') + '</div></section>')
     qa = [(f'За яку збірну {"грав" if p["to"] else "грає"} {nm}?', f'За збірну {cgen(t)}' + (f', {p["pos"]}' if p['pos'] else '') + (f', {yrs}.' if yrs else '.'))]
     if caps:
