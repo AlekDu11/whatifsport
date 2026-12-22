@@ -1909,7 +1909,7 @@ def league_page():
             second, third = tbl[0][0], third
         status = 'триває' if lab == CUR else UNFINISHED.get(lab, '') and 'не завершено'
         rows.append(f'<tr><td><a href="/league/upl/{slug_season(lab)}/">{e(lab)}</a></td>'
-                    f'<td>{link(ch, True) if ch else e(status)}</td><td class="hide-s">{link(second, True) if second and ch else ""}</td>'
+                    f'<td>{link(ch, True) if ch else f"<span class=st-cell>{e(status)}</span>"}</td><td class="hide-s">{link(second, True) if second and ch else ""}</td>'
                     f'<td class="hide-s">{link(third, True) if third and ch else ""}</td></tr>')
     rank = sorted(titles.items(), key=lambda kv: -kv[1])
     cards = ''.join(f'<div class="card lead"><div class="who">{crest(k, 48)}<a href="/team/{k}/">{e(name(k))}</a></div><p class="big">🏆 {v}</p></div>' for k, v in rank)
