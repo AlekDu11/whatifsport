@@ -6149,7 +6149,7 @@ def eu_badge(i, nm, size=18):
     return f'<span class="eu-ini" style="width:{size}px;height:{size}px;font-size:{max(7, size // 2.6):.0f}px">{e(ini)}</span>'
 
 
-_NOISE = {'fc', 'cf', 'ac', 'as', 'sc', 'ssc', 'afc', 'fk', 'sk', 'nk', 'club', 'kv', 'cd', 'sad', 'cfc', 'f', 'c'}
+_NOISE = {'fc', 'cf', 'ac', 'as', 'sc', 'ssc', 'afc', 'fk', 'sk', 'nk', 'club', 'kv', 'cd', 'sad', 'cfc', 'f', 'c', 'a', 's', 'k'}
 
 
 def _nrm(x):
@@ -6199,6 +6199,20 @@ EU_HIST_UK = {
 }
 
 
+_UKID = {}
+
+
+def EU_UK_BY_ID():
+    """club id (from the link label) → a Ukrainian name found under any of its article titles («R.S.C. Anderlecht», «RSC Anderlecht»)."""
+    if not _UKID:
+        for t, (lab, _cc) in EU['clubs'].items():
+            u = eu_uk(t)
+            if u:
+                _UKID.setdefault(club_id(t, lab), u)
+        _UKID['_'] = ''
+    return _UKID
+
+
 def eu_club(title):
     """(id, Ukrainian name, url or None, badge(size)) for a Wikipedia club article or a history name."""
     if title not in LG_BY_WIKI:
@@ -6216,7 +6230,7 @@ def eu_club(title):
         return u, name(u), f'/team/{u}/', lambda s, u=u: crest(u, s)
     lab, _cc = EU['clubs'].get(title, [title, ''])
     i = club_id(title, lab)
-    uk = eu_uk(title) or EU_HIST_UK.get(title) or lab
+    uk = eu_uk(title) or EU_UK_BY_ID().get(i) or EU_HIST_UK.get(title) or EU_HIST_UK.get(lab) or lab
     EUNAME[i] = uk
     return i, uk, None, lambda s, i=i, uk=uk: eu_badge(i, uk, s)
 
