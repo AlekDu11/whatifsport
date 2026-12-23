@@ -811,3 +811,16 @@ document.addEventListener('error', function (ev) {
     var c = el.querySelector('.pz-days'); if (c) c.textContent = d === 1 ? 'завтра' : 'через ' + d + ' ' + wisPl(d, 'день', 'дні', 'днів');
   });
 })();
+
+/* ☰ drawer (Flashscore-like menu): open/close, Escape, a tap outside the panel */
+(function () {
+  var b = document.getElementById('burger'), d = document.getElementById('drawer');
+  if (!b || !d) return;
+  function set(open) {
+    d.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.classList.toggle('dr-open', open);
+  }
+  b.addEventListener('click', function () { set(d.hidden); });
+  d.addEventListener('click', function (ev) { if (ev.target === d) set(false); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !d.hidden) set(false); });
+})();

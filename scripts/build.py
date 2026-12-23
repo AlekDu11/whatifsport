@@ -510,7 +510,7 @@ def head(title, desc, path, index=True, extra='', image=None):
 <link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{GFAV_JS}{VA_JS}{GA_JS}{extra}</head><body>
 <header class="bar"><div class="wrap"><nav class="top"><a class="logo" href="/">WhatIf<span>Spot</span></a>
 <div class="search"><input id="qs" type="search" placeholder="Команда або гравець" aria-label="Знайти команду або гравця" autocomplete="off"><div id="qsr" class="qsr" hidden></div></div>
-{MENU}</nav></div></header>
+{MENU}<button class="burger" id="burger" type="button" aria-label="Усі турніри й розділи" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button></nav>{drawer()}</div></header>
 <main class="wrap">'''
 
 
@@ -7641,10 +7641,38 @@ def home_matches():
             f'<div class="hm-tabs">{tabs}</div><div class="hm-body">{body}</div></section>')
 
 
+_PINNED = []
+
+
+def pinned_list():
+    """Flashscore-like «Закріплені» list: Ukraine first, then the European cups, the big leagues and national teams.
+    Used by the home side column / chips and by the ☰ drawer on every page."""
+    if not _PINNED:
+        cup = '<span class="fs-globe">🏆</span>'
+        _PINNED.append((cflag(NT, 12), 'Україна · УПЛ', f'/league/upl/{slug_season(CUR)}/'))
+        if UCUP['seasons']:
+            _PINNED.append((cflag(NT, 12), 'Кубок України', '/kubok-ukrainy/'))
+        if EU_ALL:
+            _PINNED.extend((cup, EU_META[c][1], eu_url(c)) for c in ('ucl', 'uel', 'uecl') if eu_cur(c))
+        _PINNED.extend((cflag(LG_COUNTRY[c][1], 12), f'{LG_COUNTRY[c][0]} · {lgn(c)}', lg_league_url(c)) for c in LG)
+        _PINNED.extend([('<span class="fs-globe">🌍</span>', 'Збірні', '/zbirni/'), (cflag(NT, 12), 'Збірна України', '/zbirni/ukraina/')])
+    return _PINNED
+
+
+def drawer():
+    """☰ panel (Flashscore's mobile menu): pinned competitions, then sections. Hidden until the burger is pressed (search.js)."""
+    pins = ''.join(f'<a href="{u}">{f}<span>{e(t)}</span></a>' for f, t, u in pinned_list())
+    return ('<div class="drawer" id="drawer" hidden><div class="dr-in"><div class="fs-st">📌 Закріплені</div>' + pins
+            + '<div class="fs-st">Архіви</div><a href="/yevrokubky/">🏆 <span>Усі єврокубки з 1955 року</span></a>'
+            '<a href="/yevrokubky/kubok-kubkiv/">🏆 <span>Кубок кубків</span></a><a href="/liha/">🌍 <span>Усі ліги</span></a>'
+            '<div class="fs-st">Розділи</div><a href="/teams/">🛡️ <span>Клуби</span></a><a href="/players/">⚽ <span>Гравці</span></a>'
+            '<a href="/players/molodi/">⭐ <span>Молоді таланти</span></a><a href="/h2h/">⚔️ <span>Протистояння</span></a>'
+            '<a href="/blog/">📰 <span>Новини й аналітика</span></a><a href="/spytai/">💬 <span>Спитай</span></a><a href="/about/">ℹ️ <span>Про нас</span></a>'
+            '</div></div>')
+
+
 def home_page(stats):
-    pinned = [(cflag(NT, 12), 'Україна · УПЛ', f'/league/upl/{slug_season(CUR)}/')]
-    pinned += [(cflag(LG_COUNTRY[c][1], 12), f'{LG_COUNTRY[c][0]} · {lgn(c)}', lg_league_url(c)) for c in LG]
-    pinned += [('<span class="fs-globe">🌍</span>', 'Збірні', '/zbirni/'), (cflag(NT, 12), 'Збірна України', '/zbirni/ukraina/')]
+    pinned = pinned_list()
     side = ('<aside class="fs-side"><div class="fs-st">📌 Закріплені</div>' + ''.join(f'<a href="{u}">{f}<span>{e(t)}</span></a>' for f, t, u in pinned)
             + '<div class="fs-st">Розділи</div><a href="/players/">⚽ Гравці УПЛ</a><a href="/players/molodi/">⭐ Молоді таланти</a>'
             '<a href="/h2h/">⚔️ Протистояння</a><a href="/blog/">📰 Новини й аналітика</a><a href="/zbirni/">🌍 Усі збірні</a></aside>')

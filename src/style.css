@@ -612,3 +612,14 @@ details.eu-r>summary{cursor:pointer;list-style:none}details.eu-r>summary::after{
    the sticky copy stays one scrolling row with a fade at the edge */
 @media (max-width:640px){.ctabs{flex-wrap:wrap;overflow:visible;gap:2px 4px}.ctabs a{padding:9px 11px}
 .ctabs-fix .ctabs{flex-wrap:nowrap;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}
+/* ☰ drawer like Flashscore's menu (23.12): pinned competitions + archives + sections, on every page */
+.burger{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;width:40px;height:40px;padding:0 10px;margin-left:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);cursor:pointer;flex:none}
+.burger span{display:block;height:2px;border-radius:2px;background:var(--text)}
+.burger[aria-expanded="true"]{border-color:var(--acc)}
+.drawer{position:fixed;inset:0;z-index:80;background:rgba(5,7,10,.55)}
+.drawer .dr-in{position:absolute;top:0;right:0;bottom:0;width:min(360px,88vw);overflow-y:auto;background:var(--bg,#0B0E13);border-left:1px solid var(--line);padding:14px 10px 40px;display:flex;flex-direction:column;gap:2px;box-shadow:-12px 0 40px rgba(0,0,0,.45)}
+.drawer a{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:9px;color:var(--text);font-size:15px}
+.drawer a:hover{background:var(--card);color:var(--acc)}
+.drawer a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.dr-open{overflow:hidden}
+@media (max-width:900px){nav.top .burger{order:1;margin-left:auto}nav.top .search{order:2;flex:1 1 100%}}
