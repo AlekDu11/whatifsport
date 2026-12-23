@@ -623,3 +623,4 @@ details.eu-r>summary{cursor:pointer;list-style:none}details.eu-r>summary::after{
 .drawer a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.dr-open{overflow:hidden}
 @media (max-width:900px){nav.top .burger{order:1;margin-left:auto}nav.top .search{order:2;flex:1 1 100%}}
+@media (min-width:901px){nav.top .search{flex:0 1 210px;min-width:170px}.menu .dd-top{padding-left:9px;padding-right:9px}}
