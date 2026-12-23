@@ -608,3 +608,7 @@ details.eu-r>summary{cursor:pointer;list-style:none}details.eu-r>summary::after{
 @media (max-width:640px){.titles-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.titles-g .card{padding:12px 6px}
 .titles-g .who{font-size:13px}.titles-g .big{font-size:20px;margin-bottom:0}}
 .st-cell{padding-left:30px;color:var(--muted)}
+/* club/season tabs on phones: all tabs visible in rows (owner 23.12 did not see «Єврокубки» and «Кубок України» behind the scroll);
+   the sticky copy stays one scrolling row with a fade at the edge */
+@media (max-width:640px){.ctabs{flex-wrap:wrap;overflow:visible;gap:2px 4px}.ctabs a{padding:9px 11px}
+.ctabs-fix .ctabs{flex-wrap:nowrap;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}

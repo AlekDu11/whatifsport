@@ -487,7 +487,8 @@ def cover_url(slug):
 def menu():
     """Four plain items + «Спитай» + «Мій клуб» (filled by the browser). New sections (national teams, other leagues) become new items here."""
     cs = slug_season(CUR)
-    items = [('УПЛ', f'/league/upl/{cs}/'), ('Ліги', '/liha/'), ('Клуби', '/teams/'), ('Гравці', '/players/'), ('Збірні', '/zbirni/'), ('Новини', '/blog/')]
+    items = [('УПЛ', f'/league/upl/{cs}/'), ('Кубок України', '/kubok-ukrainy/'), ('Єврокубки', '/yevrokubky/'), ('Ліги', '/liha/'),
+             ('Клуби', '/teams/'), ('Гравці', '/players/'), ('Збірні', '/zbirni/'), ('Новини', '/blog/')]
     return ('<div class="menu">' + ''.join(f'<a class="dd-top" href="{u}">{e(t)}</a>' for t, u in items)
             + '<a class="dd-top solo" href="/spytai/">Спитай</a><a class="myclub-chip" id="myclub-chip" href="/teams/" hidden></a></div>')
 
