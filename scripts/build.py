@@ -510,7 +510,7 @@ def head(title, desc, path, index=True, extra='', image=None):
 <link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{GFAV_JS}{VA_JS}{GA_JS}{extra}</head><body>
 <header class="bar"><div class="wrap"><nav class="top"><a class="logo" href="/">WhatIf<span>Spot</span></a>
 <div class="search"><input id="qs" type="search" placeholder="Команда або гравець" aria-label="Знайти команду або гравця" autocomplete="off"><div id="qsr" class="qsr" hidden></div></div>
-{MENU}<button class="burger" id="burger" type="button" aria-label="Усі турніри й розділи" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button></nav>{drawer()}</div></header>
+{MENU}<button class="burger" id="burger" type="button" aria-label="Усі турніри й розділи" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button></nav></div></header>{drawer()}
 <main class="wrap">'''
 
 
