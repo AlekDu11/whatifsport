@@ -1026,8 +1026,8 @@
 "title": "«Карпати Львів» по десятиліттях: коли команда була найсильнішою"
 },
 "tsyfry-karpaty-lviv-rekordy": {
-"fail": 1,
-"why": "numbers not in facts: ['1133']"
+"fail": 2,
+"why": "error 503"
 },
 "tsyfry-karpaty-lviv-vdoma-i-na-vyizdi": {
 "date": "2026-12-21",
