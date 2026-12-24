@@ -6654,6 +6654,8 @@ REPLAY = set()
 
 
 ONE_OFF = set()
+EU_OUT_LOC = {'pr': 'у попередньому раунді', 'q1': 'у 1-му кваліфікаційному раунді', 'q2': 'у 2-му кваліфікаційному раунді', 'q3': 'у 3-му кваліфікаційному раунді',
+              'po': 'у раунді плей-оф', 'kpo': 'у стикових матчах за 1/8', 'r16': 'в 1/8 фіналу', 'qf': 'у чвертьфіналі', 'sf': 'у півфіналі', 'f': 'у фіналі'}
 
 
 def eu_ties(ms):
@@ -7033,7 +7035,7 @@ def eu_index_page():
             else:
                 last = mine[-1] if mine else None
                 alive_ = any(m[5] is None for m in mine)
-                st = (f'{EU_STAGE[last[2]]}' if alive_ else f'<span class="eu-z eu-z3">вибув</span> {EU_STAGE[last[2]].lower()}') if last else ''
+                st = (f'{EU_STAGE[last[2]]}' if alive_ else f'<span class="eu-z eu-z3">вибув</span> {EU_OUT_LOC.get(last[2], EU_STAGE[last[2]].lower())}') if last else ''
             nx = next((m for m in mine if m[5] is None), None)
             nxt = ''
             if nx:
