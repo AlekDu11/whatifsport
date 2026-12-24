@@ -38,22 +38,11 @@
 },
 {
 "rank": 3,
-"name": "4",
-"title": "4",
-"club": null,
-"club_en": "Alysson",
-"goals": 8,
-"nat": null,
-"uk": null,
-"cc": null
-},
-{
-"rank": 3,
 "name": "Harvey Barnes",
 "title": "Harvey Barnes",
 "club": "newcastle-united",
 "club_en": "Newcastle United",
-"goals": 8,
+"goals": 9,
 "nat": "England",
 "uk": "Гарві Барнс",
 "cc": null
