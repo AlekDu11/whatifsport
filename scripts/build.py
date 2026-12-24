@@ -6771,7 +6771,17 @@ def eu_scorers(ms, limit=20):
                 r[2] = side
                 r[3] = eu_pname(g)
                 r[4] = eu_purl(g)
-    top = sorted(c.items(), key=lambda kv: (-kv[1][0], kv[1][1], kv[1][3]))[:limit]
+    merged = {}                                        # the same player written two ways («Horbach» and «Ihor Horbach»): one row
+    for k, r in c.items():
+        mk = (r[3], r[2])
+        if mk in merged:
+            m_ = merged[mk][1]
+            m_[0] += r[0]
+            m_[1] += r[1]
+            m_[4] = m_[4] or r[4]
+        else:
+            merged[mk] = (k, list(r))
+    top = sorted(merged.values(), key=lambda kv: (-kv[1][0], kv[1][1], kv[1][3]))[:limit]
     if not top:
         return ''
     played = sum(1 for m in ms if m[5] is not None)
@@ -8013,10 +8023,10 @@ def about_page():
 {rows}
 <tr><td>🌍 Матчі збірних</td><td class="n">1992</td><td class="n">{num(len(INTL))}</td><td>martj42/international_results (CC0)</td></tr></tbody></table></div>
 <p>Також: {n_cl} клубів топ-ліг Європи з їхніми стадіонами й тренерами, {num(len(NTP))} гравців національних збірних (Wikidata), гравці УПЛ поточного сезону й автори голів з протоколів upl.ua з 2015/16.</p>
-<p><b>Поки не враховано:</b> кубки, нижчі ліги, єврокубки після вересня 2025, голи гравців у чемпіонатах за кордоном.</p></section>
+<p><b>Поки не враховано:</b> нижчі ліги, чемпіонати поза топ-5 країнами Європи, повна статистика гравців у чемпіонатах за кордоном. Кубок України (з 1992 року) і єврокубки (з 1955 року) вже є в базі.</p></section>
 <section class="card post" id="dzherela"><h2 class="h">Джерела</h2>
 <p>Ми беремо лише відкриті дані з дозволеною ліцензією і завжди їх називаємо: <a href="https://github.com/schochastics/football-data">schochastics/football-data</a> (Open Data Commons Attribution), <a href="https://upl.ua/">офіційний сайт УПЛ</a>, <a href="https://github.com/openfootball">openfootball</a> (public domain), <a href="https://www.football-data.co.uk/">football-data.co.uk</a>, <a href="https://www.football-data.org/">football-data.org</a>, <a href="https://github.com/martj42/international_results">martj42/international_results</a> (CC0), <a href="https://www.wikidata.org/">Wikidata</a> (CC0) і списки бомбардирів з англійської Вікіпедії (CC BY-SA). Дані оновлюються автоматично двічі на день.</p>
-<p>Ми не використовуємо фото гравців і справжні емблеми іноземних клубів: замість емблем ми малюємо власні щити в кольорах форми клубу. Логотипи клубів УПЛ взято з upl.ua.</p></section>
+<p>Ми не використовуємо фото гравців. Логотипи клубів УПЛ взято з upl.ua, емблеми інших клубів з Вікіпедії; де емблеми немає, показуємо ініціали клубу.</p></section>
 <section class="card post" id="yak-rakhuiemo"><h2 class="h">Як ми рахуємо</h2>
 <p><b>Таблиці.</b> Для поточних сезонів УПЛ показуємо офіційну таблицю upl.ua. Таблиці до 2015/16 і таблиці іноземних ліг пораховані з результатів: 3 очки за перемогу (у сезонах УПЛ до 1994/95 давали 2), при рівності дивимось різницю і забиті м’ячі; для УПЛ ще й очні матчі. Зняті за порушення очки в розрахованих таблицях не враховані. Чемпіонів УПЛ визначено за офіційними підсумками.</p>
 <p><b>Вічні таблиці й графіки</b> рахують 3 очки за перемогу для всіх років, щоб сезони можна було порівнювати.</p>
