@@ -2798,6 +2798,57 @@ def h2h_page(pair, ms):
     return url, idx, '\n'.join(pg)
 
 
+SC_NAME_FIX = {'Raphinha': 'Рафінья', 'Vinícius Júnior': 'Вінісіус Жуніор', 'Rodrygo': 'Родріго', 'Evanilson': 'Еванілсон',
+               'João Pedro': 'Жуан Педру', 'Igor Thiago': 'Ігор Тьягу', 'Pedri': 'Педрі', 'Gavi': 'Гаві', 'Isco': 'Іско'}
+
+
+def sc_name(x):
+    """Short Ukrainian name of a league scorer. Wikidata labels are often full names («Ерлінг Браут Голанн»),
+    so keep as many words as the English name has (first and last), else the English name."""
+    en = x.get('name') or ''
+    if en in SC_NAME_FIX:
+        return SC_NAME_FIX[en]
+    uk = (x.get('uk') or '').split()
+    n = len(en.split())
+    if not uk:
+        return en
+    if len(uk) == n:
+        return ' '.join(uk)
+    if n == 2 and len(uk) > 2:
+        return f'{uk[0]} {uk[-1]}'
+    return ' '.join(uk)
+
+
+def world_scorers_block():
+    """/players/: the world first. Scorers of the current season in the top-5 leagues and the Champions League."""
+    rows, cards = [], ''
+    for code in ('eng', 'esp', 'ita', 'ger', 'fra'):
+        if code not in LG:
+            continue
+        sc = load(f'leagues/{code}_scorers.json', {})
+        lst = [x for x in sc.get('scorers', []) if re.search(r'[^\W\d_]', x.get('name') or '')]
+        if not lst:
+            continue
+        for x in lst:
+            rows.append((x['goals'], code, x))
+        li = ''.join(f'<li>{flag_cc(x.get("cc"), x.get("nat"))} <span>{e(sc_name(x))}</span><small>{e(lg_name(x["club"]) if x.get("club") in LG_TEAM else x.get("club_en", ""))}</small><b>{x["goals"]}</b></li>' for x in lst[:5])
+        cards += f'<div class="wsc"><h3><a href="{lg_league_url(code)}">{e(lgn(code))}</a></h3><ol>{li}</ol></div>'
+    if not rows:
+        return ''
+    rows.sort(key=lambda r: (-r[0], sc_name(r[2])))
+    trs = ''.join(f'<tr><td class="n pos">{i}</td><td>{flag_cc(x.get("cc"), x.get("nat"))} {e(sc_name(x))}</td>'
+                  f'<td>{lg_badge(x["club"], 16) if x.get("club") in LG_TEAM else ""} {e(lg_name(x["club"]) if x.get("club") in LG_TEAM else x.get("club_en", ""))}</td>'
+                  f'<td class="hide-s">{e(lgn(code))}</td><td class="n b">{g}</td></tr>' for i, (g, code, x) in enumerate(rows[:15], 1))
+    ucl = ''
+    cur = sorted(EU['seasons'])[-1] if EU['seasons'] else None
+    if cur and 'ucl' in EU['seasons'][cur]:
+        ucl = eu_scorers([m for m in eu_matches('ucl', cur) if m[2] not in EU_QUAL], 10).replace('<h2 class="h">Бомбардири</h2>', f'<h2 class="h">Бомбардири Ліги чемпіонів {e(cur.replace("-", "/"))}</h2>', 1)
+    return (f'<section class="card"><h2 class="h">Найкращі бомбардири топ-ліг Європи</h2>'
+            f'<div class="scroll"><table class="tbl lgt"><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th><th class="hide-s">Ліга</th><th class="n">Голи</th></tr></thead><tbody>{trs}</tbody></table></div>'
+            f'<p class="note">Голи лише в чемпіонаті поточного сезону. Дані з англійської Вікіпедії (CC BY-SA), оновлюються щодня.</p></section>'
+            f'<section class="card"><h2 class="h">Лідери кожної ліги</h2><div class="wsc-g">{cards}</div></section>{ucl}')
+
+
 def players_index():
     by = defaultdict(list)
     for k, v in PLAYERS.items():
@@ -2810,11 +2861,11 @@ def players_index():
                    + ''.join(f'<a href="{p_url(k)}">{e(p_name(v))}<small>{e(v.get("pos", ""))} · {v.get("apps") or 0} {plural(v.get("apps") or 0, "матч", "матчі", "матчів")}'
                              + (f' · {v["g"]} ⚽' if v.get('g') else '') + '</small></a>' for k, v in items) + '</div></section>')
     n = sum(len(v) for v in by.values())
-    p = [head(f'Гравці УПЛ {P_SEASON}: склади команд, бомбардири, статистика | WhatIfSpot',
-              f'Усі {n} гравців клубів Прем’єр-ліги {P_SEASON}: склади за позиціями, матчі, хвилини, голи і картки. Бомбардири сезону.', '/players/'),
+    p = [head(f'Гравці і бомбардири: топ-ліги Європи, Ліга чемпіонів, УПЛ {P_SEASON} | WhatIfSpot',
+              f'Найкращі бомбардири Англії, Іспанії, Італії, Німеччини, Франції і Ліги чемпіонів. Усі {n} {plural(n, "гравець", "гравці", "гравців")} УПЛ {P_SEASON}: склади, матчі, хвилини, голи.', '/players/'),
          crumbs(('Гравці', None)),
-         f'<section class="hero-league"><h1 class="h">Гравці УПЛ {e(P_SEASON)}</h1><div class="sub">{n} гравців 16 клубів: склади, матчі, хвилини, голи і картки — з офіційних даних УПЛ.</div><a class="pill" href="/players/molodi/">⭐ Молоді таланти до 21 року →</a></section>',
-         season_players_block(), alltime_scorers_block(), blocks, foot()]
+         f'<section class="hero-league"><h1 class="h">Гравці і бомбардири</h1><div class="sub">Хто забиває найбільше в Англії, Іспанії, Італії, Німеччині, Франції та Лізі чемпіонів. Нижче всі {n} {plural(n, "гравець", "гравці", "гравців")} УПЛ {e(P_SEASON)} з офіційних даних ліги.</div><a class="pill" href="/players/molodi/">⭐ Молоді таланти УПЛ до 21 року →</a></section>',
+         world_scorers_block(), f'<h2 class="h sec-h">Українська Прем’єр-ліга {e(P_SEASON)}</h2>', season_players_block(), alltime_scorers_block(), blocks, foot()]
     return '\n'.join(p)
 
 
@@ -6411,6 +6462,9 @@ def eu_pname(g):
     w = u.split()
     if len(w) == 3 and re.search(r'(ович|евич|йович|івна|ївна|овна)$', w[2]):
         u = f'{w[1]} {w[0]}'
+    elif u:                                            # full Wikidata labels («Ерлінг Браут Голанн») → the name fans know
+        en = re.sub(r'\s*\([^)]*\)', '', art).strip()
+        u = sc_name({'name': en, 'uk': u})
     return u or g[0] or re.sub(r'\s*\([^)]*\)', '', art).strip()
 
 

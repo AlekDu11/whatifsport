@@ -185,17 +185,20 @@ def scorers(code, cur, alias):
         cells = [c for c in cells]
         if not cells or cells[0].startswith('Rank'):
             continue
-        # rank and goals cells span the rows of tied players: a row can be [rank, player, club, goals], [player, club, goals],
-        # [rank, player, club] or [player, club]
-        if len(cells) >= 4 and cells[0].isdigit():
-            rank, k, goals = int(cells[0]), 1, int(re.sub(r'\D', '', cells[3]) or 0)
-        elif len(cells) == 3 and cells[2].isdigit():
-            k, goals = 0, int(cells[2])
-        elif len(cells) == 3 and cells[0].isdigit():
-            rank, k = int(cells[0]), 1
-        elif len(cells) == 2 and goals is not None:
-            k = 0
-        else:
+        # rank and goals cells span the rows of tied players, so a row may lack either. Find the cells by what they hold:
+        # the player is the first cell with letters, the club the next one, goals the last number after the club.
+        txt = [i for i, c in enumerate(cells) if re.search(r'[^\W\d_]', c)]
+        if len(txt) < 2:
+            continue
+        k = txt[0]
+        if k > 0 and cells[0].strip().rstrip('=').isdigit():
+            rank = int(cells[0].strip().rstrip('='))
+        tail = [c for c in cells[txt[1] + 1:] if re.fullmatch(r'\d+(\s*\(\d+\))?', c.strip())]
+        if tail:
+            goals = int(re.match(r'\d+', tail[-1].strip()).group())
+        if goals is None or rank is None:
+            continue
+        if txt[1] != k + 1:
             continue
         player, club = cells[k], cells[k + 1]
         pl = [t for c, t in links if c == k]
