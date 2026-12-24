@@ -174,6 +174,12 @@ def main():
         wp = ROOT / 'data/eurocups_wiki.json'
         if wp.exists():
             cl = {**json.loads(wp.read_text())['clubs'], **cl}
+        up = ROOT / 'data/ua_cup.json'
+        ucup = json.loads(up.read_text())['clubs'] if up.exists() else {}
+        for title, (label, cc) in ucup.items():                         # Ukrainian Cup clubs from the lower leagues
+            t = club_id(title, label)
+            if t not in SKIP and (not only or t in only) and (force or not (OUT / f'{t}.png').exists()):
+                clubs[t] = title
         for title, (label, cc) in cl.items():
             t = club_id(title, label)
             if t not in SKIP and title not in ours and cc != 'UKR' and 'Ukrain' not in title and (not only or t in only) and (force or not (OUT / f'{t}.png').exists()):
