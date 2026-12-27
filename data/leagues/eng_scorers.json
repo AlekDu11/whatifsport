@@ -48,7 +48,18 @@
 "cc": null
 },
 {
-"rank": 6,
+"rank": 2,
+"name": "João Pedro",
+"title": "João Pedro (footballer, born 2001)",
+"club": "chelsea",
+"club_en": "Chelsea",
+"goals": 10,
+"nat": "Brazil",
+"uk": "Жуан Педро",
+"cc": "br"
+},
+{
+"rank": 7,
 "name": "Thierno Barry",
 "title": "Thierno Barry (footballer, born 2002)",
 "club": "everton",
@@ -59,7 +70,7 @@
 "cc": "fr"
 },
 {
-"rank": 6,
+"rank": 7,
 "name": "Bruno Fernandes",
 "title": "Bruno Fernandes",
 "club": "manchester-united",
@@ -70,7 +81,18 @@
 "cc": "pt"
 },
 {
-"rank": 6,
+"rank": 7,
+"name": "Kai Havertz",
+"title": "Kai Havertz",
+"club": "arsenal",
+"club_en": "Arsenal",
+"goals": 7,
+"nat": "Germany",
+"uk": "Кай Гаверц",
+"cc": "de"
+},
+{
+"rank": 7,
 "name": "Alexander Isak",
 "title": "Alexander Isak",
 "club": "liverpool",
@@ -81,7 +103,7 @@
 "cc": "se"
 },
 {
-"rank": 6,
+"rank": 7,
 "name": "Oli McBurnie",
 "title": "Oli McBurnie",
 "club": "hull-city",
@@ -89,61 +111,6 @@
 "goals": 7,
 "nat": "Scotland",
 "uk": "Олівер Макберні",
-"cc": null
-},
-{
-"rank": 10,
-"name": "Evanilson",
-"title": "Evanilson (footballer, born 1999)",
-"club": "bournemouth",
-"club_en": "Bournemouth",
-"goals": 6,
-"nat": "Brazil",
-"uk": "Еванілсон (футболіст, 1999)",
-"cc": "br"
-},
-{
-"rank": 10,
-"name": "Pascal Groß",
-"title": "Pascal Groß",
-"club": "brighton",
-"club_en": "Brighton & Hove Albion",
-"goals": 6,
-"nat": "Germany",
-"uk": "Паскаль Грос",
-"cc": "de"
-},
-{
-"rank": 10,
-"name": "Kai Havertz",
-"title": "Kai Havertz",
-"club": "arsenal",
-"club_en": "Arsenal",
-"goals": 6,
-"nat": "Germany",
-"uk": "Кай Гаверц",
-"cc": "de"
-},
-{
-"rank": 10,
-"name": "Morgan Rogers",
-"title": "Morgan Rogers",
-"club": "chelsea",
-"club_en": "Chelsea",
-"goals": 6,
-"nat": "England",
-"uk": "Морган Роджерс",
-"cc": null
-},
-{
-"rank": 10,
-"name": "Marcus Tavernier",
-"title": "Marcus Tavernier",
-"club": "bournemouth",
-"club_en": "Bournemouth",
-"goals": 6,
-"nat": "England",
-"uk": "Маркус Таверньєр",
 "cc": null
 }
 ]
