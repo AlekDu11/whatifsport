@@ -1294,6 +1294,11 @@
 "url": "https://upload.wikimedia.org/wikipedia/en/7/79/Hfc_humenne.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "ŠK Futura Humenné"
 },
+"eu-cherkashchyna-cherkasy": {
+"file": "FC Cherkashchyna logo.png",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/FC_Cherkashchyna_logo.png/500px-FC_Cherkashchyna_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+"wiki": "FC Cherkashchyna"
+},
 "eu-cherkaskyi-dnipro": {
 "file": "FC Cherkashchyna logo.png",
 "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/FC_Cherkashchyna_logo.png/500px-FC_Cherkashchyna_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -1853,6 +1858,11 @@
 "file": "Epicentr fc logo.png",
 "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Epicentr_fc_logo.png/500px-Epicentr_fc_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "FC Epitsentr Dunaivtsi"
+},
+"eu-epitsentr-kamianets-podilskyi": {
+"file": "Epicentr fc logo.png",
+"url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Epicentr_fc_logo.png/500px-Epicentr_fc_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+"wiki": "FC Epitsentr Kamianets-Podilskyi"
 },
 "eu-esbjerg": {
 "file": "Esbjerg forenede Boldklubber logo.png",
@@ -2444,6 +2454,11 @@
 "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/FC_Gazovik_Hurtovina_Logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "FC Hazovyk Komarne"
 },
+"eu-hazovyk-komarno": {
+"file": "FC Gazovik Hurtovina Logo.png",
+"url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/FC_Gazovik_Hurtovina_Logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Hazovyk Komarno"
+},
 "eu-hazovyk-skala-stryi": {
 "file": "FC_Skala_Stryi_(1911)_logo.png",
 "url": "https://upload.wikimedia.org/wikipedia/en/9/94/FC_Skala_Stryi_%281911%29_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
@@ -2513,6 +2528,16 @@
 "file": "FC Hirnyk Kryvyi Rih.png",
 "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/FC_Hirnyk_Kryvyi_Rih.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "FC Hirnik Kryvyi Rih"
+},
+"eu-hirnyk-kryvyi-rih": {
+"file": "FC Hirnyk Kryvyi Rih.png",
+"url": "https://upload.wikimedia.org/wikipedia/commons/6/62/FC_Hirnyk_Kryvyi_Rih.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Hirnyk Kryvyi Rih"
+},
+"eu-hirnyk-sport-horishni-plavni": {
+"file": "FC Hirnyk-Sport Horishni Plavni logo.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/3/3a/FC_Hirnyk-Sport_Horishni_Plavni_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Hirnyk-Sport Horishni Plavni"
 },
 "eu-hirnyk-sport-komsomolsk": {
 "file": "FC Hirnyk-Sport Horishni Plavni logo.png",
@@ -2594,10 +2619,20 @@
 "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/IFK_Norrkoping_logo.svg/500px-IFK_Norrkoping_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "IFK Norrkoping"
 },
+"eu-ihroservice-simferopol": {
+"file": "Ihroservice logo.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/e/ea/Ihroservice_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Ihroservice Simferopol"
+},
 "eu-ikast": {
 "file": "Ikast FS.png",
 "url": "https://upload.wikimedia.org/wikipedia/en/0/08/Ikast_FS.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "Ikast FS"
+},
+"eu-illychivets-mariupol": {
+"file": "FC_Mariupol_logo.svg",
+"url": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/79/FC_Mariupol_logo.svg/500px-FC_Mariupol_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+"wiki": "FC Illychivets Mariupol"
 },
 "eu-ilves": {
 "file": "Ilves logo.svg",
@@ -2854,6 +2889,11 @@
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/38/Kilmarnock_FC_crest.svg/500px-Kilmarnock_FC_crest.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "Kilmarnock FC"
 },
+"eu-kniazha-schaslyve": {
+"file": "Logo of Knyazha.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/en/5/5a/Logo_of_Knyazha.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Kniazha Schaslyve"
+},
 "eu-knyazha-schaslyve": {
 "file": "Logo of Knyazha.jpg",
 "url": "https://upload.wikimedia.org/wikipedia/en/5/5a/Logo_of_Knyazha.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
@@ -2939,6 +2979,11 @@
 "url": "https://upload.wikimedia.org/wikipedia/en/a/ac/FC_Kremin_Kremenchuk_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "MFC Kremin Kremenchuk"
 },
+"eu-kremin-kreminchuk": {
+"file": "FC Kremin Kremenchuk logo.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/a/ac/FC_Kremin_Kremenchuk_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "Kremin Kreminchuk"
+},
 "eu-krylia-sovetov-samara": {
 "file": "PFC Krylia Sovetov Samara.svg",
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/92/PFC_Krylia_Sovetov_Samara.svg/500px-PFC_Krylia_Sovetov_Samara.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -2948,6 +2993,11 @@
 "file": "Krymteplysia.jpg",
 "url": "https://upload.wikimedia.org/wikipedia/en/2/27/Krymteplysia.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "FC Krymteplitsia Molodizhne"
+},
+"eu-krymteplytsia-molodizhne": {
+"file": "Krymteplysia.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/en/2/27/Krymteplysia.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Krymteplytsia Molodizhne"
 },
 "eu-krystal-chortkiv": {
 "file": "ФСК Кристал.jpg",
@@ -3003,6 +3053,11 @@
 "file": "FC Kulykiv-Bilka Logo.jpg",
 "url": "https://upload.wikimedia.org/wikipedia/en/d/d8/FC_Kulykiv-Bilka_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "FC Kulykiv"
+},
+"eu-kulykiv-bilka": {
+"file": "FC Kulykiv-Bilka Logo.jpg",
+"url": "https://upload.wikimedia.org/wikipedia/en/d/d8/FC_Kulykiv-Bilka_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Kulykiv-Bilka"
 },
 "eu-kups": {
 "file": "KuPS logo.svg",
@@ -3329,6 +3384,11 @@
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/6b/FK_Makedonija_Gorce_Petrov.svg/500px-FK_Makedonija_Gorce_Petrov.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "FK Makedonija G.P."
 },
+"eu-makiyivvuhillya-makiyivka": {
+"file": "FC_Nikopol_2017.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/8/82/FC_Nikopol_2017.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Makiyivvuhillya Makiyivka"
+},
 "eu-malatyaspor": {
 "file": "Malatyaspor Logo.png",
 "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Malatyaspor_Logo.png/500px-Malatyaspor_Logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3433,6 +3493,11 @@
 "file": "FC_Kharkiv_new_logo.png",
 "url": "https://upload.wikimedia.org/wikipedia/en/7/7b/FC_Kharkiv_new_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "FC Metalist 1925 Kharkiv"
+},
+"eu-metalist-kharkiv": {
+"file": "FC Metalist Kharkiv Logo.svg",
+"url": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c2/FC_Metalist_Kharkiv_Logo.svg/500px-FC_Metalist_Kharkiv_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+"wiki": "FC Metalist Kharkiv"
 },
 "eu-metalurh-zaporizhia": {
 "file": "Metalurh Zaporizhzhia 2025.png",
@@ -3629,6 +3694,11 @@
 "url": "https://upload.wikimedia.org/wikipedia/en/3/3b/Naftovyk_Dolyna.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "FC Naftovyk Dolyna"
 },
+"eu-naftovyk-okhtyrka": {
+"file": "FC_Naftovyk_Okhtyrka_logo.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/f/fe/FC_Naftovyk_Okhtyrka_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Naftovyk Okhtyrka"
+},
 "eu-naftovyk-ukrnafta-okhtyrka": {
 "file": "FC_Naftovyk_Okhtyrka_logo.png",
 "url": "https://upload.wikimedia.org/wikipedia/en/f/fe/FC_Naftovyk_Okhtyrka_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
@@ -3789,6 +3859,11 @@
 "url": "https://upload.wikimedia.org/wikipedia/en/5/57/FC_Obolon_Kyiv.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "Obolon Kyiv"
 },
+"eu-obolon-zmina-kyiv": {
+"file": "FC Obolon Kyiv.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/5/57/FC_Obolon_Kyiv.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Obolon Kyiv"
+},
 "eu-odd-grenland": {
 "file": "Odds_BK_logo.svg",
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/34/Odds_BK_logo.svg/500px-Odds_BK_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3833,6 +3908,11 @@
 "file": "OFK_Beograd_logo.svg",
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0e/OFK_Beograd_logo.svg/500px-OFK_Beograd_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "OFK Beograd"
+},
+"eu-oleksandria": {
+"file": "FC Oleksandriya logo.svg",
+"url": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7e/FC_Oleksandriya_logo.svg/500px-FC_Oleksandriya_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+"wiki": "PFC Oleksandria"
 },
 "eu-olimpija": {
 "file": "NK Olimpija Ljubljana (1945).png",
@@ -3888,6 +3968,11 @@
 "file": "Olympique de Marseille 2026 logo.svg",
 "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Olympique_de_Marseille_2026_logo.svg/500px-Olympique_de_Marseille_2026_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "Olympique Marseille"
+},
+"eu-olympiya-savyntsi": {
+"file": "Olimpiya Savyntsi logo.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/6/6d/Olimpiya_Savyntsi_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Olympiya Savyntsi"
 },
 "eu-omonia": {
 "file": "AC Omonia logo.svg",
@@ -4229,6 +4314,11 @@
 "url": "https://upload.wikimedia.org/wikipedia/en/a/a8/FC_Prykarpattia_Ivano-Frankivsk_%281998%29_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "FC Prykarpattia Ivano-Frankivsk (1998)"
 },
+"eu-prykarpattya-ivano-frankivsk": {
+"file": "Prykarpattya.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/1/1c/Prykarpattya.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FSC Prykarpattya Ivano-Frankivsk"
+},
 "eu-psv-eindhoven": {
 "file": "PSV Eindhoven.svg",
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/05/PSV_Eindhoven.svg/500px-PSV_Eindhoven.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -4348,6 +4438,11 @@
 "file": "Real Madrid CF.svg",
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/500px-Real_Madrid_CF.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "Real Madrid C.F."
+},
+"eu-real-pharm-yuzhne": {
+"file": "Real Pharma 17.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/4/4f/Real_Pharma_17.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Real Pharm Yuzhne"
 },
 "eu-real-pharma-ovidiopol": {
 "file": "Real Pharma 17.png",
@@ -4488,6 +4583,11 @@
 "file": "NK Rudar Velenje.svg",
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/74/NK_Rudar_Velenje.svg/500px-NK_Rudar_Velenje.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "NK Rudar Velenje"
+},
+"eu-rukh-lviv": {
+"file": "Rukh Lviv logo 2019.png",
+"url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Rukh_Lviv_logo_2019.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Rukh Lviv"
 },
 "eu-rukh-vynnyky": {
 "file": "Rukh Lviv logo 2019.png",
@@ -5184,6 +5284,11 @@
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c0/FC_Tirol_Innsbruck.svg/500px-FC_Tirol_Innsbruck.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "FC Tirol Innsbruck"
 },
+"eu-titan-armyansk": {
+"file": "Titan Armjansk.svg",
+"url": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2d/Titan_Armjansk.svg/500px-Titan_Armjansk.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+"wiki": "FC Titan Armyansk"
+},
 "eu-tj-gottwaldov": {
 "file": "FC_Zlín_logo.svg",
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/92/FC_Zl%C3%ADn_logo.svg/500px-FC_Zl%C3%ADn_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -5363,6 +5468,11 @@
 "file": "Újpest FC logo.svg",
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/92/%C3%9Ajpest_FC_logo.svg/500px-%C3%9Ajpest_FC_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "Ujpesti Dozsa"
+},
+"eu-ukrahrokom-holovkivka": {
+"file": "UkrAhroKom.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/2/2f/UkrAhroKom.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC UkrAhroKom Holovkivka"
 },
 "eu-ukrahrokom-pryiutivka": {
 "file": "UkrAhroKom.png",
@@ -5579,6 +5689,11 @@
 "url": "https://upload.wikimedia.org/wikipedia/en/2/24/Viktoriya_Mykolaivka_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
 "wiki": "FC Viktoriya Mykolaivka"
 },
+"eu-viktoriya-sumy": {
+"file": "Viktoriya Mykolaivka logo.png",
+"url": "https://upload.wikimedia.org/wikipedia/en/2/24/Viktoriya_Mykolaivka_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Viktoriya Sumy"
+},
 "eu-viljandi-tulevik": {
 "file": "Viljandi JK Tulevik logo.png",
 "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Viljandi_JK_Tulevik_logo.png/500px-Viljandi_JK_Tulevik_logo.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -5783,6 +5898,11 @@
 "file": "Wuppertaler SV logo.svg",
 "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/18/Wuppertaler_SV_logo.svg/500px-Wuppertaler_SV_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
 "wiki": "Wuppertaler SV"
+},
+"eu-yarud-mariupol": {
+"file": "Feniks-Mariupol 2025.png",
+"url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Feniks-Mariupol_2025.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"wiki": "FC Yarud Mariupol"
 },
 "eu-yavir-krasnopillia": {
 "file": "FC Spartak Sumy.png",
