@@ -10,9 +10,7 @@
 "club": "leverkusen",
 "club_en": "Bayer Leverkusen",
 "goals": 14,
-"nat": "Czech Republic",
-"uk": "Патрік Шик",
-"cc": "cz"
+"nat": "Czech Republic"
 },
 {
 "rank": 2,
@@ -21,9 +19,7 @@
 "club": "werder",
 "club_en": "Werder Bremen",
 "goals": 11,
-"nat": "Germany",
-"uk": "Ніклас Фюллькруг",
-"cc": "de"
+"nat": "Germany"
 },
 {
 "rank": 3,
@@ -32,9 +28,7 @@
 "club": "mainz",
 "club_en": "Mainz 05",
 "goals": 9,
-"nat": "Germany",
-"uk": null,
-"cc": "de"
+"nat": "Germany"
 },
 {
 "rank": 4,
@@ -43,9 +37,7 @@
 "club": "frankfurt",
 "club_en": "Eintracht Frankfurt",
 "goals": 8,
-"nat": "Germany",
-"uk": "Юнес Ебнуталіб",
-"cc": "de"
+"nat": "Germany"
 },
 {
 "rank": 4,
@@ -54,9 +46,7 @@
 "club": "augsburg",
 "club_en": "FC Augsburg",
 "goals": 8,
-"nat": "Austria",
-"uk": "Міхаель Грегорич",
-"cc": "at"
+"nat": "Austria"
 },
 {
 "rank": 4,
@@ -65,9 +55,7 @@
 "club": "freiburg",
 "club_en": "SC Freiburg",
 "goals": 8,
-"nat": "Croatia",
-"uk": "Ігор Матанович",
-"cc": "hr"
+"nat": "Croatia"
 },
 {
 "rank": 4,
@@ -76,9 +64,7 @@
 "club": "rb-leipzig",
 "club_en": "RB Leipzig",
 "goals": 8,
-"nat": "France",
-"uk": "Крістофер Нкунку",
-"cc": "fr"
+"nat": "France"
 },
 {
 "rank": 8,
@@ -87,9 +73,7 @@
 "club": "koln",
 "club_en": "1. FC Köln",
 "goals": 7,
-"nat": "Germany",
-"uk": "Саїд Ель Мала",
-"cc": "de"
+"nat": "Germany"
 },
 {
 "rank": 8,
@@ -98,9 +82,7 @@
 "club": "dortmund",
 "club_en": "Borussia Dortmund",
 "goals": 7,
-"nat": "Germany",
-"uk": "Фелікс Нмеча",
-"cc": "de"
+"nat": "Germany"
 },
 {
 "rank": 8,
@@ -109,9 +91,7 @@
 "club": "bayern",
 "club_en": "Bayern Munich",
 "goals": 7,
-"nat": "France",
-"uk": "Майкл Олізе",
-"cc": "fr"
+"nat": "France"
 },
 {
 "rank": 8,
@@ -120,9 +100,7 @@
 "club": "freiburg",
 "club_en": "Freiburg",
 "goals": 7,
-"nat": "Japan",
-"uk": "Судзукі Юїто",
-"cc": "jp"
+"nat": "Japan"
 }
 ]
 }

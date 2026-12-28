@@ -99,7 +99,7 @@
 "title": "16-й тур АПЛ: Брайтон — Іпсвіч Таун 4:0 і всі результати"
 },
 "apl-2026-27-tur-17": {
-"fail": 1,
+"fail": 2,
 "why": "numbers not in facts: ['2:1', '3:1']"
 },
 "bundesliga-2026-27-tur-14": {
@@ -259,8 +259,8 @@
 "title": "«Челсі» — «Астон Вілла» 0:2: гості піднімаються на 7-е місце"
 },
 "novyna-coventry-city-chelsea-2026-12-27": {
-"fail": 1,
-"why": "numbers not in facts: ['30', '33', '3:1']"
+"fail": 2,
+"why": "numbers not in facts: ['3:1']"
 },
 "novyna-crystal-palace-arsenal-2026-12-27": {
 "date": "2026-12-27",
