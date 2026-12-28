@@ -100,7 +100,7 @@
 },
 "apl-2026-27-tur-17": {
 "fail": 1,
-"why": "error 503"
+"why": "numbers not in facts: ['2:1', '3:1']"
 },
 "bundesliga-2026-27-tur-14": {
 "date": "2026-12-21",
@@ -259,8 +259,8 @@
 "title": "«Челсі» — «Астон Вілла» 0:2: гості піднімаються на 7-е місце"
 },
 "novyna-coventry-city-chelsea-2026-12-27": {
-"fail": 2,
-"why": "error 503"
+"fail": 1,
+"why": "numbers not in facts: ['30', '33', '3:1']"
 },
 "novyna-crystal-palace-arsenal-2026-12-27": {
 "date": "2026-12-27",
