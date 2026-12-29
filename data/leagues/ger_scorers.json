@@ -1,7 +1,7 @@
 {
 "source": "en.wikipedia.org/wiki/2026–27 Bundesliga",
 "asof": "20 December 2026",
-"updated": "2026-12-28",
+"updated": "2026-12-29",
 "scorers": [
 {
 "rank": 1,
@@ -10,7 +10,9 @@
 "club": "leverkusen",
 "club_en": "Bayer Leverkusen",
 "goals": 14,
-"nat": "Czech Republic"
+"nat": "Czech Republic",
+"uk": "Патрік Шик",
+"cc": "cz"
 },
 {
 "rank": 2,
@@ -19,7 +21,9 @@
 "club": "werder",
 "club_en": "Werder Bremen",
 "goals": 11,
-"nat": "Germany"
+"nat": "Germany",
+"uk": "Ніклас Фюллькруг",
+"cc": "de"
 },
 {
 "rank": 3,
@@ -28,7 +32,9 @@
 "club": "mainz",
 "club_en": "Mainz 05",
 "goals": 9,
-"nat": "Germany"
+"nat": "Germany",
+"uk": null,
+"cc": "de"
 },
 {
 "rank": 4,
@@ -37,7 +43,9 @@
 "club": "frankfurt",
 "club_en": "Eintracht Frankfurt",
 "goals": 8,
-"nat": "Germany"
+"nat": "Germany",
+"uk": "Юнес Ебнуталіб",
+"cc": "de"
 },
 {
 "rank": 4,
@@ -46,7 +54,9 @@
 "club": "augsburg",
 "club_en": "FC Augsburg",
 "goals": 8,
-"nat": "Austria"
+"nat": "Austria",
+"uk": "Міхаель Грегорич",
+"cc": "at"
 },
 {
 "rank": 4,
@@ -55,7 +65,9 @@
 "club": "freiburg",
 "club_en": "SC Freiburg",
 "goals": 8,
-"nat": "Croatia"
+"nat": "Croatia",
+"uk": "Ігор Матанович",
+"cc": "hr"
 },
 {
 "rank": 4,
@@ -64,7 +76,9 @@
 "club": "rb-leipzig",
 "club_en": "RB Leipzig",
 "goals": 8,
-"nat": "France"
+"nat": "France",
+"uk": "Крістофер Нкунку",
+"cc": "fr"
 },
 {
 "rank": 8,
@@ -73,7 +87,9 @@
 "club": "koln",
 "club_en": "1. FC Köln",
 "goals": 7,
-"nat": "Germany"
+"nat": "Germany",
+"uk": "Саїд Ель Мала",
+"cc": "de"
 },
 {
 "rank": 8,
@@ -82,7 +98,9 @@
 "club": "dortmund",
 "club_en": "Borussia Dortmund",
 "goals": 7,
-"nat": "Germany"
+"nat": "Germany",
+"uk": "Фелікс Нмеча",
+"cc": "de"
 },
 {
 "rank": 8,
@@ -91,7 +109,9 @@
 "club": "bayern",
 "club_en": "Bayern Munich",
 "goals": 7,
-"nat": "France"
+"nat": "France",
+"uk": "Майкл Олізе",
+"cc": "fr"
 },
 {
 "rank": 8,
@@ -100,7 +120,9 @@
 "club": "freiburg",
 "club_en": "Freiburg",
 "goals": 7,
-"nat": "Japan"
+"nat": "Japan",
+"uk": "Судзукі Юїто",
+"cc": "jp"
 }
 ]
 }
