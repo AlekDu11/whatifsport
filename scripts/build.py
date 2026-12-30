@@ -4540,7 +4540,7 @@ def ntp_page(q):
     qa = [(f'За яку збірну {"грав" if p["to"] else "грає"} {nm}?', f'За збірну {cgen(t)}' + (f', {p["pos"]}' if p['pos'] else '') + (f', {yrs}.' if yrs else '.'))]
     if caps:
         qa.append((f'Скільки матчів за збірну зіграв {nm}?', f'{caps} {plural(caps, "матч", "матчі", "матчів")}, {goals} {plural(goals, "гол", "голи", "голів")}' + (f' ({yrs}).' if yrs else '.')))
-    if age:
+    if age and age >= 18:
         qa.append((f'Скільки років {nm}?', f'{age} {plural(age, "рік", "роки", "років")} (народився {day(p["born"])}' + (f', {p["bp"]}).' if p['bp'] else ').')))
     if p['club']:
         qa.append((f'За який клуб грає {nm}?', f'{p["club"]}' + (f' ({cname(p["cc"])}).' if p['cc'] else '.')))
@@ -7440,6 +7440,39 @@ def season_players_block():
             f'<div><h3 class="h3">Картки</h3>{tbl(cards, "Ж / Ч", lambda v: f"{v.get(chr(121), 0)} / {v.get(chr(114), 0)}")}</div></div></section>')
 
 
+POS_GEN_PL = {'Воротар': 'воротарів', 'Захисник': 'захисників', 'Півзахисник': 'півзахисників', 'Нападник': 'нападників'}
+
+
+def young_block(k):
+    """Young players (under 21): minutes match by match and where they stand among UPL players of their age."""
+    p = PLAYERS[k]
+    age = p_age(p)
+    games = p.get('games', [])
+    if age is None or age >= 21 or not p.get('apps'):
+        return ''
+    nm = p_name(p)
+    pos = p.get('pos', '')
+    pool = [(kk, vv) for kk, vv in PLAYERS.items() if (p_age(vv) or 99) < 21 and vv.get('apps')]
+    by_min = sorted(pool, key=lambda kv: -(kv[1].get('min') or 0))
+    same = [kv for kv in by_min if kv[1].get('pos') == pos]
+    r_all = next(i for i, (kk, _v) in enumerate(by_min, 1) if kk == k)
+    r_pos = next(i for i, (kk, _v) in enumerate(same, 1) if kk == k)
+    n_u21 = sum(1 for vv in PLAYERS.values() if (p_age(vv) or 99) < 21)
+    lead = (f'В УПЛ {P_SEASON} заявлено {n_u21} {plural(n_u21, "гравця", "гравці", "гравців")} до 21 року, на поле виходили {len(pool)}. '
+            f'За хвилинами {nm} {r_all}-й серед усіх них і {r_pos}-й серед {POS_GEN_PL.get(pos, "гравців своєї позиції")}.')
+    mx = max([x[5] for x in games] + [90])
+    bars = ''.join(f'<div class="mb" title="{e(day(x[0]))}: {x[5]} хв"><i style="height:{max(4, round(x[5] / mx * 100))}%"></i><small>{x[0][8:10]}.{x[0][5:7]}</small></div>'
+                   for x in games)
+    rows = ''.join(f'<tr{" class=me" if kk == k else ""}><td class="n">{i}</td><td><a href="{p_url(kk)}">{e(p_name(vv))}</a></td><td>{crest(vv["club"], 16)} {e(name(vv["club"]))}</td>'
+                   f'<td class="n">{vv.get("apps") or 0}</td><td class="n b">{num(vv.get("min") or 0)}</td></tr>'
+                   for i, (kk, vv) in enumerate(same, 1) if i <= 5 or kk == k)
+    return (f'<section class="card"><h2 class="h">Серед однолітків</h2><p>{e(lead)}</p>'
+            f'<h3 class="h3">Хвилини по матчах</h3><div class="mbars">{bars}</div>'
+            f'<h3 class="h3">{e(POS_PL.get(pos, "Гравці")).capitalize()} до 21 року за хвилинами</h3><div class="scroll"><table class="tbl"><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th>'
+            f'<th class="n">Матчі</th><th class="n">Хв</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<p class="note">Порівняння за офіційними протоколами УПЛ. <a href="/players/molodi/">Усі молоді гравці →</a></p></section>')
+
+
 def player_page(k):
     p = PLAYERS[k]
     nm = p_name(p)
@@ -7507,12 +7540,12 @@ def player_page(k):
             ins.append((f'{w} з {len(on)}', f'матчів, де він грав від 45 хвилин, «{name(club)}» виграв.', 'good' if w * 2 >= len(on) else 'neutral'))
     else:
         ins.append(('0', f'матчів у Прем’єр-лізі {P_SEASON} поки немає.' + (' Він у списку Б — молодь клубу до 21 року.' if p.get('list') == 'Б' else ''), 'neutral'))
-    if age:
+    if age and age >= 18:
         ins.append((str(age), f'{plural(age, "рік", "роки", "років")}: народився {p.get("born", "")}' + (f', {p["nat"]}.' if p.get('nat') else '.'), 'neutral'))
     if y or r:
         ins.append((f'{y} / {r}', 'жовті й червоні картки в сезоні.', 'bad' if r else 'neutral'))
     tiles_html = f'<section><h2 class="h">Головне в цифрах</h2>{insight_cards(ins)}</section>'
-    kv = [('Повне ім’я', p['name']), ('Клуб', name(club)), ('Амплуа', pos), ('Номер', p.get('num') or '—'), ('Дата народження', p.get('born', '')),
+    kv = [('Повне ім’я', p['name']), ('Клуб', name(club)), ('Амплуа', pos), ('Номер', p.get('num') or '—'), ('Дата народження', p.get('born', '') if (age or 99) >= 18 else 'до 18 років'),
           ('Громадянство', p.get('nat', '')), ('Зріст', p.get('h') or '—'), ('Вага', p.get('w') or '—'),
           ('Заявка', {'А': 'список А (основний)', 'Б': 'список Б (молодь до 21 року)'}.get(p.get('list'), p.get('list') or '—'))]
     if p.get('loan'):
@@ -7538,7 +7571,7 @@ def player_page(k):
     if p.get('h'):
         qa.append((f'Який зріст у {nm}?', f'{p["h"]}.'))
     faq_html = ''.join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(x)}</p></details>' for q, x in qa)
-    schema = [{'@context': 'https://schema.org', '@type': 'Person', 'name': nm, 'alternateName': p['name'], 'birthDate': '-'.join(reversed(p.get('born', '').split('.'))) or None,
+    schema = [{'@context': 'https://schema.org', '@type': 'Person', 'name': nm, 'alternateName': p['name'], 'birthDate': ('-'.join(reversed(p.get('born', '').split('.'))) or None) if (age or 99) >= 18 else None,
                'nationality': p.get('nat'), 'height': p.get('h') or None, 'memberOf': {'@type': 'SportsTeam', 'name': name(club)}},
               {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': x}} for q, x in qa]}]
     mates = sorted(((kk, vv) for kk, vv in PLAYERS.items() if vv.get('club') == club and kk != k and vv.get('pos') == pos and (vv.get('apps') or vv.get('list') == 'А')),
@@ -7546,10 +7579,13 @@ def player_page(k):
     mates_html = ('<section class="card"><h2 class="h">' + e(POS_PL.get(pos, 'Гравці')) + f' «{e(name(club))}»</h2><div class="pairs">'
                   + ''.join(f'<a href="{p_url(kk)}">{e(p_name(vv))}<small>{vv.get("apps") or 0} {plural(vv.get("apps") or 0, "матч", "матчі", "матчів")}</small></a>' for kk, vv in mates) + '</div></section>') if mates else ''
     url = p_url(k)
-    title = f'{nm} — {POS_ACC.get(pos, "футболіст")} «{name(club)}»: статистика {P_SEASON}, матчі, вік | WhatIfSpot'
+    full_nm = p['name'] if len(p['name'].split()) == 3 else nm   # «Шевченко Ярослав Володимирович»: people search the official full name
+    title = f'{full_nm} — {POS_ACC.get(pos, "футболіст")} «{name(club)}»: статистика {P_SEASON}, матчі' + ('' if age is not None and age < 18 else ', вік') + ' | WhatIfSpot'
     desc = (f'{nm} ({p["name"]}), {POS_ACC.get(pos, "футболіст")} «{name(club)}»' + (f', {age} {plural(age, "рік", "роки", "років")}' if age else '')
             + f'. Сезон {P_SEASON}: {apps} {plural(apps, "матч", "матчі", "матчів")}, {num(mins)} хв, ' + (f'{cs} «сухих»' if gk else f'{g} {plural(g, "гол", "голи", "голів")}') + '. Усі матчі й профіль.')
-    idx = apps >= 12          # open player pages to Google gradually (regulars first)
+    young = age is not None and age < 21
+    # open player pages to Google gradually: regulars first, then young players with real minutes. Under-18s never.
+    idx = (age is None or age >= 18) and (apps >= 12 or (young and apps >= 3 and mins >= 180))
     pg = [head(title, desc, url, idx, ''.join(ld(x) for x in schema)), crumbs(('Команди', '/teams/'), (name(club), f'/team/{club}/#sklad'), (nm, None))]
     col = COLORS.get(club)
     style = f' style="--club:{col}"' if col else ''
@@ -7558,6 +7594,7 @@ def player_page(k):
     pg.append(tiles_html)
     pg.append(f'<section class="two"><div class="card story"><h2 class="h">Коротко</h2><p>{e(s1)}</p><p>{e(s2)}</p></div>{card}</section>')
     pg.append(log)
+    pg.append(young_block(k))
     pg.append(f'<section class="card"><h2 class="h">Питання й відповіді</h2>{faq_html}</section>')
     pg.append(mates_html)
     pg.append(foot())
