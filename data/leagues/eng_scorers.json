@@ -1,7 +1,7 @@
 {
 "source": "en.wikipedia.org/wiki/2026–27 Premier League",
 "asof": "",
-"updated": "2026-12-30",
+"updated": "2026-12-31",
 "scorers": [
 {
 "rank": 1,
@@ -27,17 +27,6 @@
 },
 {
 "rank": 3,
-"name": "Nicolas Jackson",
-"title": "Nicolas Jackson",
-"club": "aston-villa",
-"club_en": "Aston Villa",
-"goals": 10,
-"nat": "Senegal",
-"uk": "Ніколя Джексон",
-"cc": "sn"
-},
-{
-"rank": 3,
 "name": "Harvey Barnes",
 "title": "Harvey Barnes",
 "club": "newcastle-united",
@@ -49,17 +38,50 @@
 },
 {
 "rank": 3,
+"name": "Nicolas Jackson",
+"title": "Nicolas Jackson",
+"club": "aston-villa",
+"club_en": "Aston Villa",
+"goals": 10,
+"nat": "Senegal",
+"uk": "Ніколя Джексон",
+"cc": "sn"
+},
+{
+"rank": 5,
 "name": "João Pedro",
 "title": "João Pedro (footballer, born 2001)",
 "club": "chelsea",
 "club_en": "Chelsea",
-"goals": 10,
+"goals": 9,
 "nat": "Brazil",
 "uk": "Жуан Педро",
 "cc": "br"
 },
 {
-"rank": 7,
+"rank": 6,
+"name": "Alysson",
+"title": "Alysson (footballer, born 2006)",
+"club": "aston-villa",
+"club_en": "Aston Villa",
+"goals": 8,
+"nat": "Brazil",
+"uk": null,
+"cc": "br"
+},
+{
+"rank": 6,
+"name": "Bruno Fernandes",
+"title": "Bruno Fernandes",
+"club": "manchester-united",
+"club_en": "Manchester United",
+"goals": 8,
+"nat": "Portugal",
+"uk": "Бруну Фернандіш",
+"cc": "pt"
+},
+{
+"rank": 8,
 "name": "Thierno Barry",
 "title": "Thierno Barry (footballer, born 2002)",
 "club": "everton",
@@ -70,18 +92,7 @@
 "cc": "fr"
 },
 {
-"rank": 7,
-"name": "Bruno Fernandes",
-"title": "Bruno Fernandes",
-"club": "manchester-united",
-"club_en": "Manchester United",
-"goals": 7,
-"nat": "Portugal",
-"uk": "Бруну Фернандіш",
-"cc": "pt"
-},
-{
-"rank": 7,
+"rank": 8,
 "name": "Kai Havertz",
 "title": "Kai Havertz",
 "club": "arsenal",
@@ -92,7 +103,7 @@
 "cc": "de"
 },
 {
-"rank": 7,
+"rank": 8,
 "name": "Alexander Isak",
 "title": "Alexander Isak",
 "club": "liverpool",
@@ -103,7 +114,7 @@
 "cc": "se"
 },
 {
-"rank": 7,
+"rank": 8,
 "name": "Oli McBurnie",
 "title": "Oli McBurnie",
 "club": "hull-city",
