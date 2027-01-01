@@ -487,7 +487,7 @@ def cover_url(slug):
 def menu():
     """Four plain items + «Спитай» + «Мій клуб» (filled by the browser). New sections (national teams, other leagues) become new items here."""
     cs = slug_season(CUR)
-    items = [('УПЛ', f'/league/upl/{cs}/'), ('Кубок України', '/kubok-ukrainy/'), ('Єврокубки', '/yevrokubky/'), ('Ліги', '/liha/'),
+    items = [('Матчі', '/matchi/'), ('УПЛ', f'/league/upl/{cs}/'), ('Кубок України', '/kubok-ukrainy/'), ('Єврокубки', '/yevrokubky/'), ('Ліги', '/liha/'),
              ('Клуби', '/teams/'), ('Гравці', '/players/'), ('Збірні', '/zbirni/'), ('Новини', '/blog/')]
     return ('<div class="menu">' + ''.join(f'<a class="dd-top" href="{u}">{e(t)}</a>' for t, u in items)
             + '<a class="dd-top solo" href="/spytai/">Спитай</a><a class="myclub-chip" id="myclub-chip" href="/teams/" hidden></a></div>')
@@ -2847,6 +2847,104 @@ def world_scorers_block():
             f'<div class="scroll"><table class="tbl lgt"><thead><tr><th class="n">#</th><th>Гравець</th><th>Клуб</th><th class="hide-s">Ліга</th><th class="n">Голи</th></tr></thead><tbody>{trs}</tbody></table></div>'
             f'<p class="note">Голи лише в чемпіонаті поточного сезону. Дані з англійської Вікіпедії (CC BY-SA), оновлюються щодня.</p></section>'
             f'<section class="card"><h2 class="h">Лідери кожної ліги</h2><div class="wsc-g">{cards}</div></section>{ucl}')
+
+
+MD_LEAGUES = ['upl', 'eng', 'esp', 'ita', 'ger', 'fra']
+
+
+def matchday_page():
+    """/matchi/: matches by day (yesterday / today / tomorrow and a date strip), grouped by league, like a match centre.
+    The page ships the build-time window; src/search.js (wisMatchday) reloads results and fixtures from data/tables.json,
+    which the bot commits twice a day, so the page stays current between deploys. No live minutes (no paid API yet)."""
+    lo, hi = shift(TODAY, -10), shift(TODAY, 21)
+    meta, ms, pages, crests = {}, [], [], {}
+    for code in MD_LEAGUES:
+        if code == 'upl':
+            if CUR not in TABLES and not FIXTURES:
+                continue
+            nm_, url_ = 'УПЛ', f'/league/upl/{slug_season(CUR)}/'
+            tab, cal = url_ + '#tab-tablytsia', url_ + '#tab-matchi'
+            res = [m[:5] for m in DATA['matches'] if m[5] == 'upl' and lo <= m[0] <= hi and m[3] is not None]
+            fx = [[f[0], f[1], f[2], f[3]] for f in FIXTURES if lo <= f[0] <= hi]
+            turl = '/team/'
+        else:
+            if code not in LG:
+                continue
+            nm_, url_ = lgn(code), lg_league_url(code)
+            tab, cal = url_ + '#tab-tablytsia', url_ + '#tab-kalendar'
+            res = [m[:5] for m in LG[code]['matches'] if lo <= m[0] <= hi and m[3] is not None]
+            fx = [f[:4] for f in LG[code]['fixtures'] if lo <= f[0] <= hi]
+            turl = '/klub/'
+        meta[code] = {'n': nm_, 'u': url_, 't': tab, 'c': cal, 'tu': turl, 'cc': LG_COUNTRY[code][0] if code in LG_COUNTRY else 'Україна'}
+        for m in res:
+            ms.append([code, m[0], '', m[1], m[2], m[3], m[4]])
+        done = {(m[0], m[1], m[2]) for m in res}
+        for f in fx:
+            if (f[0], f[2], f[3]) not in done:
+                ms.append([code, f[0], f[1] or '', f[2], f[3], None, None])
+        for m in ms:
+            if m[0] != code:
+                continue
+            for t in (m[3], m[4]):
+                if t not in crests:
+                    if code == 'upl':
+                        crests[t] = [name(t), f'/logos/{t}.png' if t in LOGOS else '']
+                    else:
+                        src_ = f'/crests/s/{t}.png' if (ROOT / f'src/crests/s/{t}.png').exists() else (f'/crests/{t}.png' if (ROOT / f'src/crests/{t}.png').exists() else '')
+                        crests[t] = [lg_name(t) if t in LG_TEAM else t, src_]
+            if (match_url(m[1], m[3], m[4]) if code == 'upl' else lg_match_url(m[1], m[3], m[4])):
+                pages.append(f'{m[3]}-vs-{m[4]}-{m[1]}')
+    data = {'today': TODAY, 'lg': meta, 'ms': sorted(ms, key=lambda m: (m[1], MD_LEAGUES.index(m[0]), m[2] or '99', m[3])), 'cr': crests, 'pg': sorted(set(pages))}
+
+    def render(d):
+        out = ''
+        for code in MD_LEAGUES:
+            day_ms = [m for m in data['ms'] if m[0] == code and m[1] == d]
+            if not day_ms:
+                continue
+            L = meta[code]
+            rows = ''
+            for m in day_ms:
+                key = f'{m[3]}-vs-{m[4]}-{m[1]}'
+                murl = f'/match/{key}/' if key in pages else None
+                sc = f'{m[5]}:{m[6]}' if m[5] is not None else '–:–'
+                st = 'Кінець' if m[5] is not None else (m[2] or 'час уточнюється')
+                side = lambda t: (f'<a class="md-t" href="{L["tu"]}{t}/">' + (f'<img src="{crests[t][1]}" width="20" height="20" alt="" loading="lazy">' if crests[t][1] else '<span class="md-ni"></span>')
+                                  + f'<span>{e(crests[t][0])}</span></a>')
+                act = (f'<a class="md-a" href="{murl}">{"Звіт і цифри" if m[5] is not None else "Анонс"}</a>' if murl else '')
+                rows += (f'<div class="md-r{" fin" if m[5] is not None else ""}"><span class="md-s">{e(st)}</span><div class="md-m">{side(m[3])}'
+                         f'<{"a href=" + chr(34) + murl + chr(34) if murl else "span"} class="md-sc">{sc}</{"a" if murl else "span"}>{side(m[4])}</div>{act}</div>')
+            out += (f'<section class="card md-g"><div class="md-h"><a href="{L["u"]}"><b>{e(L["n"])}</b></a><span class="note">{e(L["cc"])}</span>'
+                    f'<span class="md-l"><a href="{L["t"]}">Таблиця</a><a href="{L["c"]}">Календар</a></span></div>{rows}</section>')
+        if not out:
+            nxt = next((m[1] for m in data['ms'] if m[1] > d), None)
+            out = (f'<section class="card"><p>Цього дня матчів у наших лігах немає.' + (f' Найближчі матчі: <a href="#" data-md-go="{nxt}">{e(when(nxt))}</a>.' if nxt else '') + '</p></section>')
+        return out
+
+    strip = ''
+    for i in range(-3, 8):
+        d = shift(TODAY, i)
+        lab = {-1: 'Вчора', 0: 'Сьогодні', 1: 'Завтра'}.get(i, f'{WEEKDAYS[date.fromisoformat(d).weekday()]} {d[8:10]}.{d[5:7]}')
+        cnt = sum(1 for m in data['ms'] if m[1] == d)
+        strip += f'<button type="button" class="md-d{" on" if i == 0 else ""}{"" if cnt else " empty"}" data-md="{d}">{lab}<small>{cnt or "—"}</small></button>'
+    intro = ('Результати вчорашніх матчів і розклад на сьогодні та завтра: УПЛ, Англія, Іспанія, Італія, Німеччина і Франція. '
+             'Рахунки оновлюються двічі на день після завершення матчів. Тисніть «Анонс», щоб побачити форму команд і очні зустрічі перед грою.')
+    faq = [('Як часто оновлюються результати?', 'Двічі на день: бот бере фінальні рахунки з відкритих джерел і оновлює сторінку. Живих хвилин поки немає.'),
+           ('Які ліги є на сторінці?', 'Прем’єр-ліга України, Англія, Іспанія, Італія, Німеччина і Франція. Інші ліги й єврокубки додамо згодом.'),
+           ('За яким часом вказано початок матчів?', 'За київським часом.')]
+    faq_html = ''.join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
+    schema = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
+    p = [head('Матчі сьогодні: футбол, результати і розклад УПЛ та топ-ліг Європи | WhatIfSpot',
+              'Футбольні матчі сьогодні, вчора й завтра: результати і розклад УПЛ, АПЛ, Ла Ліги, Серії А, Бундесліги та Ліги 1. Таблиці, анонси й звіти.',
+              '/matchi/', True, ld(schema)),
+         crumbs(('Матчі', None)),
+         f'<section class="hero-league"><h1 class="h" id="md-title">Матчі сьогодні</h1><div class="sub">{e(intro)}</div></section>',
+         f'<nav class="md-strip" id="md-strip">{strip}</nav>',
+         f'<div id="md-list" data-day="{TODAY}">{render(TODAY)}</div>',
+         f'<section class="card"><h2 class="h">Питання й відповіді</h2>{faq_html}</section>',
+         f'<script type="application/json" id="md-data">{json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>',
+         foot()]
+    return '\n'.join(p)
 
 
 def players_index():
@@ -8195,6 +8293,7 @@ def main():
         LASTMOD[f'/blog/{a["slug"]}/'] = a['date']
     urls += [f'/blog/{s_[0]}/' for s_ in SECTIONS]
     write('/players/', players_index())
+    write('/matchi/', matchday_page())
     urls.append('/players/')
     write('/players/molodi/', young_page())
     urls.append('/players/molodi/')

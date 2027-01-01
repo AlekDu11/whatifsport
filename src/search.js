@@ -824,3 +824,82 @@ document.addEventListener('error', function (ev) {
   d.addEventListener('click', function (ev) { if (ev.target === d) set(false); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !d.hidden) set(false); });
 })();
+
+/* /matchi/: day switcher and fresh scores. The page ships the build-time window (#md-data); data/tables.json, committed by the
+   bot twice a day, replaces results and fixtures so the page stays current between deploys. */
+(function () {
+  var box = document.getElementById('md-list'), raw = document.getElementById('md-data');
+  if (!box || !raw) return;
+  var D = JSON.parse(raw.textContent), order = ['upl', 'eng', 'esp', 'ita', 'ger', 'fra'];
+  var WD = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'], MON = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function iso(dt) { return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2); }
+  function shift(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return iso(x); }
+  function human(d) { var x = new Date(d + 'T12:00:00'); return WD[x.getDay()] + ', ' + x.getDate() + ' ' + MON[x.getMonth()]; }
+  var pages = {}; D.pg.forEach(function (k) { pages[k] = 1; });
+  var today = iso(new Date());
+  function side(code, t) {
+    var c = D.cr[t] || [t, ''], L = D.lg[code];
+    return '<a class="md-t" href="' + L.tu + t + '/">' + (c[1] ? '<img src="' + c[1] + '" width="20" height="20" alt="" loading="lazy">' : '<span class="md-ni"></span>') + '<span>' + esc(c[0]) + '</span></a>';
+  }
+  function render(d) {
+    var out = '';
+    order.forEach(function (code) {
+      var L = D.lg[code]; if (!L) return;
+      var ms = D.ms.filter(function (m) { return m[0] === code && m[1] === d; });
+      if (!ms.length) return;
+      var rows = ms.map(function (m) {
+        var key = m[3] + '-vs-' + m[4] + '-' + m[1], u = pages[key] ? '/match/' + key + '/' : null, fin = m[5] !== null && m[5] !== undefined;
+        var sc = fin ? m[5] + ':' + m[6] : '–:–', st = fin ? 'Кінець' : (m[2] || 'час уточнюється');
+        return '<div class="md-r' + (fin ? ' fin' : '') + '"><span class="md-s">' + esc(st) + '</span><div class="md-m">' + side(code, m[3]) +
+          (u ? '<a href="' + u + '" class="md-sc">' + sc + '</a>' : '<span class="md-sc">' + sc + '</span>') + side(code, m[4]) + '</div>' +
+          (u ? '<a class="md-a" href="' + u + '">' + (fin ? 'Звіт і цифри' : 'Анонс') + '</a>' : '') + '</div>';
+      }).join('');
+      out += '<section class="card md-g"><div class="md-h"><a href="' + L.u + '"><b>' + esc(L.n) + '</b></a><span class="note">' + esc(L.cc) + '</span><span class="md-l"><a href="' + L.t + '">Таблиця</a><a href="' + L.c + '">Календар</a></span></div>' + rows + '</section>';
+    });
+    if (!out) {
+      var nxt = D.ms.filter(function (m) { return m[1] > d; })[0];
+      out = '<section class="card"><p>Цього дня матчів у наших лігах немає.' + (nxt ? ' Найближчі матчі: <a href="#" data-md-go="' + nxt[1] + '">' + human(nxt[1]) + '</a>.' : '') + '</p></section>';
+    }
+    box.innerHTML = out; box.setAttribute('data-day', d);
+    var t = document.getElementById('md-title');
+    if (t) t.textContent = d === today ? 'Матчі сьогодні' : d === shift(today, -1) ? 'Матчі вчора' : d === shift(today, 1) ? 'Матчі завтра' : 'Матчі: ' + human(d);
+    strip(d);
+  }
+  function strip(sel) {
+    var nav = document.getElementById('md-strip'), h = '';
+    for (var i = -3; i <= 7; i++) {
+      var d = shift(today, i), n = D.ms.filter(function (m) { return m[1] === d; }).length;
+      var lab = i === -1 ? 'Вчора' : i === 0 ? 'Сьогодні' : i === 1 ? 'Завтра' : WD[new Date(d + 'T12:00:00').getDay()] + ' ' + d.slice(8, 10) + '.' + d.slice(5, 7);
+      h += '<button type="button" class="md-d' + (d === sel ? ' on' : '') + (n ? '' : ' empty') + '" data-md="' + d + '">' + lab + '<small>' + (n || '—') + '</small></button>';
+    }
+    nav.innerHTML = h;
+    var on = nav.querySelector('.on');
+    if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + on.clientWidth / 2;
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-md],[data-md-go]');
+    if (!b) return;
+    ev.preventDefault();
+    var d = b.getAttribute('data-md') || b.getAttribute('data-md-go');
+    render(d);
+    try { history.replaceState(null, '', '#' + d); } catch (e) {}
+  });
+  var start = /^#\d{4}-\d\d-\d\d$/.test(location.hash) ? location.hash.slice(1) : today;
+  render(start);
+  // fresh results and fixtures from the bot
+  fetch('https://raw.githubusercontent.com/AlekDu11/whatifsport/main/data/tables.json?v=' + Math.floor(Date.now() / 6e5)).then(function (r) { return r.json(); }).then(function (j) {
+    var lo = shift(today, -10), hi = shift(today, 21), ms = [];
+    order.forEach(function (code) {
+      var L = j.lg && j.lg[code]; if (!L || !D.lg[code]) return;
+      var done = {};
+      (L.ms || []).forEach(function (m) { if (m[0] >= lo && m[0] <= hi && m[3] !== null) { ms.push([code, m[0], '', m[1], m[2], m[3], m[4]]); done[m[0] + m[1] + m[2]] = 1; } });
+      (L.fx || []).forEach(function (f) { if (f[0] >= lo && f[0] <= hi && !done[f[0] + f[2] + f[3]]) ms.push([code, f[0], f[1] || '', f[2], f[3], null, null]); });
+      Object.keys(L.nm || {}).forEach(function (t) { if (!D.cr[t]) D.cr[t] = [L.nm[t], '']; });
+    });
+    if (!ms.length) return;
+    ms.sort(function (a, b) { return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : order.indexOf(a[0]) - order.indexOf(b[0]) || (a[2] || '99').localeCompare(b[2] || '99'); });
+    D.ms = ms;
+    render(box.getAttribute('data-day') || today);
+  }).catch(function () {});
+})();
