@@ -1,7 +1,7 @@
 {
 "source": "en.wikipedia.org/wiki/2026–27 Premier League",
 "asof": "",
-"updated": "2027-01-01",
+"updated": "2027-01-02",
 "scorers": [
 {
 "rank": 1,
@@ -20,7 +20,7 @@
 "title": "Dominic Calvert-Lewin",
 "club": "leeds-united",
 "club_en": "Leeds United",
-"goals": 11,
+"goals": 12,
 "nat": "England",
 "uk": "Домінік Калверт-Льюїн",
 "cc": null
@@ -122,6 +122,17 @@
 "goals": 7,
 "nat": "Scotland",
 "uk": "Олівер Макберні",
+"cc": null
+},
+{
+"rank": 8,
+"name": "Morgan Rogers",
+"title": "Morgan Rogers",
+"club": "chelsea",
+"club_en": "Chelsea",
+"goals": 7,
+"nat": "England",
+"uk": "Морган Роджерс",
 "cc": null
 }
 ]
